@@ -36,7 +36,7 @@ describe("the preload api", () => {
     expect(callback).toHaveBeenCalledWith();
   });
 
-  it("calls back with the key of a menu item and sends the language", () => {
+  it("calls back with the key of a menu item", () => {
     const ipc = fakeIpc();
     const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
     const callback = vi.fn();
@@ -45,9 +45,6 @@ describe("the preload api", () => {
     expect(ipc.on).toHaveBeenCalledWith("menu", expect.any(Function));
     ipc.on.mock.calls[0][1]({}, "j");
     expect(callback).toHaveBeenCalledWith("j");
-
-    api.setLanguage("de");
-    expect(ipc.send).toHaveBeenCalledWith("setLanguage", "de");
   });
 
   it("asks the main process to save a copy with the labels of its dialog", async () => {
@@ -109,7 +106,6 @@ describe("the preload api", () => {
     expect(api.newGame).toBeUndefined();
     expect(api.saveGameAs).toBeUndefined();
     expect(api.onMenu).toBeUndefined();
-    expect(api.setLanguage).toBeUndefined();
     // Nothing that reads or writes the images of a game
     expect(api.addAsset).toBeUndefined();
     expect(api.loadAssets).toBeUndefined();

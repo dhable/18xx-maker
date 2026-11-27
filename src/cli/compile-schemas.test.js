@@ -1,11 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import compile, {
-  LANGUAGES,
-  PUBLISHED,
-  localizeSchemaFile,
-} from "#cli/compile-schemas";
+import compile, { PUBLISHED, publishSchemaFile } from "#cli/compile-schemas";
 import { SCHEMA_KEY, schemaKeys } from "../util/schemaKeys.js";
 
 // Never overwrite the real generated schema
@@ -101,14 +97,9 @@ describe("compile-schemas", () => {
 const read = (file) => fs.readFileSync(file, "utf-8");
 const locales = path.join(import.meta.dirname, "../locales");
 const published = path.join(import.meta.dirname, "../../public/schemas");
-const strings = Object.fromEntries(
-  LANGUAGES.map((language) => [
-    language,
-    JSON.parse(read(path.join(locales, `schema.${language}.json`))),
-  ]),
-);
-const folder = (language) =>
-  language === "en" ? published : path.join(published, language);
+const strings = {
+  en: JSON.parse(read(path.join(locales, "schema.en.json"))),
+};
 
 // Every description of a schema, wherever the schema keeps one
 const descriptions = (node, found = []) => {
@@ -167,64 +158,57 @@ describe("the text of the source schemas", () => {
   });
 });
 
-describe.each(LANGUAGES)("the schemas in %s", (language) => {
+describe("the published schemas", () => {
   it.each(PUBLISHED)("compiles %s to the committed file", async (file) => {
-    const compiled = await localizeSchemaFile(
+    const compiled = await publishSchemaFile(
       read(path.join(schemas, file)),
-      strings[language],
-      language,
+      strings.en,
       file === "tiles.defs.json",
     );
-    expect(compiled).toBe(read(path.join(folder(language), file)));
+    expect(compiled).toBe(read(path.join(published, file)));
   });
 
   it.each(PUBLISHED)("%s has no key left", (file) => {
-    const schema = JSON.parse(read(path.join(folder(language), file)));
+    const schema = JSON.parse(read(path.join(published, file)));
     expect(schemaKeys(schema)).toEqual([]);
   });
 
   it("has the notice of a deprecated field as its deprecationMessage", () => {
-    const game = JSON.parse(
-      read(path.join(folder(language), "game.schema.json")),
-    );
+    const game = JSON.parse(read(path.join(published, "game.schema.json")));
     const { paginated } = game.properties.exports.properties;
     expect(paginated.deprecationMessage).toBe(
-      strings[language]["schema.game.exports.paginated.deprecated"],
+      strings.en["schema.game.exports.paginated.deprecated"],
     );
     // The description keeps the whole text
     expect(paginated.description).toBe(
-      strings[language]["schema.game.exports.paginated"],
+      strings.en["schema.game.exports.paginated"],
     );
   });
 
-  it("points the game schema at the tile definitions of the language", () => {
-    const text = read(path.join(folder(language), "game.schema.json"));
+  it("points the game schema at the tile definitions", () => {
+    const text = read(path.join(published, "game.schema.json"));
     const game = JSON.parse(text);
-    const defs = JSON.parse(
-      read(path.join(folder(language), "tiles.defs.json")),
-    );
+    const defs = JSON.parse(read(path.join(published, "tiles.defs.json")));
     const ref = text.match(
       /"\$ref": "(tiles\.defs\.json)#\/definitions\/hex"/,
     )[1];
-    expect(game.$id).toBe(
-      `https://18xx-maker.com/schemas/${language === "en" ? "" : `${language}/`}game.schema.json`,
-    );
+    expect(game.$id).toBe("https://18xx-maker.com/schemas/game.schema.json");
     expect(new URL(ref, game.$id).href).toBe(defs.$id);
   });
 });
 
-describe("localizeSchemaFile", () => {
+describe("publishSchemaFile", () => {
   it("fails on a key without text", async () => {
     const raw = '{ "description": "schema.game.nope" }';
-    await expect(localizeSchemaFile(raw, {}, "en", false)).rejects.toThrow(
+    await expect(publishSchemaFile(raw, {}, false)).rejects.toThrow(
       "Unknown schema key schema.game.nope",
     );
   });
 
   it("keeps the layout of the source", async () => {
     const raw = '{\n  "a": { "description": "schema.x" }\n}\n';
-    expect(
-      await localizeSchemaFile(raw, { "schema.x": "Text" }, "en", false),
-    ).toBe('{\n  "a": { "description": "Text" }\n}\n');
+    expect(await publishSchemaFile(raw, { "schema.x": "Text" }, false)).toBe(
+      '{\n  "a": { "description": "Text" }\n}\n',
+    );
   });
 });

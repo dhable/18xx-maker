@@ -5,26 +5,20 @@ import { fileURLToPath } from "node:url";
 import { slugify } from "@/util/headingIds";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const locales = ["en", "de", "zh"];
 
 const files = (dir = "") =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
       ? files(join(dir, entry.name))
-      : /\.(en|de|zh)\.md$/.test(entry.name)
+      : entry.name.endsWith(".en.md")
         ? [join(dir, entry.name).replaceAll("\\", "/")]
         : [],
   );
 
-// A page is the path without the language and extension: "games/tiles"
-const pages = [
-  ...new Set(files().map((f) => f.replace(/\.(en|de|zh)\.md$/, ""))),
-];
-const read = (page, lang) =>
-  readFileSync(join(root, `${page}.${lang}.md`), "utf8").replaceAll(
-    "\r\n",
-    "\n",
-  );
+// A page is the path without the extension: "games/tiles"
+const pages = files().map((f) => f.replace(/\.en\.md$/, ""));
+const read = (page) =>
+  readFileSync(join(root, `${page}.en.md`), "utf8").replaceAll("\r\n", "\n");
 
 const withoutCode = (markdown) => markdown.replace(/^```[\s\S]*?^```/gm, "");
 
@@ -44,10 +38,10 @@ const links = (markdown) =>
     (m) => m[1],
   );
 
-describe.each(locales)("docs links (%s)", (lang) => {
+describe("docs links", () => {
   it.each(pages)("%s links to existing pages and headings", (page) => {
     const broken = [];
-    for (const link of links(read(page, lang))) {
+    for (const link of links(read(page))) {
       let target;
       let hash;
       if (link.startsWith("#")) {
@@ -62,23 +56,13 @@ describe.each(locales)("docs links (%s)", (lang) => {
         hash = match[2];
       }
 
-      const exists = existsSync(join(root, `${target}.${lang}.md`));
+      const exists = existsSync(join(root, `${target}.en.md`));
       broken.push(...(exists ? [] : [link]));
       if (exists && hash) {
         const id = decodeURIComponent(hash);
-        broken.push(
-          ...(anchors(read(target, lang)).includes(id) ? [] : [link]),
-        );
+        broken.push(...(anchors(read(target)).includes(id) ? [] : [link]));
       }
     }
     expect(broken).toEqual([]);
-  });
-});
-
-describe("docs translations", () => {
-  it.each(pages)("%s has the same headings in every language", (page) => {
-    const counts = locales.map((lang) => anchors(read(page, lang)).length);
-    expect(counts[1]).toBe(counts[0]);
-    expect(counts[2]).toBe(counts[0]);
   });
 });

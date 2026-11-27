@@ -26,7 +26,6 @@ vi.hoisted(() => {
     onRedirect: () => {},
     onSave: () => {},
     onMenu: () => {},
-    setLanguage: () => {},
     onUpdate: () => {},
   };
 });

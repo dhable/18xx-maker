@@ -91,7 +91,6 @@ const openInApp = (route, extra) => {
       menuSave = callback;
     },
     onMenu: noop,
-    setLanguage: noop,
     onGame: noop,
     onUpdate: noop,
     onDownloadProgress: noop,

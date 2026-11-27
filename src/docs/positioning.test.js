@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { slugify } from "@/util/headingIds";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const locales = ["en", "de", "zh"];
+const locales = ["en"];
 const positioning = (lang) =>
   JSON.parse(read(`../locales/${lang}.json`)).elements.positioning;
 const doc = (lang) => read(`./games/positioning.${lang}.md`);

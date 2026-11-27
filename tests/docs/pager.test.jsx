@@ -19,7 +19,7 @@ describe("docs previous and next", () => {
   });
 
   it("crosses from one group to the next", async () => {
-    renderApp("/docs/translation");
+    renderApp("/docs/faq");
     const nav = await pager();
 
     expect(within(nav).getByRole("link", { name: /Next/ })).toHaveAttribute(

@@ -5,7 +5,6 @@ import {
   selectGame,
   selectGameForSlug,
   selectGameState,
-  selectLanguage,
   selectOpenExportFolder,
   selectSidebarOpen,
   selectStoredConfig,
@@ -170,17 +169,10 @@ describe("game selectors", () => {
 });
 
 describe("settings selectors", () => {
-  it("ignore a language that is not a language code", () => {
-    for (const language of [1, {}, "", null, true]) {
-      expect(selectLanguage({ settings: { language } })).toBeUndefined();
-    }
-  });
-
   it("are undefined for stored settings that predate them", () => {
     const state = { settings: {} };
     expect(selectTheme(state)).toBeUndefined();
     expect(selectSidebarOpen(state)).toBeUndefined();
-    expect(selectLanguage(state)).toBeUndefined();
     expect(selectOpenExportFolder(state)).toBe(false);
   });
 
@@ -213,6 +205,5 @@ describe("settings selectors", () => {
     };
     expect(selectTheme(state)).toBe("dark");
     expect(selectSidebarOpen(state)).toBe(false);
-    expect(selectLanguage(state)).toBe("de");
   });
 });

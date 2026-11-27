@@ -23,7 +23,6 @@ import SetSvgColors from "@/components/svg/SetSvgColors";
 
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { useBindings, useConfig, useEditor, useSaveGame } from "@/hooks";
-import { detectedLanguage } from "@/locales/language";
 import { useMatch, useNavigate } from "@/router";
 import {
   createAlert,
@@ -40,7 +39,6 @@ import {
   selectEditorKeys,
   selectExportSheetOpen,
   selectGameChanged,
-  selectLanguage,
 } from "@/state/selectors";
 import { MAX_DROP_FILES } from "@/util/assetNames";
 import { sanitizeAssets } from "@/util/assets";
@@ -61,29 +59,19 @@ import * as idb from "@/util/storage/idb";
 import * as opfs from "@/util/storage/opfs";
 
 const Root = ({ children }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   // Render mode has no chrome, only the page
   const render = !!getRenderInput();
   const [print] = useBooleanParam("print");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const store = useStore();
-  const language = useSelector(selectLanguage);
   const { importConfig } = useConfig();
   const saver = useSaveGame();
   const saveRef = useRef(saver.save);
   saveRef.current = saver.save;
   const menuSaveRef = useRef(() => undefined);
   const menuKeyRef = useRef(() => undefined);
-
-  // The language setting overrides the system one; without it follow the
-  // system
-  useEffect(() => {
-    const next = language ?? detectedLanguage();
-    i18n.changeLanguage(next);
-    // The labels of the native menu follow it
-    if (capability.electron && !render) window.api.setLanguage(next);
-  }, [i18n, language, render]);
 
   const dragOverHandler = (event) => {
     event.preventDefault();

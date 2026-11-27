@@ -320,7 +320,6 @@ describe("save as in the app", () => {
       onRedirect: noop,
       onSave: noop,
       onMenu: noop,
-      setLanguage: noop,
       onGame: noop,
       onUpdate: noop,
       onDownloadProgress: noop,

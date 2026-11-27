@@ -9,12 +9,10 @@ import {
   groupSections,
 } from "@/components/editPanel/sections";
 
-import de from "@/locales/de.json";
 import en from "@/locales/en.json";
-import zh from "@/locales/zh.json";
 import schema from "@/schemas/game.schema.json";
 
-const locales = { en, de, zh };
+const locales = { en };
 const locale = (lang) => locales[lang].editPanel;
 
 describe("edit sections", () => {
@@ -90,7 +88,7 @@ describe("edit sections", () => {
     expect(UNTABBED_KEYS).not.toContain("tiles");
   });
 
-  it.each(["en", "de", "zh"])("has the tiles form strings in %s", (lang) => {
+  it.each(["en"])("has the tiles form strings in %s", (lang) => {
     const strings = locale(lang).tiles;
     for (const key of ["list", "add", "rename", "customize", "usedBy_other"]) {
       expect(strings[key]).toBeTruthy();
@@ -100,7 +98,7 @@ describe("edit sections", () => {
     }
   });
 
-  it.each(["en", "de", "zh"])("has the map form strings in %s", (lang) => {
+  it.each(["en"])("has the map form strings in %s", (lang) => {
     const strings = locale(lang);
     for (const key of ["borders", "lines", "borderTexts"]) {
       expect(strings.items[key]).toBeTruthy();
@@ -114,7 +112,7 @@ describe("edit sections", () => {
     }
   });
 
-  it.each(["en", "de", "zh"])("has the strings in %s", (lang) => {
+  it.each(["en"])("has the strings in %s", (lang) => {
     const strings = locale(lang);
     for (const s of editSections) {
       expect(strings.sections[s.section].tab).toBeTruthy();

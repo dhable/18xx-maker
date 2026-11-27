@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 
 import { isEmpty } from "ramda";
 
@@ -16,16 +15,11 @@ const mds = import.meta.glob("../../docs/**/*.md", {
 });
 
 const DocsPage = () => {
-  const { i18n } = useTranslation();
   const location = useLocation();
 
   const pathname = location.pathname.replace(/\/docs\/?/, "");
   const file = isEmpty(pathname) ? "index" : pathname;
-  // i18n.languages is the detected language then the fallbacks (["de", "en"]),
-  // and only English docs exist, so use the first one with a file.
-  const source = i18n.languages
-    .map((language) => mds[`../../docs/${file}.${language}.md`])
-    .find((md) => md !== undefined);
+  const source = mds[`../../docs/${file}.en.md`];
 
   const article = useRef(null);
   const [headings, setHeadings] = useState([]);

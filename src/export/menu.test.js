@@ -7,19 +7,9 @@ import { searchKeymap } from "@codemirror/search";
 
 import { keyTable } from "@/components/editPanel/editorKeyTable";
 
-import de from "@/locales/de.json";
 import en from "@/locales/en.json";
-import i18n from "@/locales/i18n";
-import { availableLanguages } from "@/locales/language";
-import zh from "@/locales/zh.json";
 import { gameNav } from "@/util/gameNav";
-import {
-  buildTemplate,
-  createT,
-  languages,
-  menuLanguage,
-  nextLanguage,
-} from "../../electron/main/menuTemplate.js";
+import { buildTemplate, t } from "../../electron/main/menuTemplate.js";
 
 const build = (options = {}) => {
   const send = vi.fn();
@@ -28,7 +18,7 @@ const build = (options = {}) => {
     isMac: false,
     appName: "18xx Maker",
     recents: [{ title: "1889", slug: "1889" }],
-    t: createT("en"),
+    t,
     send,
     open,
     ...options,
@@ -117,54 +107,8 @@ const reserved = [
   "CmdOrCtrl+Q",
 ];
 
-describe("menuLanguage", () => {
-  it("takes the primary subtag of a supported language", () => {
-    expect(menuLanguage("de-DE")).toBe("de");
-    expect(menuLanguage("zh-CN")).toBe("zh");
-    expect(menuLanguage("zh_TW")).toBe("zh");
-    expect(menuLanguage("EN")).toBe("en");
-  });
-
-  it("rejects a language the menu does not have", () => {
-    expect(menuLanguage("fr")).toBeUndefined();
-    expect(menuLanguage("")).toBeUndefined();
-    expect(menuLanguage(undefined)).toBeUndefined();
-    expect(menuLanguage({ toString: () => "de" })).toBeUndefined();
-  });
-});
-
-describe("nextLanguage", () => {
-  it("is the supported language of the tag", () => {
-    expect(nextLanguage("en", "de")).toBe("de");
-    expect(nextLanguage("en", "zh-CN")).toBe("zh");
-  });
-
-  it("is nothing when the menu is already in it", () => {
-    expect(nextLanguage("de", "de-DE")).toBeUndefined();
-    expect(nextLanguage("en", "en")).toBeUndefined();
-  });
-
-  it("is English for a language the menu does not have", () => {
-    // The language setting back to "System" in a system language without a
-    // translation
-    expect(nextLanguage("de", "fr")).toBe("en");
-    expect(nextLanguage("zh", "")).toBe("en");
-    expect(nextLanguage("en", "fr")).toBeUndefined();
-  });
-
-  it("ignores what is not a string", () => {
-    expect(nextLanguage("de", undefined)).toBeUndefined();
-    expect(nextLanguage("de", null)).toBeUndefined();
-    expect(nextLanguage("de", { toString: () => "en" })).toBeUndefined();
-  });
-
-  it("has the languages of the app", () => {
-    expect([...languages].sort()).toEqual(availableLanguages(i18n).sort());
-  });
-});
-
 describe("the menu template", () => {
-  it("has every string it uses in every locale file", () => {
+  it("has every string it uses in the locale file", () => {
     // The keys the template asks for, on both platforms
     const keys = new Set();
     for (const isMac of [false, true]) {
@@ -181,19 +125,15 @@ describe("the menu template", () => {
 
     const lookup = (strings, key) =>
       key.split(".").reduce((value, part) => value?.[part], strings);
-    for (const [language, strings] of Object.entries({ en, de, zh })) {
-      const missing = [...keys].filter(
-        (key) => typeof lookup(strings, key) !== "string",
-      );
-      expect({ language, missing }).toEqual({ language, missing: [] });
-    }
-    expect(languages.sort()).toEqual(["de", "en", "zh"]);
+    const missing = [...keys].filter(
+      (key) => typeof lookup(en, key) !== "string",
+    );
+    expect(missing).toEqual([]);
   });
 
-  it("is in the language of the menu", () => {
-    expect(createT("de")("menu.file")).toBe(de.menu.file);
-    expect(createT("zh")("menu.file")).toBe(zh.menu.file);
-    expect(createT("de")("menu.file")).not.toBe(en.menu.file);
+  it("is in English", () => {
+    expect(t("menu.file")).toBe(en.menu.file);
+    expect(t("no.such.key")).toBe("no.such.key");
   });
 
   it("has unique accelerators that are not bare letters or Ctrl+Alt", () => {

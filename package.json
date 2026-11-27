@@ -262,7 +262,6 @@
     "eslint-plugin-testing-library": "^7.16.2",
     "globals": "^17.13.0",
     "i18next": "^26.4.2",
-    "i18next-browser-languagedetector": "^8.2.1",
     "json-schema-library": "11.6.2",
     "lefthook": "^2.1.15",
     "lucide-react": "^1.49.0",

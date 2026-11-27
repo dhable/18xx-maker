@@ -14,14 +14,9 @@ export const selectStoredConfig = (state) => state.config;
 export const selectAssets = (state) => state.assets?.[state.game?.meta?.slug];
 
 // Settings are all optional: no theme means the system one, no sidebarOpen
-// means open, no language means the detected one and no openExportFolder
-// means off
+// means open and no openExportFolder means off
 export const selectTheme = (state) => state.settings?.theme;
 export const selectSidebarOpen = (state) => state.settings?.sidebarOpen;
-export const selectLanguage = (state) => {
-  const language = state.settings?.language;
-  return typeof language === "string" && language ? language : undefined;
-};
 
 // Off unless the setting is exactly true (the app shows exports in the folder)
 export const selectOpenExportFolder = (state) =>

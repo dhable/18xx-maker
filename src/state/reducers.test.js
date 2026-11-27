@@ -14,7 +14,6 @@ import {
   SET_EXPORT_MENU_OPEN,
   SET_EXPORT_SHEET_OPEN,
   SET_GAME,
-  SET_LANGUAGE,
   SET_LOADING_GAME,
   SET_OPEN_EXPORT_FOLDER,
   SET_PANEL_STATE,
@@ -38,7 +37,6 @@ import {
   createSetExportMenuOpen,
   createSetExportSheetOpen,
   createSetGame,
-  createSetLanguage,
   createSetLoadingGame,
   createSetOpenExportFolder,
   createSetPanelState,
@@ -482,15 +480,14 @@ describe("settingsReducer", () => {
     });
   });
 
-  it("sets the sidebar and the language next to other settings", () => {
+  it("sets the sidebar next to other settings", () => {
     const open = createSetSidebarOpen(false);
     expect(open).toEqual({ type: SET_SIDEBAR_OPEN, open: false });
-    const language = createSetLanguage("de");
-    expect(language).toEqual({ type: SET_LANGUAGE, language: "de" });
 
-    const state = [open, language].reduce(
-      settingsReducer,
-      frozen({ theme: "dark" }),
+    // A language stored by an older version stays as it was
+    const state = settingsReducer(
+      frozen({ theme: "dark", language: "de" }),
+      open,
     );
     expect(state).toEqual({
       theme: "dark",
@@ -528,15 +525,6 @@ describe("settingsReducer", () => {
       expect(settingsReducer(state, createSetEditorKeys(keys))).toEqual({
         theme: "dark",
       });
-    }
-  });
-
-  it("clears the language for anything but a language code", () => {
-    const state = frozen({ theme: "dark", language: "de" });
-    for (const language of [undefined, 1, {}, ""]) {
-      expect(
-        settingsReducer(state, createSetLanguage(language)).language,
-      ).toBeUndefined();
     }
   });
 

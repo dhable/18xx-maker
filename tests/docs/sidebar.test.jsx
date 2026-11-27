@@ -18,7 +18,6 @@ describe("docs sidebar", () => {
         "Files",
         "Config Panel",
         "Desktop App and Settings",
-        "Translation",
       ],
       Output: ["Command Line", "PDF Output", "PNG Output", "Board18 Output"],
       "Game files": [

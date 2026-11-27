@@ -14,24 +14,12 @@ import {
 import { Switch } from "@/components/ui/switch";
 
 import { useSettings } from "@/hooks";
-import { availableLanguages, detectedLanguage } from "@/locales/language";
-import {
-  createSetEditorKeys,
-  createSetLanguage,
-  createSetOpenExportFolder,
-} from "@/state";
-import {
-  selectEditorKeys,
-  selectLanguage,
-  selectOpenExportFolder,
-} from "@/state/selectors";
+import { createSetEditorKeys, createSetOpenExportFolder } from "@/state";
+import { selectEditorKeys, selectOpenExportFolder } from "@/state/selectors";
 import capability from "@/util/capability";
 
-const languageName = (code, display = code) =>
-  new Intl.DisplayNames([display], { type: "language" }).of(code);
-
 const SettingsPage = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [settings, setSettings] = useSettings();
 
@@ -44,18 +32,9 @@ const SettingsPage = () => {
     }
   };
 
-  const language = useSelector(selectLanguage) ?? "system";
-  const setLanguage = (language) =>
-    dispatch(createSetLanguage(language === "system" ? undefined : language));
-
   const editorKeys = useSelector(selectEditorKeys);
 
   const openExportFolder = useSelector(selectOpenExportFolder);
-
-  const languages = availableLanguages(i18n);
-  const detected = detectedLanguage();
-  const supported = languages.includes(detected.split("-")[0]);
-  const display = i18n.resolvedLanguage;
 
   return (
     <div className="p-4" data-testid="settings">
@@ -77,40 +56,6 @@ const SettingsPage = () => {
           </SelectContent>
         </Select>
       </div>
-      <div className="flex flex-row gap-4 justify-start items-center mt-4 max-w-sm">
-        <Label htmlFor="settings-language">
-          {t("settings.language.title")}
-        </Label>
-        <Select
-          id="settings-language"
-          value={language}
-          onValueChange={setLanguage}
-        >
-          <SelectTrigger aria-label={t("settings.language.title")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="system">
-              {t("settings.language.system")}
-            </SelectItem>
-            {languages.map((code) => (
-              <SelectItem key={code} value={code}>
-                {languageName(code)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground" data-testid="detected">
-        {supported
-          ? t("settings.language.detected", {
-              language: languageName(detected, display),
-            })
-          : t("settings.language.unavailable", {
-              language: languageName(detected, display),
-              fallback: languageName(i18n.options.fallbackLng[0], display),
-            })}
-      </p>
       <div className="flex flex-row gap-4 justify-start items-center mt-4 max-w-sm">
         <Label htmlFor="settings-editor-keys">
           {t("settings.editorKeys.title")}

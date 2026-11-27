@@ -48,7 +48,6 @@ beforeEach(async () => {
     onRedirect: vi.fn(),
     onSave: vi.fn(),
     onUpdate: vi.fn(),
-    setLanguage: vi.fn(),
   });
 });
 

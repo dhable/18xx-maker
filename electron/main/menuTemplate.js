@@ -1,6 +1,4 @@
-import de from "@/locales/de.json";
 import en from "@/locales/en.json";
-import zh from "@/locales/zh.json";
 import { gameNav } from "@/util/gameNav";
 
 // The template of the native menu, with everything of Electron passed in so it
@@ -13,33 +11,11 @@ import { gameNav } from "@/util/gameNav";
 // key table and the CodeMirror keymaps, see menu.test.js) or the system
 // reserves.
 
-const locales = { en, de, zh };
-
-export const languages = Object.keys(locales);
-
-// The supported language of a tag such as "de-DE" or "zh-CN", else undefined
-export const menuLanguage = (tag) => {
-  const language =
-    typeof tag === "string" ? tag.split(/[-_]/)[0].toLowerCase() : undefined;
-  return languages.includes(language) ? language : undefined;
-};
-
-// The language the menu changes to for the tag the page sends: the supported
-// one, English for any other string (the page resolved "System" to a language
-// the menu does not have), nothing for what is not a string. It is undefined
-// when the menu is already in it.
-export const nextLanguage = (current, tag) => {
-  if (typeof tag !== "string") return undefined;
-  const next = menuLanguage(tag) ?? "en";
-  return next === current ? undefined : next;
-};
-
 const lookup = (strings, key) =>
   key.split(".").reduce((value, part) => value?.[part], strings);
 
-// t(key) in the language, English for a missing string
-export const createT = (language) => (key) =>
-  lookup(locales[language], key) ?? lookup(en, key) ?? key;
+// t(key), the menu is in English
+export const t = (key) => lookup(en, key) ?? key;
 
 // The sections of a game have a menu item with Ctrl+1 to Ctrl+9, the tenth is
 // without one (Ctrl+0 resets the zoom)

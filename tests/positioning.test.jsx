@@ -1,10 +1,9 @@
 /* eslint-disable testing-library/no-node-access */
-import { act, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 
 import HexTile from "@/components/Hex";
 
 import OrientationContext from "@/context/OrientationContext";
-import i18n from "@/locales/i18n";
 import { namedPosition } from "@/util/tiles/trackGeometry";
 
 import { renderApp } from "@tests/support/helpers.jsx";
@@ -214,7 +213,6 @@ describe("positioning examples page groups", () => {
     "all",
     "order",
   ];
-  afterEach(() => act(() => i18n.changeLanguage("en")));
 
   it("lists the groups in the order of the doc and links the doc", async () => {
     renderApp("/elements/positioning");
@@ -243,17 +241,6 @@ describe("positioning examples page groups", () => {
         "draw-order",
       ].map((a) => `/docs/games/positioning#${a}`),
     );
-  });
-
-  it("takes the doc anchors from the language", async () => {
-    renderApp("/elements/positioning", { settings: { language: "de" } });
-    const nav = within(await screen.findByTestId("positioning-jump"));
-
-    expect(
-      nav
-        .getAllByRole("link", { name: /Abschnitt der Doku/ })
-        .map((a) => a.getAttribute("href")),
-    ).toContain("/docs/games/positioning#benannte-positionen");
   });
 
   it("has a section for every group and keeps #basic", async () => {

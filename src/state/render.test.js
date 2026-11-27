@@ -3,7 +3,6 @@ import "@tests/support/windowStub.js";
 import {
   createSetConfig,
   createSetGame,
-  createSetLanguage,
   createSetSettings,
   createSetSidebarOpen,
 } from "@/state";
@@ -62,7 +61,6 @@ describe("render mode state", () => {
     store.dispatch(createSetConfig({ theme: "gmt" }));
     store.dispatch(createSetSettings({ theme: "light" }));
     store.dispatch(createSetSidebarOpen(false));
-    store.dispatch(createSetLanguage("de"));
     store.dispatch(createSetGame(game));
     store.dispatch(createDeleteGame("render:18Test"));
 
@@ -72,22 +70,6 @@ describe("render mode state", () => {
     for (const [key, value] of Object.entries(STORED)) {
       expect(window.localStorage.getItem(key)).toBe(value);
     }
-  });
-
-  it("detects the language without local storage", async () => {
-    window.localStorage.setItem("i18nextLng", "de");
-    const input = { id: "18Test", game, config: {} };
-    vi.resetModules();
-    window.__RENDER_INPUT__ = input;
-    const setItem = vi.spyOn(Storage.prototype, "setItem");
-    const getItem = vi.spyOn(Storage.prototype, "getItem");
-    const { default: i18n } = await import("@/locales/i18n");
-    await i18n.changeLanguage("fr");
-
-    expect(i18n.language).toBe("fr");
-    expect(setItem).not.toHaveBeenCalled();
-    expect(getItem).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem("i18nextLng")).toBe("de");
   });
 
   it("does not read local storage", async () => {
@@ -108,44 +90,14 @@ describe("render mode state", () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
-  it("never reads or caches the language in local storage", async () => {
-    window.localStorage.setItem("i18nextLng", "de");
-    const { default: i18n } = await importState(undefined).then(
-      () => import("@/locales/i18n"),
-    );
-    expect(i18n.language).not.toBe("de");
-
-    const setItem = vi.spyOn(Storage.prototype, "setItem");
-    await i18n.changeLanguage("fr");
-    expect(setItem).not.toHaveBeenCalled();
-  });
-
-  it("starts in the stored language", async () => {
-    window.localStorage.setItem("settings", JSON.stringify({ language: "es" }));
-    const { default: i18n } = await importState(undefined).then(
-      () => import("@/locales/i18n"),
-    );
-    expect(i18n.language).toBe("es");
-  });
-
-  it("prefers the language setting to a legacy cached language", async () => {
-    window.localStorage.setItem("i18nextLng", "de");
-    window.localStorage.setItem("settings", JSON.stringify({ language: "es" }));
-    const { default: i18n } = await importState(undefined).then(
-      () => import("@/locales/i18n"),
-    );
-    expect(i18n.language).toBe("es");
-  });
-
-  it.for([1, {}, ""])(
-    "still loads when the stored language is %j",
+  it.for(["de", 1, {}, ""])(
+    "is in English when an older version stored the language %j",
     async (language) => {
       window.localStorage.setItem("settings", JSON.stringify({ language }));
       const { default: i18n } = await importState(undefined).then(
         () => import("@/locales/i18n"),
       );
-      expect(typeof i18n.language).toBe("string");
-      expect(i18n.language).toBeTruthy();
+      expect(i18n.language).toBe("en");
     },
   );
 

@@ -71,7 +71,6 @@ beforeEach(async () => {
     onUpdate: vi.fn(),
     openGame: vi.fn(),
     saveGamePath: vi.fn(),
-    setLanguage: vi.fn(),
   });
 });
 
@@ -126,12 +125,6 @@ describe("electron root", () => {
 
     unmount();
     expect(api.off).toHaveBeenCalledTimes(1);
-  });
-
-  it("tells the main process the language for its menu", () => {
-    renderApp("/", { settings: { language: "de" } });
-
-    expect(api.setLanguage).toHaveBeenCalledWith("de");
   });
 
   it("shows alerts and progress sent by the main process", async () => {

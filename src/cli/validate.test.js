@@ -1546,7 +1546,7 @@ describe("the removed fields of a game", () => {
 
 // The schemas of the source hold keys for text, the published copies the text
 // of a language: a game is valid against both
-describe("the localized schemas", () => {
+describe("the published schemas", () => {
   const read = (file) => JSON.parse(fs.readFileSync(file, "utf-8"));
   const game = read(src("data/games/18Test.json"));
   const bad = { ...game, players: "three" };
@@ -1562,8 +1562,6 @@ describe("the localized schemas", () => {
   it.each([
     ["the source", src("schemas")],
     ["en", path.join(root, "public/schemas")],
-    ["de", path.join(root, "public/schemas/de")],
-    ["zh", path.join(root, "public/schemas/zh")],
   ])("validates a game with the schema of %s", (_, folder) => {
     expect(check(folder, game)).toEqual([]);
     expect(check(folder, bad)).not.toEqual([]);

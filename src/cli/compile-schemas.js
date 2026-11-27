@@ -135,7 +135,6 @@ const command = () => {
 };
 export default command;
 
-export const LANGUAGES = ["en", "de", "zh"];
 export const PUBLISHED = [
   "companies.schema.json",
   "config.schema.json",
@@ -150,23 +149,17 @@ const srcDir = path.join(import.meta.dirname, "../schemas");
 const localesDir = path.join(import.meta.dirname, "../locales");
 const publicDir = path.join(import.meta.dirname, "../../public/schemas");
 
-const ID = /("\$id":\s*"https:\/\/18xx-maker\.com\/schemas\/)/;
-
-// The text of a schema file in a language. The ids of a language other than
-// English point into its folder (the relative refs follow). Throws on a key
-// without text.
+// The text of a schema file, its keys replaced by their English text. Throws
+// on a key without text.
 //
 // The generated tile definitions are laid out by prettier from compact json,
 // so the text moves their line breaks: they are compiled again from the
 // resolved schema. The other files keep the layout of their source, the keys
 // are replaced in the text.
-export const localizeSchemaFile = async (raw, strings, language, generated) => {
+export const publishSchemaFile = async (raw, strings, generated) => {
   const resolved = resolveSchemaKeys(JSON.parse(raw), strings);
-  const folder = language === "en" ? "$1" : `$1${language}/`;
   if (generated) {
-    return format(JSON.stringify(resolved).replace(ID, folder), {
-      filepath: "schema.json",
-    });
+    return format(JSON.stringify(resolved), { filepath: "schema.json" });
   }
   const text = raw.replace(
     /("(?:description|deprecationMessage)": )"(schema\.[\w.-]+)"/g,
@@ -176,28 +169,18 @@ export const localizeSchemaFile = async (raw, strings, language, generated) => {
   if (!isDeepStrictEqual(JSON.parse(text), resolved)) {
     throw new Error("A schema key was not replaced");
   }
-  return format(text.replace(ID, folder), { filepath: "schema.json" });
+  return format(text, { filepath: "schema.json" });
 };
 
-// Every published schema in every language, English where it always was and
-// the other languages in a folder of their own
-export const localize = async () => {
-  for (const language of LANGUAGES) {
-    const strings = loadJSON(path.join(localesDir, `schema.${language}.json`));
-    const folder =
-      language === "en" ? publicDir : path.join(publicDir, language);
-    fs.mkdirSync(folder, { recursive: true });
-    for (const file of PUBLISHED) {
-      const raw = fs.readFileSync(path.join(srcDir, file), "utf-8");
-      fs.writeFileSync(
-        path.join(folder, file),
-        await localizeSchemaFile(
-          raw,
-          strings,
-          language,
-          file === "tiles.defs.json",
-        ),
-      );
-    }
+// Every published schema, with its text, in public/schemas
+export const publish = async () => {
+  const strings = loadJSON(path.join(localesDir, "schema.en.json"));
+  fs.mkdirSync(publicDir, { recursive: true });
+  for (const file of PUBLISHED) {
+    const raw = fs.readFileSync(path.join(srcDir, file), "utf-8");
+    fs.writeFileSync(
+      path.join(publicDir, file),
+      await publishSchemaFile(raw, strings, file === "tiles.defs.json"),
+    );
   }
 };

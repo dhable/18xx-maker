@@ -45,8 +45,6 @@ loaded game do nothing when no game is loaded.
 - **Help**: _Documentation_ (`Ctrl+D`), _Elements_ (`Ctrl+E`) and _Keyboard
   Shortcuts_.
 
-The menu follows the language of the app.
-
 On macOS there is also the menu named after the app, with About and Quit. The
 shortcuts that work inside the pages are listed under
 [Keybindings](/docs#keybindings).
@@ -87,8 +85,5 @@ The [Settings](/settings) page (in the sidebar) has:
 
 - **Theme**: _System_, _Light_ or _Dark_. Exports are always light, see the
   [questions and answers](/docs/faq).
-- **Language**: _System_ or one of the available languages. The page shows the
-  language it detected, and which one it falls back to when yours is not
-  available. See [Translation](/docs/translation).
 - **Open the folder after exporting**: in the app only. When an export is done,
   the files are shown in your file manager.
