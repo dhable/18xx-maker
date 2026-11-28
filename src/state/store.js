@@ -7,12 +7,7 @@ import { ALERT_DEFAULT, alertReducer } from "@/state/alerts";
 import { assetsReducer } from "@/state/assets";
 import { configReducer } from "@/state/config";
 import { errorsReducer } from "@/state/errors";
-import {
-  gameHistoryReducer,
-  gameOriginalReducer,
-  gameReducer,
-  loadedGameReducer,
-} from "@/state/game";
+import { gameReducer, loadedGameReducer } from "@/state/game";
 import { gameProblemsReducer } from "@/state/gameProblems";
 import { combineReducers } from "@/state/helpers";
 import { settingsReducer } from "@/state/settings";
@@ -44,8 +39,6 @@ export const rootReducer = combineReducers({
   settings: settingsReducer,
   config: configReducer,
   game: gameReducer,
-  gameOriginal: gameOriginalReducer,
-  gameHistory: gameHistoryReducer,
   errors: errorsReducer,
   gameProblems: gameProblemsReducer,
   ui: uiReducer,

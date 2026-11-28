@@ -166,7 +166,6 @@ describe("export keys", () => {
         exportMenuOpen: false,
         exportSheetOpen: false,
         loadingGame: null,
-        panel: {},
       }),
     );
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -195,7 +194,6 @@ describe("export keys", () => {
       exportMenuOpen: false,
       exportSheetOpen: false,
       loadingGame: null,
-      panel: {},
     });
   });
 

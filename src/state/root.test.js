@@ -26,15 +26,11 @@ const game = (id, title) => ({
 // must keep these snapshots identical.
 describe("root state contract", () => {
   it("has a stable initial shape", () => {
-    const { game, gameOriginal, loadedGame, update, ...rest } = rootReducer(
-      undefined,
-      {
-        type: "@@init",
-      },
-    );
+    const { game, loadedGame, update, ...rest } = rootReducer(undefined, {
+      type: "@@init",
+    });
     // Consumers only rely on these being falsy
     expect(game).toBeFalsy();
-    expect(gameOriginal).toBeFalsy();
     expect(loadedGame).toBeFalsy();
     expect(update).toBeFalsy();
     expect(rest).toMatchInlineSnapshot(`
@@ -46,7 +42,6 @@ describe("root state contract", () => {
         "assets": {},
         "config": {},
         "errors": {},
-        "gameHistory": [],
         "gameProblems": {
           "issues": [],
           "slug": null,
@@ -58,7 +53,6 @@ describe("root state contract", () => {
           "exportMenuOpen": false,
           "exportSheetOpen": false,
           "loadingGame": null,
-          "panel": {},
         },
       }
     `);
@@ -118,23 +112,6 @@ describe("root state contract", () => {
             "type": "system",
           },
         },
-        "gameHistory": [],
-        "gameOriginal": {
-          "info": {
-            "designer": "d",
-            "publisher": "p",
-            "subtitle": "s",
-            "title": "Game B",
-          },
-          "map": {
-            "hexes": [],
-          },
-          "meta": {
-            "id": "b",
-            "slug": "system:b",
-            "type": "system",
-          },
-        },
         "gameProblems": {
           "issues": [],
           "slug": null,
@@ -173,7 +150,6 @@ describe("root state contract", () => {
           "exportMenuOpen": false,
           "exportSheetOpen": false,
           "loadingGame": null,
-          "panel": {},
         },
         "update": {
           "downloading": 42,

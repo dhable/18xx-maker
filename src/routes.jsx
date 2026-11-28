@@ -4,9 +4,7 @@ import App from "@/components/pages/App";
 import DocsPage from "@/components/pages/DocsPage";
 import HomePage from "@/components/pages/HomePage";
 import SettingsPage from "@/components/pages/SettingsPage";
-import ChangesPage from "@/components/pages/games/ChangesPage";
 import GamePage from "@/components/pages/games/GamePage";
-import HistoryPage from "@/components/pages/games/HistoryPage";
 import InfoPage from "@/components/pages/games/InfoPage";
 import MapPage from "@/components/pages/games/MapPage";
 import ProblemsPage from "@/components/pages/games/ProblemsPage";
@@ -27,8 +25,6 @@ const topPages = {
 
 const gamePages = {
   "/games/:slug": <InfoPage />,
-  "/games/:slug/changes": <ChangesPage />,
-  "/games/:slug/history": <HistoryPage />,
   "/games/:slug/map": <MapPage />,
   "/games/:slug/problems": <ProblemsPage />,
 };

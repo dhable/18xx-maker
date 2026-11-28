@@ -1,12 +1,5 @@
 import "@tests/support/windowStub.js";
 
-import { defaultKeymap, historyKeymap } from "@codemirror/commands";
-import { foldKeymap } from "@codemirror/language";
-import { lintKeymap } from "@codemirror/lint";
-import { searchKeymap } from "@codemirror/search";
-
-import { keyTable } from "@/components/editPanel/editorKeyTable";
-
 import en from "@/locales/en.json";
 import { gameNav } from "@/util/gameNav";
 import { buildTemplate, t } from "../../electron/main/menuTemplate.js";
@@ -37,53 +30,6 @@ const click = (id) => {
     .click();
   return built.send;
 };
-
-// A key as its modifiers and key, whatever the notation: "Mod-Shift-f" of
-// CodeMirror and "CmdOrCtrl+Shift+F" of an accelerator are both "mod+shift+f".
-// Ctrl counts as Mod (Cmd on macOS is Ctrl elsewhere), a key with Alt is
-// dropped: the menu has none.
-const canonical = (key, separator) => {
-  const parts = key.split(separator);
-  const name = parts.pop().toLowerCase() || separator;
-  const modifiers = new Set(
-    parts.map((part) =>
-      ["mod", "ctrl", "cmd", "cmdorctrl", "meta"].includes(part.toLowerCase())
-        ? "mod"
-        : part.toLowerCase(),
-    ),
-  );
-  return modifiers.has("alt")
-    ? undefined
-    : [...[...modifiers].sort(), name].join("+");
-};
-
-// The keys of the JSON editor: its own table and the CodeMirror keymaps it
-// loads (JsonEditor.jsx), which the accelerators of the items must not repeat
-const editorKeys = new Set(
-  [
-    ...Object.values(keyTable.normal).flat(),
-    ...[
-      ...defaultKeymap,
-      ...historyKeymap,
-      ...foldKeymap,
-      ...searchKeymap,
-      ...lintKeymap,
-    ].flatMap(({ key, mac, win, linux }) => [
-      key,
-      // Ctrl on macOS (the Emacs keys) is not the Cmd of an accelerator
-      mac?.includes("Ctrl") ? undefined : mac,
-      win,
-      linux,
-    ]),
-  ]
-    .filter(Boolean)
-    .map((key) => canonical(key, "-"))
-    .filter(Boolean),
-);
-
-// The items that repeat an editor key on purpose or from before the menu: the
-// editor's save is the save of the menu, the others were there already
-const sharedWithEditor = ["CmdOrCtrl+S", "CmdOrCtrl+U", "CmdOrCtrl+D"];
 
 // The accelerators of the role items and of the system
 const reserved = [
@@ -147,12 +93,6 @@ describe("the menu template", () => {
       expect(accelerator).not.toMatch(/Alt/);
     }
     expect(accelerators.filter((a) => reserved.includes(a))).toEqual([]);
-    expect(
-      accelerators.filter(
-        (a) =>
-          !sharedWithEditor.includes(a) && editorKeys.has(canonical(a, "+")),
-      ),
-    ).toEqual([]);
   });
 
   it("shows the sidebar key without registering it", () => {
@@ -171,8 +111,6 @@ describe("the menu template", () => {
       export: "x",
       download: "d",
       edit: "e",
-      json: "j",
-      find: "/",
       paginate: "n",
       config: "c",
       "reset-view": "v",
@@ -198,10 +136,7 @@ describe("the menu template", () => {
       const item = byId(`section-${section}`);
       expect(item.label).toBeTruthy();
       expect(click(`section-${section}`)).toHaveBeenCalledWith("menu", key);
-      // Ctrl+0 is the zoom reset
-      expect(item.accelerator).toBe(
-        key === "0" ? undefined : `CmdOrCtrl+${key}`,
-      );
+      expect(item.accelerator).toBe(`CmdOrCtrl+${key}`);
     }
   });
 
@@ -215,7 +150,8 @@ describe("the menu template", () => {
     expect(named("Open").accelerator).toBe("CmdOrCtrl+O");
     named("1889").click();
     expect(send).toHaveBeenCalledWith("redirect", "/games/1889/map");
-    expect(byId("save").accelerator).toBe("CmdOrCtrl+S");
+    // Games are written in their file, the app does not save them
+    expect(byId("save")).toBeUndefined();
     expect(named("App Information").accelerator).toBe("CmdOrCtrl+U");
     expect(named("Documentation").accelerator).toBe("CmdOrCtrl+D");
     // The elements pages are gone, and their menu items with them
@@ -247,8 +183,6 @@ describe("the menu template", () => {
       "selectAll",
       undefined,
       "edit",
-      "json",
-      "find",
     ]);
     expect(roles(edit(true))).toEqual([
       "undo",
@@ -264,8 +198,6 @@ describe("the menu template", () => {
       undefined,
       undefined,
       "edit",
-      "json",
-      "find",
     ]);
   });
 });

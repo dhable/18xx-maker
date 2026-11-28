@@ -1,27 +1,18 @@
 import clsx from "clsx";
-import { Suspense, lazy, useEffect } from "react";
+import { useEffect } from "react";
 
 import Toolbar from "@/components/Toolbar";
 import Config from "@/components/config/Config";
-import RenderBoundary from "@/components/page/RenderBoundary";
 
-import { useConfig, useGame } from "@/hooks";
-import { useEditPanel } from "@/hooks/useEditPanel";
-import { useLocation } from "@/router";
+import { useConfig } from "@/hooks";
 import { parsePrintScale } from "@/util";
 import { useBooleanParam } from "@/util/query";
 import { getRenderInput } from "@/util/renderInput";
 
-// The form loads when the panel is first opened
-const EditPanel = lazy(() => import("@/components/editPanel/EditPanel"));
-
 const Viewport = ({ children }) => {
   const [config] = useBooleanParam("config");
   const [print] = useBooleanParam("print");
-  const { open: edit } = useEditPanel();
   const { config: printConfig } = useConfig();
-  const game = useGame();
-  const { pathname } = useLocation();
 
   // The print scale zooms the print pages. The exports (render mode) have a
   // fixed size, they are never scaled.
@@ -56,12 +47,7 @@ const Viewport = ({ children }) => {
       )}
     >
       {!print && <Toolbar />}
-      {config && !print && !edit && <Config />}
-      {edit && (
-        <Suspense fallback={null}>
-          <EditPanel />
-        </Suspense>
-      )}
+      {config && !print && <Config />}
       <div
         id="viewport-children"
         {...(scaled && {
@@ -77,14 +63,7 @@ const Viewport = ({ children }) => {
             "not-has-[#editor]:pt-16 not-has-[#editor]:flex not-has-[#editor]:flex-col not-has-[#editor]:[align-items:safe_center] print:pt-0! print:block!",
         )}
       >
-        <RenderBoundary
-          active={edit}
-          game={game}
-          config={printConfig}
-          pathname={pathname}
-        >
-          {children}
-        </RenderBoundary>
+        {children}
       </div>
     </div>
   );

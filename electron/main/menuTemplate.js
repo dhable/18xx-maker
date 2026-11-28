@@ -7,9 +7,7 @@ import { gameNav } from "@/util/gameNav";
 // A menu item that stands for a key of the app sends it to the page over the
 // "menu" channel (see runKey in src/hooks/bindings.js), the others redirect.
 // Accelerators are never bare letters (the page owns those), never Alt
-// (Ctrl+Alt is AltGr on Windows), and none that the code editor binds (its
-// key table and the CodeMirror keymaps, see menu.test.js) or the system
-// reserves.
+// (Ctrl+Alt is AltGr on Windows), and none that the system reserves.
 
 const lookup = (strings, key) =>
   key.split(".").reduce((value, part) => value?.[part], strings);
@@ -17,12 +15,11 @@ const lookup = (strings, key) =>
 // t(key), the menu is in English
 export const t = (key) => lookup(en, key) ?? key;
 
-// The sections of a game have a menu item with Ctrl+1 to Ctrl+9, the tenth is
-// without one (Ctrl+0 resets the zoom)
+// The sections of a game have a menu item with Ctrl and their key
 const sectionItem = ({ key, section }, { t, send }) => ({
   label: t(`game.nav.${section}`),
   id: `section-${section}`,
-  ...(key !== "0" && { accelerator: `CmdOrCtrl+${key}` }),
+  accelerator: `CmdOrCtrl+${key}`,
   click: () => send("menu", key),
 });
 
@@ -63,12 +60,6 @@ export const buildTemplate = ({ isMac, appName, recents, t, send, open }) => {
             label: title,
             click: () => redirect(`/games/${slug}/map`),
           })),
-        },
-        {
-          label: t("menu.save"),
-          id: "save",
-          accelerator: "CmdOrCtrl+S",
-          click: () => send("save"),
         },
         { type: "separator" },
         {
@@ -114,18 +105,6 @@ export const buildTemplate = ({ isMac, appName, recents, t, send, open }) => {
           id: "edit",
           accelerator: "CmdOrCtrl+Shift+Y",
           click: command("e"),
-        },
-        {
-          label: t("menu.editJson"),
-          id: "json",
-          accelerator: "CmdOrCtrl+J",
-          click: command("j"),
-        },
-        {
-          label: t("menu.findField"),
-          id: "find",
-          accelerator: "CmdOrCtrl+Shift+T",
-          click: command("/"),
         },
       ],
     },

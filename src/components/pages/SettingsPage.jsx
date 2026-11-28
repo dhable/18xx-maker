@@ -14,8 +14,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 
 import { useSettings } from "@/hooks";
-import { createSetEditorKeys, createSetOpenExportFolder } from "@/state";
-import { selectEditorKeys, selectOpenExportFolder } from "@/state/selectors";
+import { createSetOpenExportFolder } from "@/state";
+import { selectOpenExportFolder } from "@/state/selectors";
 import capability from "@/util/capability";
 
 const SettingsPage = () => {
@@ -31,8 +31,6 @@ const SettingsPage = () => {
       setSettings(assoc("theme", theme, settings));
     }
   };
-
-  const editorKeys = useSelector(selectEditorKeys);
 
   const openExportFolder = useSelector(selectOpenExportFolder);
 
@@ -56,32 +54,6 @@ const SettingsPage = () => {
           </SelectContent>
         </Select>
       </div>
-      <div className="flex flex-row gap-4 justify-start items-center mt-4 max-w-sm">
-        <Label htmlFor="settings-editor-keys">
-          {t("settings.editorKeys.title")}
-        </Label>
-        <Select
-          id="settings-editor-keys"
-          value={editorKeys}
-          onValueChange={(keys) => dispatch(createSetEditorKeys(keys))}
-        >
-          <SelectTrigger aria-label={t("settings.editorKeys.title")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="normal">
-              {t("settings.editorKeys.normal")}
-            </SelectItem>
-            <SelectItem value="emacs">
-              {t("settings.editorKeys.emacs")}
-            </SelectItem>
-            <SelectItem value="vim">{t("settings.editorKeys.vim")}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("settings.editorKeys.description")}
-      </p>
       {capability.electron && (
         <div className="mt-4 max-w-sm">
           <div className="flex flex-row gap-4 justify-start items-center">

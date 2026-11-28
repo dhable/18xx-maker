@@ -15,8 +15,7 @@ export const createApi = ({ ipcRenderer, webUtils, argv }) => {
   }
 
   return {
-    // Exporting pdf, png and Board18 files: one request, answered when the
-    // export is over. Progress and the result come as alerts.
+    // Exporting pdf files: one request, answered when the export is over. Progress and the result come as alerts.
     export: (request) => ipcRenderer.invoke("export", request),
     cancelExport: () => ipcRenderer.invoke("export:cancel"),
     chooseExportFolder: () => ipcRenderer.invoke("export:folder"),
@@ -43,37 +42,9 @@ export const createApi = ({ ipcRenderer, webUtils, argv }) => {
           code && { code },
         );
       }),
-    // Writes the game text over the game's file. `expected` is the game as it
-    // was loaded: a file that changed since is not overwritten (conflict).
-    saveGame: (id, text, expected) =>
-      ipcRenderer.invoke("saveGame", id, text, expected),
-    // Saves a copy of a game that has no file (text, with the labels of the
-    // save dialog) where the user chooses and gives its slug, or undefined
-    // when the dialog is cancelled
-    // `assets` (optional) is the asset map of the game, written to the folder
-    // of the copy
-    saveGameAs: (name, text, title, filterName, assets) =>
-      ipcRenderer.invoke("saveGameAs", name, text, title, filterName, assets),
     // The custom images of a game file, read from its <game>.assets folder
     // (an asset map, see util/assetNames)
     loadAssets: (id) => ipcRenderer.invoke("loadAssets", id),
-    // Adds an image to the folder of a game file: kind is icons, logos or
-    // trains, bytes the file as an ArrayBuffer, options { replace }. Resolves
-    // with the stored { kind, name, value, replaced }. A failure is an Error
-    // whose message starts with "asset:<code>" (error.code has the code too,
-    // but custom properties of an error do not always cross the context
-    // bridge, so read the message): game, kind, name, size, content, exists,
-    // limit, folder, unsafe, denied, readonly, full, failed.
-    addAsset: (id, kind, name, bytes, options) =>
-      ipcRenderer
-        .invoke("addAsset", id, kind, name, bytes, options)
-        .catch((e) => {
-          const found = /asset:([a-z]+)([^\n]*)/.exec(e?.message ?? "");
-          throw Object.assign(
-            new Error(found ? found[0] : `asset:failed ${e?.message ?? ""}`),
-            { code: found?.[1] ?? "failed" },
-          );
-        }),
     loadSummaries: () => ipcRenderer.invoke("loadSummaries"),
     openGame: () =>
       ipcRenderer
@@ -113,9 +84,6 @@ export const createApi = ({ ipcRenderer, webUtils, argv }) => {
     // The menu items that stand for a key of the app (see runKey)
     onMenu: (callback) =>
       ipcRenderer.on("menu", (_event, key) => callback(key)),
-
-    // File > Save
-    onSave: (callback) => ipcRenderer.on("save", () => callback()),
 
     // The images of the open game file changed outside the app: the id of
     // the electron game and its asset map (to be sanitized like any other)

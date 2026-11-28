@@ -2,7 +2,6 @@ import { dissoc } from "ramda";
 
 import { bundledAssets } from "@/data/gameAssets";
 import { DELETE_GAME } from "@/state/game";
-import { parseSlug } from "@/util";
 import { sanitizeAssets } from "@/util/assets";
 import capability from "@/util/capability";
 import { BUNDLED, ELECTRON } from "@/util/loading";
@@ -52,25 +51,6 @@ export const hydrateAssets = async (dispatch, getState, meta) => {
 
 export const loadAssets = (meta) => (dispatch, getState) =>
   hydrateAssets(dispatch, getState, meta);
-
-// Writes through to IndexedDB (the web app: system and internal games) and
-// refreshes the state. A failure is rethrown with the code of
-// util/storage/assets ("exists", "count", "quota" ...), the caller alerts.
-const write = (slug, fn) => async (dispatch, getState) => {
-  const { type, id } = parseSlug(slug);
-  await fn();
-  await dispatch(loadAssets({ type, id, slug }));
-  return getState().assets?.[slug];
-};
-
-export const addGameAsset = (slug, kind, name, value, options) =>
-  write(slug, () => assetStore.putAsset(slug, kind, name, value, options));
-
-export const renameGameAsset = (slug, kind, from, to) =>
-  write(slug, () => assetStore.renameAsset(slug, kind, from, to));
-
-export const removeGameAsset = (slug, kind, name) =>
-  write(slug, () => assetStore.deleteAsset(slug, kind, name));
 
 export const assetsReducer = (state = {}, action) => {
   switch (action.type) {

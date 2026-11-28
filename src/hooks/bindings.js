@@ -4,20 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { find, propEq } from "ramda";
 
 import { sections as configSections } from "@/components/config";
-import {
-  focusTabAfterRender,
-  panelId,
-  tabId,
-} from "@/components/editPanel/EditNav";
 import { docsPages } from "@/components/nav";
 
 import { useLoadedGame } from "@/hooks/game";
-import {
-  useDropStaleHex,
-  useDropStaleLines,
-  useEditPanel,
-} from "@/hooks/useEditPanel";
-import { useSelectedHex } from "@/hooks/useSelectedHex";
 import { useLocation, useMatch, useNavigate } from "@/router";
 import { createAlert, createSetExportMenuOpen, refreshGame } from "@/state";
 import { selectExportSheetOpen, selectGameForSlug } from "@/state/selectors";
@@ -25,12 +14,7 @@ import capability from "@/util/capability";
 import { downloadGame } from "@/util/download";
 import { firstSection, gameNav } from "@/util/gameNav";
 import { isControlTarget } from "@/util/keys";
-import {
-  openEditSearch,
-  searchString,
-  useBooleanParam,
-  useTogglePanel,
-} from "@/util/query";
+import { searchString, useBooleanParam, useTogglePanel } from "@/util/query";
 import { getRenderInput } from "@/util/renderInput";
 import * as idb from "@/util/storage/idb";
 
@@ -60,20 +44,6 @@ export const useBindings = () => {
   const [shortcuts, setShortcuts] = useState(false);
   const [print] = useBooleanParam("print");
   const [, toggleConfig] = useTogglePanel("config");
-  const edit = useEditPanel();
-  const {
-    available: canEdit,
-    open: editOpen,
-    toggle: toggleEdit,
-    forms: formSections,
-    formSection,
-    editSection,
-    setEditSection,
-    pinned: editPinned,
-  } = edit;
-  useDropStaleLines(edit);
-  useDropStaleHex(edit);
-  const { hex: selectedHex, clear: clearHex } = useSelectedHex();
   const [, togglePagination] = useBooleanParam("paginated");
   const { pathname } = location;
 
@@ -88,18 +58,14 @@ export const useBindings = () => {
         return;
       }
 
-      // Escape steps back one level: edit panel, config panel, edit page, game
-      // page, home. A Radix layer closing on escape has already claimed the event
+      // Escape steps back one level: config panel, map page, game page,
+      // home. A Radix layer closing on escape has already claimed the event
       // with preventDefault.
       if (event.key === "Escape") {
         if (event.defaultPrevented) return;
 
         const params = new URLSearchParams(location.search);
-        if (editOpen && selectedHex) {
-          clearHex();
-        } else if (editOpen) {
-          toggleEdit();
-        } else if (viewingGame && params.has("config")) {
+        if (viewingGame && params.has("config")) {
           params.delete("section");
           params.delete("config");
           navigate({ search: searchString(params) });
@@ -124,46 +90,15 @@ export const useBindings = () => {
         }
       }
 
-      const jsonAllowed =
-        !print &&
-        !getRenderInput() &&
-        !exportSheetOpen &&
-        // The shortcuts dialog of a menu command is still there while it fades
-        (event.afterShortcuts || !document.querySelector('[role="dialog"]'));
-
-      // Keys for the game edit page
+      // Keys for the pages of a game
       if (viewingGame) {
-        // [ and ] cycle the tabs of the edit panel or the config sections
-        // while a panel is open, else the sections of the game. The sections
-        // without data for the game are skipped.
+        // [ and ] cycle the config sections while the panel is open, else the
+        // sections of the game. The sections without data for the game are
+        // skipped.
         if (!print && (event.key === "[" || event.key === "]")) {
           const params = new URLSearchParams(location.search);
 
-          if (editOpen) {
-            // Only the form sections cycle; from the JSON editor it goes to
-            // the last form
-            const index = formSections.findIndex(
-              (s) => s.section === editSection,
-            );
-            const next =
-              index === -1
-                ? formSection
-                : cycle(formSections, index, event.key).section;
-            // With the focus on a tab or in the panel it goes to the new tab:
-            // the panel is replaced, the old tab is not selected any more
-            const active = document.activeElement;
-            const inside =
-              active?.closest?.('[role="tablist"]') ||
-              document.getElementById(panelId(editSection))?.contains(active);
-            setEditSection(next);
-            if (inside) {
-              // The chips are not there in the JSON editor or the problems: after
-              // the commit
-              if (editPinned) {
-                focusTabAfterRender(next);
-              } else document.getElementById(tabId(next))?.focus();
-            }
-          } else if (params.has("config")) {
+          if (params.has("config")) {
             let current = params.get("section") || "colors";
             try {
               current = decodeURIComponent(current);
@@ -238,40 +173,9 @@ export const useBindings = () => {
           }
         }
 
-        // The JSON editor is a section of the edit panel. In a dialog the
-        // key is for the dialog. A page without the edit panel (problems,
-        // changes, history) goes to the first section of the game.
-        if (event.key === "j") {
-          if (jsonAllowed) {
-            if (canEdit) {
-              navigate({ search: openEditSearch(location.search, "json") });
-            } else {
-              const slug = viewingGame.params.slug;
-              const section =
-                game && loadedGame?.slug === slug ? firstSection(game) : "map";
-              navigate({
-                pathname: `/games/${slug}/${section}`,
-                search: openEditSearch("", "json"),
-              });
-            }
-          }
-          return;
-        }
-
-        // The search of the open edit panel (not in the JSON editor or the problems)
-        if (event.key === "/" && editOpen && !editPinned) {
-          const search = document.querySelector("[data-field-search]");
-          if (search) {
-            event.preventDefault();
-            search.focus();
-          }
-          return;
-        }
-
         if (event.key === "e") {
-          // The sections with an edit toggle open the panel, the others go back
-          if (canEdit) toggleEdit();
-          else navigate(`/games/${viewingGame.params.slug}`);
+          // From the map back to the game info page
+          navigate(`/games/${viewingGame.params.slug}`);
           return;
         }
       } else if (loadedGame) {
@@ -280,16 +184,6 @@ export const useBindings = () => {
         const item = find(propEq(event.key, "key"), gameNav);
         if (item && game && item.disabled?.(game)) return;
         const section = event.key === "e" ? first : item?.section;
-
-        if (event.key === "j") {
-          if (jsonAllowed) {
-            navigate({
-              pathname: `/games/${loadedGame.slug}/${first}`,
-              search: openEditSearch("", "json"),
-            });
-          }
-          return;
-        }
 
         if (section) {
           navigate(`/games/${loadedGame.slug}/${section}`);
@@ -361,16 +255,6 @@ export const useBindings = () => {
       print,
       exportSheetOpen,
       toggleConfig,
-      toggleEdit,
-      canEdit,
-      editOpen,
-      formSections,
-      formSection,
-      editSection,
-      editPinned,
-      setEditSection,
-      selectedHex,
-      clearHex,
       togglePagination,
       dispatch,
       navigate,

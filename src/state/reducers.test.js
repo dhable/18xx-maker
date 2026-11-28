@@ -9,14 +9,12 @@ import {
   SET_ALERT,
   SET_CONFIG,
   SET_DOWNLOAD_PERCENT,
-  SET_EDITOR_KEYS,
   SET_ERRORS,
   SET_EXPORT_MENU_OPEN,
   SET_EXPORT_SHEET_OPEN,
   SET_GAME,
   SET_LOADING_GAME,
   SET_OPEN_EXPORT_FOLDER,
-  SET_PANEL_STATE,
   SET_SETTINGS,
   SET_SIDEBAR_OPEN,
   SET_SUMMARIES,
@@ -32,21 +30,17 @@ import {
   createResetConfig,
   createResetErrors,
   createSetConfig,
-  createSetEditorKeys,
   createSetErrors,
   createSetExportMenuOpen,
   createSetExportSheetOpen,
   createSetGame,
   createSetLoadingGame,
   createSetOpenExportFolder,
-  createSetPanelState,
   createSetSettings,
   createSetSidebarOpen,
   createSetSummaries,
   createUpdate,
   errorsReducer,
-  gameHistoryReducer,
-  gameOriginalReducer,
   gameReducer,
   loadedGameReducer,
   selectAlerts,
@@ -56,7 +50,7 @@ import {
   uiReducer,
   updateReducer,
 } from "@/state";
-import { selectLoadingGame, selectPanelState } from "@/state/selectors";
+import { selectLoadingGame } from "@/state/selectors";
 
 const game = (id = "a", type = "system", title = "Game A") => ({
   info: { title, subtitle: "sub", designer: "des", publisher: "pub", extra: 1 },
@@ -353,22 +347,15 @@ describe("games of different types with the same id", () => {
   it("forgetting one keeps the other open", () => {
     const state = frozen(bundled);
     expect(gameReducer(state, forget)).toBe(state);
-    expect(gameOriginalReducer(state, forget)).toBe(state);
     const loaded = frozen({ id: "1889", slug: "1889" });
     expect(loadedGameReducer(loaded, forget)).toBe(loaded);
-    const history = frozen([{ savedAt: 1, game: bundled }]);
-    expect(gameHistoryReducer(history, forget)).toBe(history);
   });
 
   it("forgetting the open one clears it", () => {
     expect(gameReducer(frozen(internal), forget)).toBeFalsy();
-    expect(gameOriginalReducer(frozen(internal), forget)).toBeFalsy();
     expect(
       loadedGameReducer(frozen({ id: "1889", slug: "internal:1889" }), forget),
     ).toBeFalsy();
-    expect(
-      gameHistoryReducer(frozen([{ savedAt: 1, game: internal }]), forget),
-    ).toEqual([]);
   });
 });
 
@@ -510,24 +497,6 @@ describe("settingsReducer", () => {
     }
   });
 
-  it("stores the editor keys only for vim and emacs", () => {
-    const vim = createSetEditorKeys("vim");
-    expect(vim).toEqual({ type: SET_EDITOR_KEYS, keys: "vim" });
-    const state = settingsReducer(frozen({ theme: "dark" }), vim);
-    expect(state).toEqual({ theme: "dark", editorKeys: "vim" });
-    expect(settingsReducer(state, createSetEditorKeys("emacs"))).toEqual({
-      theme: "dark",
-      editorKeys: "emacs",
-    });
-
-    // Normal is the default, anything else is not a mode
-    for (const keys of ["normal", undefined, "nano", 1]) {
-      expect(settingsReducer(state, createSetEditorKeys(keys))).toEqual({
-        theme: "dark",
-      });
-    }
-  });
-
   it("ignores other actions", () => {
     const state = frozen({ theme: "light" });
     expect(settingsReducer(state, clearAlert())).toBe(state);
@@ -540,7 +509,6 @@ describe("uiReducer", () => {
       exportMenuOpen: false,
       exportSheetOpen: false,
       loadingGame: null,
-      panel: {},
     });
   });
 
@@ -586,45 +554,6 @@ describe("uiReducer", () => {
     expect(
       uiReducer(frozen(open), createSetExportMenuOpen(false)),
     ).toMatchObject({ exportMenuOpen: false, exportSheetOpen: true });
-  });
-
-  it("keeps the state of the edit panel by key", () => {
-    const set = createSetPanelState("cards:a", [{ open: false }]);
-    expect(set).toEqual({
-      type: SET_PANEL_STATE,
-      key: "cards:a",
-      value: [{ open: false }],
-    });
-    const state = [set, createSetPanelState("group:b", true)].reduce(
-      uiReducer,
-      undefined,
-    );
-    expect(state.panel).toEqual({
-      "cards:a": [{ open: false }],
-      "group:b": true,
-    });
-    expect(selectPanelState({ ui: state }, "group:b")).toBe(true);
-    expect(selectPanelState({ ui: state }, "none")).toBeUndefined();
-    expect(selectPanelState({}, "none")).toBeUndefined();
-  });
-
-  it("forgets the state of the edit panel when the game is replaced", () => {
-    const state = frozen({
-      exportMenuOpen: true,
-      exportSheetOpen: false,
-      panel: { "group:legend": true },
-    });
-    expect(uiReducer(state, createSetGame(game()))).toEqual({
-      ...state,
-      panel: {},
-    });
-    expect(uiReducer(state, createDeleteGame("system:a"))).toEqual({
-      ...state,
-      panel: {},
-    });
-    expect(uiReducer(state, createSetGame(game(), { keepEdits: true }))).toBe(
-      state,
-    );
   });
 
   it("ignores other actions", () => {

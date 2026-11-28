@@ -18,22 +18,13 @@ describe("the preload api", () => {
     expect(api.export).toBeTypeOf("function");
     expect(api.chooseExportFolder).toBeTypeOf("function");
     expect(api.deleteGame).toBeTypeOf("function");
-    expect(api.saveGame).toBeTypeOf("function");
     expect(api.renderInput).toBeUndefined();
     expect(api.newGame).toBeTypeOf("function");
-    expect(api.saveGameAs).toBeTypeOf("function");
-    expect(api.onSave).toBeTypeOf("function");
-  });
-
-  it("calls back when the File menu says to save", () => {
-    const ipc = fakeIpc();
-    const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
-    const callback = vi.fn();
-
-    api.onSave(callback);
-    expect(ipc.on).toHaveBeenCalledWith("save", expect.any(Function));
-    ipc.on.mock.calls[0][1]({}, "ignored");
-    expect(callback).toHaveBeenCalledWith();
+    // Games are written in their file outside the app
+    expect(api.saveGame).toBeUndefined();
+    expect(api.saveGameAs).toBeUndefined();
+    expect(api.onSave).toBeUndefined();
+    expect(api.addAsset).toBeUndefined();
   });
 
   it("calls back with the key of a menu item", () => {
@@ -45,24 +36,6 @@ describe("the preload api", () => {
     expect(ipc.on).toHaveBeenCalledWith("menu", expect.any(Function));
     ipc.on.mock.calls[0][1]({}, "j");
     expect(callback).toHaveBeenCalledWith("j");
-  });
-
-  it("asks the main process to save a copy with the labels of its dialog", async () => {
-    const ipc = fakeIpc();
-    ipc.invoke.mockResolvedValue("electron:abc");
-    const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
-
-    expect(await api.saveGameAs("my-game", "{}", "Save as", "Game")).toBe(
-      "electron:abc",
-    );
-    expect(ipc.invoke).toHaveBeenCalledWith(
-      "saveGameAs",
-      "my-game",
-      "{}",
-      "Save as",
-      "Game",
-      undefined,
-    );
   });
 
   it("asks the main process for a new game with a title only", async () => {
@@ -130,61 +103,5 @@ describe("the preload api", () => {
     expect(ipc.on).toHaveBeenCalledWith("assets", expect.any(Function));
     ipc.on.mock.calls[0][1]({}, "abc", { icons: { a: "<svg/>" } });
     expect(callback).toHaveBeenCalledWith("abc", { icons: { a: "<svg/>" } });
-  });
-
-  it("sends the bytes of an image and tells the page why it failed, by a code", async () => {
-    const ipc = fakeIpc();
-    const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
-    const bytes = new ArrayBuffer(4);
-
-    ipc.invoke.mockResolvedValueOnce({ kind: "icons", name: "a" });
-    expect(
-      await api.addAsset("abc", "icons", "a", bytes, { replace: true }),
-    ).toEqual({ kind: "icons", name: "a" });
-    expect(ipc.invoke).toHaveBeenCalledWith(
-      "addAsset",
-      "abc",
-      "icons",
-      "a",
-      bytes,
-      {
-        replace: true,
-      },
-    );
-
-    ipc.invoke.mockRejectedValueOnce(
-      new Error(
-        "Error invoking remote method 'addAsset': Error: asset:exists a",
-      ),
-    );
-    await expect(
-      api.addAsset("abc", "icons", "a", bytes),
-    ).rejects.toMatchObject({
-      code: "exists",
-      message: "asset:exists a",
-    });
-    ipc.invoke.mockRejectedValueOnce(new Error("something else"));
-    await expect(
-      api.addAsset("abc", "icons", "a", bytes),
-    ).rejects.toMatchObject({
-      code: "failed",
-      message: "asset:failed something else",
-    });
-  });
-
-  it("gives saveGameAs the images to write next to the copy", async () => {
-    const ipc = fakeIpc();
-    const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
-    const assets = { icons: {}, logos: {}, trains: {} };
-
-    await api.saveGameAs("g", "{}", "Save as", "Game", assets);
-    expect(ipc.invoke).toHaveBeenCalledWith(
-      "saveGameAs",
-      "g",
-      "{}",
-      "Save as",
-      "Game",
-      assets,
-    );
   });
 });

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 
 import Svg from "@/components/svg/Svg";
 
-import TapContext from "@/context/TapContext";
 import { TOOLBAR_INSET, usePanZoom } from "@/hooks/usePanZoom";
 
 // The view box that fits the content in the window below the toolbar. padding
@@ -42,8 +41,6 @@ const SvgEditor = ({ width, height, padding = 0, children }) => {
   // Whether the view was moved since it was fitted, a window resize keeps a
   // moved view and refits an untouched one
   const touched = useRef(false);
-  // What the content does with a tap (HexOverlay)
-  const tap = useRef(null);
 
   usePanZoom(svg, {
     onPan: (deltaX, deltaY) => {
@@ -74,7 +71,6 @@ const SvgEditor = ({ width, height, padding = 0, children }) => {
       touched.current = false;
       setViewbox(initial());
     },
-    onTap: (target, event) => tap.current?.(target, event),
   });
 
   // The content changed size (an edit added a hex): an untouched view is fitted
@@ -133,7 +129,7 @@ const SvgEditor = ({ width, height, padding = 0, children }) => {
         height={`${size.height}px`}
         viewBox={viewBox}
       >
-        <TapContext.Provider value={tap}>{children}</TapContext.Provider>
+        {children}
       </Svg>
     </div>
   );

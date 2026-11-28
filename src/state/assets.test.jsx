@@ -7,11 +7,9 @@ import {
   createSetGame,
   loadGame,
   rootReducer,
-  saveGameAs,
 } from "@/state";
 import { createStore } from "@/state/store";
 import { pngDataUri } from "@/util/assetNames";
-import capability from "@/util/capability";
 import * as assetStore from "@/util/storage/assets";
 import * as opfs from "@/util/storage/opfs";
 
@@ -96,88 +94,6 @@ describe("loading a game", () => {
       expect(assets.icons.star).toBe(SVG);
       expect(assets.trains.loco).toMatch(/^data:image\/png/);
       expect(store.getState().game.meta.slug).toBe(slug);
-    } finally {
-      await opfs.deleteGame(slug.replace("internal:", ""));
-    }
-  });
-});
-
-describe("save as", () => {
-  // Chromium would open its file picker, which a test cannot answer
-  const system = capability.system;
-  beforeEach(() => {
-    capability.system = false;
-  });
-  afterEach(() => {
-    capability.system = system;
-  });
-
-  it("copies the images of a bundled game to the new game", async () => {
-    const store = newStore();
-    await store.dispatch(loadGame("18Test"));
-    const name = `copy-${crypto.randomUUID()}`;
-
-    const slug = await store.dispatch(saveGameAs({ name }));
-
-    expect(slug).toMatch(/^internal:/);
-    try {
-      const copy = await assetStore.listAssets(slug);
-      expect(Object.keys(copy.icons)).toEqual(
-        Object.keys(bundledAssets["18Test"].icons),
-      );
-      expect(copy.trains.loco).toBe(bundledAssets["18Test"].trains.loco);
-      expect(store.getState().alert.items.at(-1)).toMatchObject({
-        type: "success",
-        title: "Game Saved",
-      });
-
-      // Opening the copy shows them
-      await store.dispatch(loadGame(slug));
-      expect(store.getState().assets[slug].logos.crest).toBe(
-        bundledAssets["18Test"].logos.crest,
-      );
-    } finally {
-      await opfs.deleteGame(slug.replace("internal:", ""));
-    }
-    expect(Object.keys((await assetStore.listAssets(slug)).icons)).toEqual([]);
-  });
-
-  it("copies nothing for a game without images", async () => {
-    const store = newStore();
-    await store.dispatch(loadGame("1889"));
-    const slug = await store.dispatch(
-      saveGameAs({ name: `copy-${crypto.randomUUID()}` }),
-    );
-    try {
-      expect(await assetStore.listAssets(slug)).toEqual({
-        icons: {},
-        logos: {},
-        trains: {},
-      });
-    } finally {
-      await opfs.deleteGame(slug.replace("internal:", ""));
-    }
-  });
-
-  it("alerts that the images could not be copied, not that the game was saved", async () => {
-    const store = newStore();
-    await store.dispatch(loadGame("18Test"));
-    assetStore.putAsset.mockRejectedValueOnce(
-      Object.assign(new Error("full"), { code: "quota" }),
-    );
-
-    const slug = await store.dispatch(
-      saveGameAs({ name: `copy-${crypto.randomUUID()}` }),
-    );
-
-    try {
-      const alerts = store.getState().alert.items;
-      expect(alerts.at(-1)).toMatchObject({
-        type: "error",
-        title: "The images could not be copied",
-        message: "full",
-      });
-      expect(alerts.map((a) => a.title)).not.toContain("Game Saved");
     } finally {
       await opfs.deleteGame(slug.replace("internal:", ""));
     }

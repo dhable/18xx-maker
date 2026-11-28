@@ -150,17 +150,26 @@ describe("loading persisted state", () => {
     });
   });
 
-  it("reads settings stored before editorKeys existed as normal", async () => {
-    window.localStorage.setItem("settings", JSON.stringify({ theme: "dark" }));
+  it("keeps the language and editor keys an older version stored, unused", async () => {
+    window.localStorage.setItem(
+      "settings",
+      JSON.stringify({ theme: "dark", language: "de", editorKeys: "vim" }),
+    );
     const { store } = await importStore();
-    const { selectEditorKeys } = await import("@/state/selectors");
-    const { createSetEditorKeys } = await import("@/state/settings");
+    const { createSetSidebarOpen } = await import("@/state/settings");
 
-    expect(selectEditorKeys(store.getState())).toBe("normal");
-    store.dispatch(createSetEditorKeys("vim"));
+    expect(store.getState().settings).toEqual({
+      theme: "dark",
+      language: "de",
+      editorKeys: "vim",
+    });
+    // The settings that are left still change next to them
+    store.dispatch(createSetSidebarOpen(false));
     expect(JSON.parse(window.localStorage.getItem("settings"))).toEqual({
       theme: "dark",
+      language: "de",
       editorKeys: "vim",
+      sidebarOpen: false,
     });
   });
 

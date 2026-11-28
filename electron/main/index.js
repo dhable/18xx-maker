@@ -6,7 +6,6 @@ import updater from "electron-updater";
 import { objOf } from "ramda";
 
 import { createAddRecent, fromMainWindow } from "#export/ipc";
-import { createAddAsset, writeAssetMap } from "./addAsset.js";
 import { exportOf } from "./capture.js";
 import {
   CONFIG_FILE,
@@ -24,7 +23,6 @@ import { assertGamePath, guardHandle, guardOn, guardSync } from "./guard.js";
 import { createLoadGame } from "./loadGame.js";
 import { setMenu } from "./menu.js";
 import { createNewGame } from "./newGame.js";
-import { createSaveGame, createSaveGameAs } from "./saveFile.js";
 import { send } from "./util.js";
 import { stopWatching, watch } from "./watch.js";
 import { createWindow, getMainWindow, startBaseUrl } from "./window.js";
@@ -157,31 +155,9 @@ ipcMain.handle(
   }),
 );
 
-ipcMain.handle(
-  "saveGameAs",
-  createSaveGameAs({
-    isMain,
-    showSaveDialog: (options) =>
-      dialog.showSaveDialog(getMainWindow(), options),
-    saveGamePath,
-    slugOfPath,
-    writeAssets: writeAssetMap,
-  }),
-);
-
-// The custom images of a game file (its <game>.assets folder). The page
-// sanitizes them; addAsset is the only thing in the app that writes there.
+// The custom images of a game file (its <game>.assets folder), which the
+// page sanitizes. The app never writes there.
 handle("loadAssets", folderAssets.handler);
-handle("addAsset", createAddAsset({ summaryOf: getSummary }));
-
-ipcMain.handle(
-  "saveGame",
-  createSaveGame({
-    isMain,
-    summaryOf: getSummary,
-    afterSave: (id) => watch(id),
-  }),
-);
 
 on(
   "addRecent",

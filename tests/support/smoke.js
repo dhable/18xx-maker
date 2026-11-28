@@ -29,8 +29,6 @@ export const parts = [
 // Pages that are not print pages, so not in the snapshots
 export const single = [
   page("problems", "-problems", always, { redirects: false }),
-  page("changes", "-changes", always, { redirects: false }),
-  page("history", "-history", always, { redirects: false }),
 ];
 
 export const groups = { parts, single };

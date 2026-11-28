@@ -18,7 +18,7 @@ describe("bindings", () => {
 });
 
 describe("game keys", () => {
-  it("e, esc and g move between the game page and the edit page, e also opens the edit panel", async () => {
+  it("e, esc and g move between the game page and the map", async () => {
     const { user, router } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
 
@@ -29,10 +29,12 @@ describe("game keys", () => {
     await user.keyboard("e");
     await screen.findByTestId("game-18Test-map");
 
-    // In an edit section e opens the edit panel instead of going back
+    // On the map e goes back to the game page
     await user.keyboard("e");
-    expect(await screen.findByTestId("edit-panel")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/games/18Test/map");
+    await screen.findByTestId("game-18Test");
+    expect(router.state.location.pathname).toBe("/games/18Test");
+    await user.keyboard("e");
+    await screen.findByTestId("game-18Test-map");
 
     await user.keyboard("g");
     await screen.findByTestId("game-18Test");
@@ -114,12 +116,8 @@ describe("shortcuts dialog", () => {
       within(dialog).getByText("Navigate to the Home page"),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText("Undo the last change to the hex"),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText("Redo the change you undid"),
-    ).toBeInTheDocument();
-    expect(within(dialog).getByText("Ctrl+Shift+Z")).toBeInTheDocument();
+      within(dialog).queryByText(/Undo the last change/),
+    ).not.toBeInTheDocument();
     expect(
       within(dialog).getByText("Show or hide the sidebar"),
     ).toBeInTheDocument();
@@ -199,53 +197,6 @@ describe("cycle keys", () => {
     await waitFor(() =>
       expect(router.state.location.search).toBe("?config=true"),
     );
-  });
-
-  it("[ and ] cycle the edit panel tabs, not the game sections, while it is open", async () => {
-    const { user, router } = renderApp("/games/18Test/map?edit=true");
-    await screen.findByTestId("edit-panel");
-
-    const tabs = screen.getAllByRole("tab");
-    const section = (tab) => tab.id.replace("edit-tab-", "");
-
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe(
-        `?edit=true&editSection=${section(tabs[1])}`,
-      ),
-    );
-    expect(router.state.location.pathname).toBe("/games/18Test/map");
-
-    await user.keyboard("[[");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?edit=true"),
-    );
-    expect(router.state.location.pathname).toBe("/games/18Test/map");
-
-    // [ from the first tab wraps to the last
-    await user.keyboard("[[");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe(
-        `?edit=true&editSection=${section(tabs[tabs.length - 1])}`,
-      ),
-    );
-  });
-
-  it("[ and ] move the focus to the new tab from a tab or from the panel", async () => {
-    const { user } = renderApp("/games/18Test/map?edit=true");
-    await screen.findByTestId("edit-panel");
-    const [info, second] = screen.getAllByRole("tab");
-    expect(info).toHaveAccessibleName("Game");
-
-    info.focus();
-    await user.keyboard("]");
-    await waitFor(() => expect(second).toHaveFocus());
-    expect(second).toHaveAttribute("aria-selected", "true");
-
-    const add = await screen.findByRole("button", { name: /^Add / });
-    add.focus();
-    await user.keyboard("[[");
-    await waitFor(() => expect(info).toHaveFocus());
   });
 
   it("[ and ] go to the previous and next docs page", async () => {

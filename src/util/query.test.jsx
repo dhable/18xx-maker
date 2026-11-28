@@ -5,7 +5,6 @@ import { useLocation } from "@/router";
 import {
   useBooleanParam,
   useIntParam,
-  useLinesParam,
   useRangeParam,
   useStringParam,
 } from "@/util/query";
@@ -142,22 +141,5 @@ describe("useStringParam", () => {
     );
     act(() => result.current.hook[1]("json", { drop: ["lines"] }));
     expect(result.current.search).toBe("?edit=true&editSection=json");
-  });
-});
-
-describe("useLinesParam", () => {
-  it("reads and writes the canonical spec with commas as they are", () => {
-    const param = atUrl(() => useLinesParam(), "?edit=true&lines=16,15,1-4");
-    expect(param.value()).toEqual([
-      [1, 4],
-      [15, 16],
-    ]);
-    param.set([
-      [2, 3],
-      [9, 9],
-    ]);
-    expect(param.search()).toBe("?edit=true&lines=2-3,9");
-    param.set([]);
-    expect(param.search()).toBe("?edit=true");
   });
 });

@@ -9,7 +9,7 @@ import { page } from "vitest/browser";
 
 import { games } from "@/data";
 import { docPath } from "@/export/names.js";
-import { createUpdate, editGame, selectLatestAlert } from "@/state";
+import { createUpdate, selectLatestAlert } from "@/state";
 
 import { renderApp } from "@tests/support/helpers.jsx";
 
@@ -115,7 +115,6 @@ describe("electron root", () => {
       "onMenu",
       "onProgress",
       "onRedirect",
-      "onSave",
       "onUpdate",
       "onDownloadProgress",
     ]) {
@@ -182,37 +181,6 @@ describe("electron root", () => {
     await act(() => listener("onRedirect")("/docs"));
 
     expect(router.state.location.pathname).toBe("/docs");
-  });
-
-  it("saves the edited game when the File menu says so", async () => {
-    const game = {
-      ...structuredClone(games["18Test"]),
-      meta: { id: "abc", type: "electron", slug: "electron:abc" },
-    };
-    api.saveGame = vi.fn().mockResolvedValue({});
-    const { store } = renderApp("/games/electron:abc/map", {
-      game,
-      gameOriginal: structuredClone(game),
-      gameHistory: [],
-      loadedGame: { slug: game.meta.slug, title: game.info.title, id: "abc" },
-    });
-    await screen.findByTestId("game-electron:abc-map");
-
-    // Nothing changed, nothing to write
-    await act(() => listener("onSave")());
-    expect(api.saveGame).not.toHaveBeenCalled();
-
-    act(() =>
-      store.dispatch(
-        editGame((g) => ({ ...g, info: { ...g.info, title: "Renamed" } })),
-      ),
-    );
-    await act(() => listener("onSave")());
-    await waitFor(() => expect(api.saveGame).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(api.saveGame.mock.calls[0][1]).info.title).toBe(
-      "Renamed",
-    );
-    delete api.saveGame;
   });
 
   it("stores update information and download progress", () => {
@@ -737,34 +705,6 @@ describe("electron menu commands", () => {
     vi.restoreAllMocks();
   });
 
-  it("e toggles the edit panel", async () => {
-    const { router } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
-
-    await menu("e");
-    await waitFor(() => expect(router.state.location.search).toContain("edit"));
-    await menu("e");
-    await waitFor(() =>
-      expect(router.state.location.search).not.toContain("edit"),
-    );
-  });
-
-  it("/ focuses the field search of the open edit panel", async () => {
-    renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
-
-    // Closed: there is no search to focus
-    await menu("/");
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-
-    await menu("e");
-    const search = await screen.findByRole("searchbox", {
-      name: "Find a field",
-    });
-    await menu("/");
-    expect(search).toHaveFocus();
-  });
-
   it("n toggles the pagination of a section that has it", async () => {
     const { router } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
@@ -797,12 +737,9 @@ describe("electron menu commands", () => {
     expect(router.state.location.pathname).toBe("/games/18Test/map");
   });
 
-  it("opens the JSON editor and toggles the config panel of a game", async () => {
+  it("toggles the config panel of a game", async () => {
     const { router } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
-
-    await menu("j");
-    expect(router.state.location.search).toContain("json");
 
     await menu("c");
     expect(router.state.location.search).toContain("config");

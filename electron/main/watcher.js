@@ -7,8 +7,7 @@ const ASSETS_DEBOUNCE = 300;
 
 // Watches the file of the game that is open and sends the game again when the
 // file changes. When loadAssets is given it also watches the game's
-// <game>.assets folder and sends the images again after a change in it, for an
-// edit made outside the app (the app's own addAsset is answered directly).
+// <game>.assets folder and sends the images again after a change in it.
 // Everything of Electron and the file system is passed in.
 //
 // summaryOf(id)   the summary of a game, with its path

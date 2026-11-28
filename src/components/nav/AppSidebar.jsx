@@ -17,23 +17,16 @@ import {
 } from "@/components/ui/sidebar";
 
 import { mainMenu } from "@/components/nav";
-import ChangesItem from "@/components/nav/sidebar/ChangesItem";
 import DownloadItem from "@/components/nav/sidebar/DownloadItem";
 import ExportItem from "@/components/nav/sidebar/ExportItem";
 import Group from "@/components/nav/sidebar/Group";
-import HistoryItem from "@/components/nav/sidebar/HistoryItem";
 import Item from "@/components/nav/sidebar/Item";
 import ProblemsItem from "@/components/nav/sidebar/ProblemsItem";
-import SaveAsItem from "@/components/nav/sidebar/SaveAsItem";
 import UpdateItem from "@/components/nav/sidebar/UpdateItem";
 
-import { useLoadedGame, useSaveAs } from "@/hooks";
+import { useLoadedGame } from "@/hooks";
 import { selectGameProblems } from "@/state";
-import {
-  selectGameChangedFields,
-  selectGameForSlug,
-  selectGameHistory,
-} from "@/state/selectors";
+import { selectGameForSlug } from "@/state/selectors";
 import capability from "@/util/capability";
 import { firstSection } from "@/util/gameNav";
 import version from "@/util/version";
@@ -45,14 +38,9 @@ const AppSidebar = (props) => {
   // The export menu needs the game itself, not only its entry in the store
   const resolved = useSelector((state) => selectGameForSlug(state, game?.slug));
 
-  const saveAs = useSaveAs(resolved);
-
   const issues = useSelector((state) => selectGameProblems(state, game?.slug));
   // A check that could not run is not a problem of the game
   const problems = issues?.filter((issue) => issue.code !== "failed");
-
-  const changedFields = useSelector(selectGameChangedFields);
-  const history = useSelector(selectGameHistory);
 
   const renderItems = (items) => {
     return addIndex(chain)((item, index) => {
@@ -77,19 +65,6 @@ const AppSidebar = (props) => {
             />,
             capability.electron && resolved && <ExportItem key="game-export" />,
             resolved && <DownloadItem key="game-download" game={resolved} />,
-            saveAs.available && (
-              <SaveAsItem key="game-save-as" onClick={saveAs.start} />
-            ),
-            resolved && changedFields.length > 0 && (
-              <ChangesItem
-                key="game-changes"
-                slug={game.slug}
-                count={changedFields.length}
-              />
-            ),
-            resolved && history.length > 0 && (
-              <HistoryItem key="game-history" slug={game.slug} />
-            ),
             resolved && problems?.length > 0 && (
               <ProblemsItem
                 key="game-problems"
@@ -164,7 +139,6 @@ const AppSidebar = (props) => {
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      {saveAs.dialog}
     </>
   );
 };

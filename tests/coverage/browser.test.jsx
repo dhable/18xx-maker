@@ -1,5 +1,4 @@
 import {
-  act,
   createEvent,
   fireEvent,
   screen,
@@ -8,8 +7,7 @@ import {
 import { page } from "vitest/browser";
 
 import { games } from "@/data";
-import { editGame, selectLatestAlert } from "@/state";
-import { selectGameChanged } from "@/state/selectors";
+import { selectLatestAlert } from "@/state";
 import * as idb from "@/util/storage/idb";
 import * as opfs from "@/util/storage/opfs";
 
@@ -385,25 +383,6 @@ describe("loading a dropped game", () => {
     expect(opfs.loadGame).toHaveBeenCalledTimes(1);
     expect(router.state.location.pathname).toBe("/games/internal:two/map");
     expect(store.getState().game.meta.slug).toBe("internal:two");
-  });
-
-  it("keeps the edits when the open game is dropped again", async () => {
-    opfs.saveGameFile.mockResolvedValue("internal:abc");
-    const { router, store } = renderApp("/games/internal:abc/map");
-    await screen.findByTestId("game-internal:abc-map");
-    act(() => {
-      store.dispatch(
-        editGame((g) => ({ ...g, info: { ...g.info, title: "Renamed" } })),
-      );
-    });
-    expect(selectGameChanged(store.getState())).toBe(true);
-
-    dropGame();
-
-    await waitFor(() => expect(opfs.saveGameFile).toHaveBeenCalled());
-    await waitFor(() => expect(store.getState().ui.loadingGame).toBeNull());
-    expect(store.getState().game.info.title).toBe("Renamed");
-    expect(router.state.location.pathname).toBe("/games/internal:abc/map");
   });
 });
 

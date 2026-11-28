@@ -2,8 +2,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { page as browser } from "vitest/browser";
 
-import { resetDrafts, setDraft } from "@/components/editPanel/draftStore";
-
 import { games } from "@/data";
 import { createSetGame, validateLoadedGame } from "@/state";
 
@@ -74,60 +72,6 @@ describe("problems of a game", () => {
 
     await act(() => router.navigate("/games/Old"));
     expect(await screen.findByTestId("game-Old")).toBeVisible();
-  });
-
-  it("leaves a row without a line as text and links the others", async () => {
-    renderApp("/games/Broken/problems", {
-      game: brokenGame(),
-      loadedGame: { slug: "Broken", title: "Broken", id: "Broken" },
-      gameProblems: {
-        slug: "Broken",
-        status: "done",
-        issues: [
-          { severity: "error", code: "failed", pointer: "", params: {} },
-          {
-            severity: "error",
-            code: "additionalProperties",
-            pointer: "exports.variation",
-            params: {},
-          },
-        ],
-      },
-    });
-
-    const link = await screen.findByRole("link", {
-      name: "Open exports.variation in the JSON editor",
-    });
-    expect(link).toHaveAttribute("href", expect.stringContaining("lines="));
-    expect(
-      screen.getAllByRole("link", { name: /in the JSON editor/ }),
-    ).toHaveLength(1);
-  });
-
-  it("links without a line when the editor has an unsaved draft", async () => {
-    const game = brokenGame();
-    setDraft("Broken", "{", game);
-    try {
-      const { store } = renderApp("/games/Broken/problems", {
-        game,
-        loadedGame: { slug: "Broken", title: "Broken", id: "Broken" },
-      });
-      await check(store);
-
-      const link = await screen.findByRole("link", {
-        name: "Open stock.marekt in the JSON editor",
-      });
-      expect(link).toHaveAttribute(
-        "href",
-        expect.stringContaining("edit=true&editSection=json"),
-      );
-      expect(link).not.toHaveAttribute(
-        "href",
-        expect.stringContaining("lines="),
-      );
-    } finally {
-      resetDrafts();
-    }
   });
 
   it("is a plain page, not the pan and zoom editor", async () => {

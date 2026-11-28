@@ -1,17 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
 import { addIndex, find, is, map, propEq } from "ramda";
 
-import {
-  ArrowBigLeft,
-  Bolt,
-  FileDiff,
-  Pencil,
-  RefreshCw,
-  Save,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowBigLeft, Bolt, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,11 +28,9 @@ import KeyLabel from "@/components/KeyLabel";
 import ExportButton from "@/components/export/ExportButton";
 import PrintButton from "@/components/page/PrintButton";
 
-import { useConfig, useGame, useSaveGame } from "@/hooks";
-import { useEditPanel } from "@/hooks/useEditPanel";
+import { useConfig, useGame } from "@/hooks";
 import { Link, useLocation, useMatch, useNavigate } from "@/router";
 import { refreshGame } from "@/state";
-import { selectGameChanged } from "@/state/selectors";
 import { trackEvent } from "@/util/analytics";
 import capability from "@/util/capability";
 import { gameNav } from "@/util/gameNav";
@@ -59,14 +49,11 @@ const Toolbar = () => {
 
   const [paginated, togglePagination] = useBooleanParam("paginated");
   const [config, toggleConfig] = useTogglePanel("config");
-  const { open: edit, toggle: toggleEdit } = useEditPanel();
   const [variation, setVariation] = useIntParam("variation", 0);
 
   const game = useGame();
   const { gameConfigIgnored } = useConfig();
   const slug = game.meta.slug;
-  const changed = useSelector(selectGameChanged);
-  const saver = useSaveGame();
 
   const match = useMatch("/games/:slug/:section/*");
   const item = find(propEq(match.params.section, "section"), gameNav);
@@ -99,17 +86,6 @@ const Toolbar = () => {
       >
         <Bolt className="w-6 h-6" />
         <span className="max-md:sr-only">{t("config.toggle")}</span>
-      </Toggle>
-      <Toggle
-        onPressedChange={toggleEdit}
-        pressed={edit}
-        variant="outline"
-        className="rounded-sm px-2 h-8 m-0 shrink-0"
-      >
-        <Pencil className="w-6 h-6" />
-        <span className="max-md:sr-only">
-          <KeyLabel text={t("editPanel.toggle")} shortcut="e" />
-        </span>
       </Toggle>
       {gameConfigIgnored && (
         <>
@@ -151,47 +127,6 @@ const Toolbar = () => {
             <RefreshCw className="size-6" />
             <span className="max-md:sr-only">{t("refresh.refresh")}</span>
           </Button>
-        </>
-      )}
-      {changed && (
-        <>
-          <Separator orientation="vertical" />
-          <Button
-            asChild
-            variant="outline"
-            className="border rounded-sm px-2 h-8 m-0 shrink-0"
-          >
-            <Link to={`/games/${slug}/changes`}>
-              <FileDiff className="size-6" />
-              <span className="max-md:sr-only">{t("changes.nav")}</span>
-            </Link>
-          </Button>
-          {saver.available && (
-            <TooltipProvider delayDuration={200}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="border rounded-sm px-2 h-8 m-0 shrink-0"
-                    disabled={saver.saving}
-                    onClick={() => saver.save()}
-                    data-testid="toolbar-save"
-                  >
-                    <Save className="size-6" />
-                    <span className="max-md:sr-only">
-                      {saver.saveAs ? t("saveAs.nav") : t("changes.save")}
-                    </span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {saver.saveAs
-                    ? t("changes.saveAsTooltip")
-                    : t("changes.saveTooltip")}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
-          {saver.dialog}
         </>
       )}
       <Separator orientation="vertical" />

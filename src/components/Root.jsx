@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector, useStore } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { compose } from "ramda";
 
@@ -9,7 +9,6 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import Alert from "@/components/Alert";
 import Analytics from "@/components/Analytics";
-import DropImageDialog from "@/components/DropImageDialog";
 import DropOverlay from "@/components/DropOverlay";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import RenderState from "@/components/RenderState";
@@ -22,7 +21,7 @@ import Header from "@/components/nav/Header";
 import SetSvgColors from "@/components/svg/SetSvgColors";
 
 import { ThemeProvider } from "@/context/ThemeProvider";
-import { useBindings, useConfig, useEditor, useSaveGame } from "@/hooks";
+import { useBindings, useConfig, useEditor } from "@/hooks";
 import { useMatch, useNavigate } from "@/router";
 import {
   createAlert,
@@ -35,22 +34,10 @@ import {
   loadGame,
   receiveGame,
 } from "@/state";
-import {
-  selectEditorKeys,
-  selectExportSheetOpen,
-  selectGameChanged,
-} from "@/state/selectors";
-import { MAX_DROP_FILES } from "@/util/assetNames";
 import { sanitizeAssets } from "@/util/assets";
-import { canAddAssets } from "@/util/canSaveGame";
 import capability from "@/util/capability";
 import { sniffConfigFile } from "@/util/config";
-import {
-  addDroppedImages,
-  captureFiles,
-  isGameDrop,
-  makeStore,
-} from "@/util/dropImages";
+import { captureFiles, isGameDrop } from "@/util/drop";
 import { ELECTRON } from "@/util/loading";
 import { useBooleanParam } from "@/util/query";
 import { addRecent } from "@/util/recent";
@@ -65,12 +52,7 @@ const Root = ({ children }) => {
   const [print] = useBooleanParam("print");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const store = useStore();
   const { importConfig } = useConfig();
-  const saver = useSaveGame();
-  const saveRef = useRef(saver.save);
-  saveRef.current = saver.save;
-  const menuSaveRef = useRef(() => undefined);
   const menuKeyRef = useRef(() => undefined);
 
   const dragOverHandler = (event) => {
@@ -120,15 +102,6 @@ const Root = ({ children }) => {
     return Promise.reject(new Error(t("alerts.dropUnsupported")));
   };
 
-  // SVGs are asked about one after another: icon or logo, and the name
-  const [asking, setAsking] = useState(null);
-  const askSvg = (request) =>
-    new Promise((resolve) => setAsking({ request, resolve }));
-  const answerSvg = (answer) => {
-    asking.resolve(answer);
-    setAsking(null);
-  };
-  const dropping = useRef(false);
   const loadingId = useRef(0);
   // The loading card gives way to the drop overlay
   const [dropOver, setDropOver] = useState(false);
@@ -136,49 +109,14 @@ const Root = ({ children }) => {
   const alertError = (message) =>
     dispatch(createAlert(t("alerts.error"), message, "error"));
 
-  // Images dropped onto the game on screen become its custom images
-  const imagesHandler = async ({ files }) => {
-    const state = store.getState();
-    const { loadedGame, game } = state;
-    if (!loadedGame) return alertError(t("drop.noGame"));
-    if (loadedGame.type === "bundled") return alertError(t("drop.bundled"));
-    if (!canAddAssets(loadedGame.type)) {
-      return alertError(t("alerts.dropUnsupported"));
-    }
-    // The game of the last session is not on screen (yet)
-    if (game?.meta.slug !== loadedGame.slug) {
-      return alertError(t("assets.errors.notfound"));
-    }
-
-    dropping.current = true;
-    try {
-      const result = await addDroppedImages({
-        files,
-        assets: state.assets?.[game.meta.slug],
-        ask: askSvg,
-        store: makeStore(game.meta, dispatch),
-        t,
-        max: MAX_DROP_FILES,
-      });
-      if (result) {
-        dispatch(createAlert(result.title, result.message, result.type));
-      }
-    } catch (e) {
-      alertError(e.message);
-    } finally {
-      dropping.current = false;
-    }
-  };
-
   const dropHandler = (event) => {
     event.preventDefault();
 
-    // Do nothing if this isn't a file drop, in render mode, while a dialog is
-    // open or another drop is still being added
+    // Do nothing if this isn't a file drop, in render mode or while a dialog
+    // is open
     if (
       render ||
       document.querySelector('[role="dialog"]') ||
-      dropping.current ||
       !event.dataTransfer ||
       (event.dataTransfer.items && event.dataTransfer.items.length === 0) ||
       (event.dataTransfer.files && event.dataTransfer.files.length === 0)
@@ -188,8 +126,9 @@ const Root = ({ children }) => {
 
     const dropped = captureDrop(event);
 
+    // Only a game file (or a config file) can be dropped
     if (!isGameDrop(dropped.files)) {
-      return imagesHandler(dropped);
+      return alertError(t("alerts.dropGameOnly"));
     }
 
     // A config.json applies its settings, anything else is a game
@@ -252,7 +191,6 @@ body {
       window.api.onGame(onGame);
       window.api.onProgress(compose(dispatch, createProgressAlert));
       window.api.onRedirect(navigate);
-      window.api.onSave(() => menuSaveRef.current());
       window.api.onMenu((key) => menuKeyRef.current(key));
       window.api.onUpdate(compose(dispatch, createUpdate));
       window.api.onDownloadProgress(compose(dispatch, createDownloadPercent));
@@ -262,18 +200,6 @@ body {
       };
     }
   }, [dispatch, navigate, render]);
-
-  // Unsaved edits are lost on a reload, so the browser asks first
-  const changed = useSelector(selectGameChanged);
-  useEffect(() => {
-    if (!changed) return;
-    const warn = (event) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [changed]);
 
   // The game of the last session is loaded on start, so what needs the game
   // (the export menu) works before a game page is opened. A game page loads
@@ -288,58 +214,6 @@ body {
     // Once, on start
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Cmd/Ctrl+S, and the File menu's Save, save the game of a game page. The
-  // key always belongs to the app there, so the browser does not offer to save
-  // the page; the save itself waits for the game to have changes, and for the
-  // dialogs to be closed. It does not skip a key the JSON editor has used (its
-  // Mod-s applies the text, and the save follows). In the Emacs and Vim modes
-  // Ctrl+S in the editor is the mode's own, and the menu does not fire.
-  const exportSheetOpen = useSelector(selectExportSheetOpen);
-  const editorKeys = useSelector(selectEditorKeys);
-  const maySave = () =>
-    !render &&
-    onGamePage &&
-    !print &&
-    !exportSheetOpen &&
-    !document.querySelector('[role="dialog"]');
-  const mayRef = useRef(maySave);
-  mayRef.current = maySave;
-  const onMenuSave = () => {
-    if (mayRef.current()) saveRef.current();
-  };
-  menuSaveRef.current = onMenuSave;
-  useEffect(() => {
-    if (render || !onGamePage) return;
-    const onKeyDown = (event) => {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.altKey ||
-        event.shiftKey ||
-        // The key itself, for layouts without a Latin s
-        !(
-          event.key.toLowerCase() === "s" ||
-          (event.code === "KeyS" && !/^[a-z]$/i.test(event.key))
-        )
-      ) {
-        return;
-      }
-      event.preventDefault();
-      if (
-        event.ctrlKey &&
-        !event.metaKey &&
-        editorKeys !== "normal" &&
-        event.target instanceof Element &&
-        event.target.closest(".cm-editor")
-      ) {
-        return;
-      }
-      if (event.repeat) return;
-      mayRef.current() && saveRef.current();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [render, onGamePage, editorKeys]);
 
   const [shortcuts, setShortcuts, runKey] = useBindings();
   menuKeyRef.current = runKey;
@@ -412,14 +286,9 @@ body {
             <>
               <Alert />
               <LoadingOverlay hidden={dropOver} />
-              <DropOverlay
-                disabled={print || !!asking}
-                onChange={setDropOver}
-              />
-              <DropImageDialog request={asking?.request} onAnswer={answerSvg} />
+              <DropOverlay disabled={print} onChange={setDropOver} />
               <ExportHost />
               <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
-              {saver.dialog}
             </>
           )}
         </ScrollToTop>

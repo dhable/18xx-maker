@@ -110,15 +110,6 @@
     --warning-foreground: 20.5 90.2% 48.2%;
     --warning-text: 20.5 90.2% 36%;
     --error-foreground: 0 72.2% 50.6%;
-    /* The JSON editor of the edit panel: the github-light colors of code blocks */
-    --json-key: #005cc5;
-    --json-string: #032f62;
-    --json-number: #005cc5;
-    --json-literal: #cf222e;
-    --json-punctuation: #57606a;
-    --json-invalid: #b31d28;
-    /* The lines of the JSON editor a link points at (not --accent: that is the active line) */
-    --line-selected: 48 96% 82%;
   }
   .dark {
     --background: 240 10% 3.9%;
@@ -157,14 +148,7 @@
     --info-foreground: 200.4 98% 39.4%;
     --warning-foreground: 20.5 90.2% 48.2%;
     --warning-text: 20.5 90.2% 60%;
-    --error-foreground: 0 72.2% 50.6%; /* The github-dark-default colors of code blocks */
-    --json-key: #79c0ff;
-    --json-string: #a5d6ff;
-    --json-number: #79c0ff;
-    --json-literal: #ff7b72;
-    --json-punctuation: #8b949e;
-    --json-invalid: #ffa198;
-    --line-selected: 48 60% 14%;
+    --error-foreground: 0 72.2% 50.6%;
   }
 }
 @layer base {
