@@ -41,6 +41,12 @@ describe("gameValidation", () => {
       "companies",
       "floatPercent",
       "info.capitalization",
+      "info.designerSize",
+      "info.orientation",
+      "info.subtitleSize",
+      "map.borders",
+      "map.hexes[1].cities",
+      "map.hexes[1].track",
       "number_cards",
       "phases",
       "stock",
@@ -122,14 +128,14 @@ describe("gameValidation", () => {
       {
         severity: "error",
         code: "enum",
-        pointer: "info.orientation",
-        params: { value: '"diagonal"', values: "horizontal, vertical" },
+        pointer: "map.hexes[0].terrain",
+        params: { value: '"swamp"', values: "plain, water, river, mountain" },
       },
       {
         severity: "error",
         code: "required",
-        pointer: "map.borders[0]",
-        params: { field: "coords" },
+        pointer: "map.hexsides[0]",
+        params: { field: "sides" },
       },
       {
         severity: "error",
@@ -225,7 +231,7 @@ describe("gameValidation", () => {
           },
         },
         loop: { $ref: "#/definitions/loop" },
-        external: { $ref: "tiles.defs.json#/definitions/hex" },
+        external: { $ref: "other.schema.json#/definitions/hex" },
       },
     };
 
@@ -268,38 +274,33 @@ describe("gameValidation", () => {
         deprecatedPaths(schema)
           .map((path) => path.join("."))
           .sort(),
-      ).toEqual(
-        [
-          "info.titleSize",
-          "info.subtitleSize",
-          "info.designerSize",
-          "exports.paginated",
-        ].sort(),
-      );
+      ).toEqual(["info.titleSize", "exports.paginated"].sort());
     });
   });
 
   describe("the removed fields", () => {
-    const token = (fields) => ({ tokens: [{ label: "A", ...fields }] });
     // A game with the field, the pointer of the field and whether the schema
-    // allows it (an open object, like a company, never rejected it)
+    // allows it (the config schema still has the 18xx settings)
     const top = REMOVED.find(([parent]) => parent.length === 0)[1];
-    const info = REMOVED.find(([parent]) => parent[0] === "info")[1];
-    const mapParts = REMOVED.find(
-      ([parent]) => parent.length === 1 && parent[0] === "map",
-    )[1];
-    const place = (fields, path) => [
-      { map: { hexes: [{ hexes: ["A1"], ...fields }] } },
-      `map.hexes[0]${path}`,
-    ];
+    const of = (path) =>
+      REMOVED.find(([parent]) => parent.join(".") === path)[1];
+    const place = (fields) => ({
+      map: { hexes: [{ hexes: ["A1"], ...fields }] },
+    });
     const cases = [
       ...top.map((field) => [field, { [field]: 1 }, field]),
-      ...info.map((field) => [
+      ...of("info").map((field) => [
         `info.${field}`,
         { info: { title: "x", [field]: 1 } },
         `info.${field}`,
       ]),
-      ...mapParts.flatMap((field) => [
+      ...of("config").map((field) => [
+        `config.${field}`,
+        { config: { [field]: true } },
+        `config.${field}`,
+        true,
+      ]),
+      ...of("map").flatMap((field) => [
         [`map.${field}`, { map: { hexes: [], [field]: {} } }, `map.${field}`],
         [
           `map.*.${field}`,
@@ -307,28 +308,28 @@ describe("gameValidation", () => {
           `map[0].${field}`,
         ],
       ]),
-      ...["encoding", "broken"].map((field) => [
-        `map.**.${field}`,
-        ...place({ [field]: true }, `.${field}`),
+      ...of("map.hexes.*").flatMap((field) => [
+        [
+          `map.hexes.*.${field}`,
+          place({ [field]: 1 }),
+          `map.hexes[0].${field}`,
+        ],
+        [
+          `map.*.hexes.*.${field}`,
+          { map: [{ hexes: [{ hexes: ["A1"], [field]: 1 }] }] },
+          `map[0].hexes[0].${field}`,
+        ],
       ]),
-      ...["bgFill", "inverseTextColor"].map((field) => [
-        `map.**.${field}`,
-        ...place(token({ [field]: "red" }), `.tokens[0].${field}`),
-      ]),
-      ...["text", "textColor"].map((field) => [
-        `map.**.tokens.*.${field}`,
-        ...place(token({ [field]: "x" }), `.tokens[0].${field}`),
-      ]),
-      ...["textBorderWidth", "textBorderColor"].map((field) => [
-        `map.**.${field}`,
-        ...place(
-          { shapes: [{ shape: "circle", [field]: 1 }] },
-          `.shapes[0].${field}`,
-        ),
-      ]),
+      // The terrain list of an 18xx hex (a name is the Age of Steam terrain)
       [
-        "map.**.groups",
-        ...place({ cities: [{ groups: ["a"] }] }, ".cities[0].groups"),
+        "map.hexes.*.terrain",
+        place({ terrain: [{ type: "river", cost: 40 }] }),
+        "map.hexes[0].terrain",
+      ],
+      [
+        "map.*.hexes.*.terrain",
+        { map: [{ hexes: [{ hexes: ["A1"], terrain: { type: "water" } }] }] },
+        "map[0].hexes[0].terrain",
       ],
     ];
 
@@ -364,20 +365,11 @@ describe("gameValidation", () => {
       "is not allowed by the schema any more: %s",
       async (_, game, pointer) => {
         // A field the schema still allowed would be reported by nobody
-        const { compiled } = await import("@/schemas/game.schema.json").then(
-          async (game_) => {
-            const [{ compileSchema, draft07 }, tiles] = await Promise.all([
-              import("json-schema-library"),
-              import("@/schemas/tiles.defs.json"),
-            ]);
-            return {
-              compiled: compileSchema(game_.default, {
-                drafts: [draft07],
-                remotes: [tiles.default],
-              }),
-            };
-          },
-        );
+        const [{ compileSchema, draft07 }, game_] = await Promise.all([
+          import("json-schema-library"),
+          import("@/schemas/game.schema.json"),
+        ]);
+        const compiled = compileSchema(game_.default, { drafts: [draft07] });
         const errors = compiled
           .validate({ info: { title: "x" }, ...game })
           .errors.flatMap((e) => leaves(e));
@@ -392,7 +384,7 @@ describe("gameValidation", () => {
         removedPointers({
           trains: [{ discount: 1 }, {}],
           map: {
-            hexes: [{ hexes: ["A1"], broken: true, cities: [{ text: "x" }] }],
+            hexes: [{ hexes: ["A1"], track: [], city: { color: "red" } }],
             roundTracker: {},
           },
           pools: [],
@@ -402,57 +394,69 @@ describe("gameValidation", () => {
         "#/pools",
         "#/trains",
         "#/map/roundTracker",
-        "#/map/hexes/0/broken",
+        "#/map/hexes/0/track",
       ]);
       expect(removedPointers({ map: "x", info: 1 })).toEqual([]);
     });
 
-    it("reports a token with removed fields once each, without noise", async () => {
-      const [game] = place(
-        token({ color: "red", bgFill: "red", inverseTextColor: "x" }),
-        "",
-      );
+    it("reports an 18xx hex once per removed field, without noise", async () => {
+      const game = place({
+        color: "yellow",
+        track: [{ side: 1 }],
+        cities: [{ name: { name: "Old" } }],
+      });
       const issues = await validateGame({ info: { title: "x" }, ...game });
       expect(issues).toEqual([
         {
           severity: "warning",
           code: "deprecated",
-          pointer: "map.hexes[0].tokens[0].bgFill",
+          pointer: "map.hexes[0].cities",
           params: { key: "removed" },
         },
         {
           severity: "warning",
           code: "deprecated",
-          pointer: "map.hexes[0].tokens[0].inverseTextColor",
+          pointer: "map.hexes[0].track",
           params: { key: "removed" },
         },
       ]);
     });
 
-    it("still reports an unknown field of a token", async () => {
-      const [game] = place(token({ bogus: 1 }), "");
-      const issues = await validateGame({ info: { title: "x" }, ...game });
+    it("ignores the values of a removed setting of the config", async () => {
+      const issues = await validateGame({
+        info: { title: "x" },
+        config: { currency: { border: "yes" }, margin: "wide" },
+      });
+      expect(issues.map(({ code, pointer }) => [code, pointer])).toEqual([
+        ["type", "config.margin"],
+        ["deprecated", "config.currency"],
+      ]);
+    });
+
+    it("still reports an unknown field of a hex", async () => {
+      const issues = await validateGame({
+        info: { title: "x" },
+        ...place({ bogus: 1 }),
+      });
       expect(issues).toEqual([
         {
           severity: "error",
           code: "unknown-field",
-          pointer: "map.hexes[0].tokens[0].bogus",
+          pointer: "map.hexes[0].bogus",
           params: { field: "bogus" },
         },
       ]);
     });
 
-    it("still reports a company token with an unknown field", async () => {
-      for (const extra of [{}, { bgFill: "red" }]) {
-        const [game] = place(
-          { color: "yellow", tokens: [{ company: "A", label: "x", ...extra }] },
-          "",
-        );
-        const issues = await validateGame({ info: { title: "x" }, ...game });
-        expect(
-          issues.filter((i) => i.severity === "error").map((i) => i.pointer),
-        ).toContain("map.hexes[0].tokens[0].label");
-      }
+    it("takes the terrain name of a hex, and reports any other one", async () => {
+      expect(removedPointers(place({ terrain: "water" }))).toEqual([]);
+      const issues = await validateGame({
+        info: { title: "x" },
+        ...place({ terrain: "swamp" }),
+      });
+      expect(issues).toMatchObject([
+        { severity: "error", code: "enum", pointer: "map.hexes[0].terrain" },
+      ]);
     });
 
     it("keeps the errors before the removed fields", async () => {
@@ -547,7 +551,6 @@ describe("gameValidation", () => {
       const assets = {
         icons: { star: "x", mud: "x" },
         logos: { crest: "x" },
-        trains: {},
       };
       expect(
         assetIssues(game, assets).map(({ code, severity, pointer, params }) => [
@@ -573,32 +576,36 @@ describe("gameValidation", () => {
     });
 
     it("finds an image by its own name only", () => {
-      const assets = { icons: Object.create(null), logos: {}, trains: {} };
+      const assets = { icons: Object.create(null), logos: {} };
       const data = {
         map: {
-          hexes: [
-            {
-              hexes: ["A1"],
+          hexes: {
+            a: {
               tokens: [
                 { icon: "custom/__proto__" },
                 { icon: "custom/toString" },
               ],
             },
-          ],
+          },
         },
       };
       expect(assetIssues(data, assets)).toHaveLength(2);
     });
 
-    it("finds no problem in 18Test with its images, and checks them only when given", async () => {
+    it("does not look at the images of the removed 18xx fields of a hex", () => {
+      const data = {
+        map: {
+          hexes: [{ hexes: ["A1"], icons: [{ type: "custom/star" }] }],
+        },
+      };
+      expect(customReferences(data)).toEqual([]);
+    });
+
+    it("finds no problem in 18Test, with its images or without", async () => {
       expect(
         await validateGame(games["18Test"], bundledAssets["18Test"]),
       ).toEqual([]);
-      const issues = await validateGame(games["18Test"], {});
-      expect(issues.map((i) => i.params.id).sort()).toEqual([
-        "custom/crest",
-        "custom/star",
-      ]);
+      expect(await validateGame(games["18Test"], {})).toEqual([]);
       expect(await validateGame(games["18Test"])).toEqual([]);
     });
   });

@@ -7,7 +7,7 @@ describe("newGameJson", () => {
   it("has the title and 16 unique plain hexes", () => {
     expect(game.info).toEqual({ title: "My Game" });
     expect(game.map.hexes).toHaveLength(1);
-    expect(game.map.hexes[0].color).toBe("plain");
+    expect(game.map.hexes[0].terrain).toBe("plain");
     expect(new Set(game.map.hexes[0].hexes).size).toBe(16);
   });
 

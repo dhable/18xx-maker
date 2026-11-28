@@ -1,74 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import compile, { PUBLISHED, publishSchemaFile } from "#cli/compile-schemas";
+import { PUBLISHED, publishSchemaFile } from "#cli/compile-schemas";
 import { SCHEMA_KEY, schemaKeys } from "../util/schemaKeys.js";
-
-// Never overwrite the real generated schema
-vi.mock("node:fs", async (importOriginal) => {
-  const real = await importOriginal();
-  const mocked = { ...real.default, writeFileSync: vi.fn() };
-  return { ...mocked, default: mocked };
-});
 
 const schemas = path.join(import.meta.dirname, "../schemas");
 const readSchema = (name) =>
   JSON.parse(fs.readFileSync(path.join(schemas, name), "utf-8"));
-
-describe("compile-schemas", () => {
-  let calls;
-  let file;
-  let written;
-
-  beforeAll(async () => {
-    compile();
-    // Prettier formats asynchronously
-    await vi.waitFor(() => {
-      if (fs.writeFileSync.mock.calls.length === 0) {
-        throw new Error("tiles.defs.json not written yet");
-      }
-    });
-    calls = fs.writeFileSync.mock.calls.length;
-    [file, written] = fs.writeFileSync.mock.calls[0];
-  });
-
-  it("writes tiles.defs.json once, next to the other schemas", () => {
-    expect(calls).toBe(1);
-    expect(file).toBe(path.join(schemas, "tiles.defs.json"));
-  });
-
-  it("writes prettier formatted json", () => {
-    expect(written).toMatch(/^\{\n {2}"/);
-    expect(written.endsWith("\n")).toBe(true);
-  });
-
-  it("adds the shared field properties to each tile element", () => {
-    const fields = readSchema("fields.schema.json").definitions;
-    const defs = JSON.parse(written).definitions;
-
-    expect(defs.cities.items.properties).toMatchObject({
-      ...fields.position.properties,
-    });
-    expect(defs.goods.items.properties).toMatchObject({
-      ...fields.text.properties,
-      ...fields.svg.properties,
-      ...fields.font.properties,
-      ...fields.position.properties,
-    });
-    expect(defs.name.properties).toMatchObject(fields.font.properties);
-  });
-
-  it("keeps the source tile definitions", () => {
-    const src = readSchema("tiles.src.json");
-    const defs = JSON.parse(written);
-    expect(defs.$id).toBe(src.$id);
-    expect(Object.keys(defs.definitions)).toEqual(Object.keys(src.definitions));
-  });
-
-  it("matches the committed tiles.defs.json", () => {
-    expect(JSON.parse(written)).toEqual(readSchema("tiles.defs.json"));
-  });
-});
 
 const read = (file) => fs.readFileSync(file, "utf-8");
 const locales = path.join(import.meta.dirname, "../locales");
@@ -96,11 +34,8 @@ const descriptions = (node, found = []) => {
 describe("the text of the source schemas", () => {
   const sources = [
     "config.schema.json",
-    "fields.schema.json",
     "game.schema.json",
     "theme.schema.json",
-    "tiles.src.json",
-    "tiles.defs.json",
   ];
 
   it.each(sources)("%s has only keys of schema.en.json", (file) => {
@@ -136,7 +71,6 @@ describe("the published schemas", () => {
     const compiled = await publishSchemaFile(
       read(path.join(schemas, file)),
       strings.en,
-      file === "tiles.defs.json",
     );
     expect(compiled).toBe(read(path.join(published, file)));
   });
@@ -158,29 +92,36 @@ describe("the published schemas", () => {
     );
   });
 
-  it("points the game schema at the tile definitions", () => {
-    const text = read(path.join(published, "game.schema.json"));
-    const game = JSON.parse(text);
-    const defs = JSON.parse(read(path.join(published, "tiles.defs.json")));
-    const ref = text.match(
-      /"\$ref": "(tiles\.defs\.json)#\/definitions\/hex"/,
-    )[1];
+  it("has the hex in the game schema itself", () => {
+    const game = JSON.parse(read(path.join(published, "game.schema.json")));
     expect(game.$id).toBe("https://18xx-maker.com/schemas/game.schema.json");
-    expect(new URL(ref, game.$id).href).toBe(defs.$id);
+    expect(game.definitions.map.properties.hexes.items.$ref).toBe(
+      "#/definitions/hex",
+    );
+    expect(Object.keys(game.definitions.hex.properties)).toEqual([
+      "hexes",
+      "terrain",
+      "color",
+      "river",
+      "city",
+      "town",
+      "name",
+      "cost",
+    ]);
   });
 });
 
 describe("publishSchemaFile", () => {
   it("fails on a key without text", async () => {
     const raw = '{ "description": "schema.game.nope" }';
-    await expect(publishSchemaFile(raw, {}, false)).rejects.toThrow(
+    await expect(publishSchemaFile(raw, {})).rejects.toThrow(
       "Unknown schema key schema.game.nope",
     );
   });
 
   it("keeps the layout of the source", async () => {
     const raw = '{\n  "a": { "description": "schema.x" }\n}\n';
-    expect(await publishSchemaFile(raw, { "schema.x": "Text" }, false)).toBe(
+    expect(await publishSchemaFile(raw, { "schema.x": "Text" })).toBe(
       '{\n  "a": { "description": "Text" }\n}\n',
     );
   });

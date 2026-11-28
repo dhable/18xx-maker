@@ -7,10 +7,13 @@ export const brokenGame = () => ({
     subtitle: "s",
     designer: "d",
     publisher: "p",
-    orientation: "diagonal",
   },
   meta: { id: "Broken", type: "bundled", slug: "Broken" },
-  map: { trimm: { top: true }, borders: [{ color: "red" }] },
+  map: {
+    trimm: { top: true },
+    hexes: [{ hexes: ["A1"], terrain: "swamp" }],
+    hexsides: [{ hex: "A1" }],
+  },
   exports: { paginated: true, variation: "1" },
 });
 

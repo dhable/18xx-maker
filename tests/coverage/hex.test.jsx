@@ -1,431 +1,271 @@
 import { describe, expect, it } from "vitest";
 
-import HexTile from "@/components/Hex";
-import OffBoardRevenue from "@/components/atoms/OffBoardRevenue";
-import PageSetup from "@/components/page/PageSetup";
+import Hex, { hexColors, terrainOf } from "@/components/hex/Hex";
 
 import { mapThemes } from "@/data";
 
-import {
-  all,
-  attr,
-  drawSvg,
-  mountElement,
-  one,
-} from "@tests/support/render.jsx";
+import { all, attr, drawSvg, one } from "@tests/support/render.jsx";
 
-const gmt = mapThemes.gmt.colors;
+const aos = mapThemes.aos.colors;
+const LAYERS = ["fill", "outline", "river", "content"];
 
-// Positioned elements are wrapped in a <g> with the computed transform
-const positionOf = (node) => {
-  let g = node;
-  while (
-    g &&
-    !/^rotate\(\S+ \S+ \S+\) translate/.test(g.getAttribute("transform") || "")
-  ) {
-    g = g.parentElement;
-  }
-  return g.getAttribute("transform");
-};
+// A hex with every layer, the way the map draws it
+const drawHex = (hex, options) =>
+  drawSvg(
+    <>
+      {LAYERS.map((layer) => (
+        <Hex key={layer} hex={{ hexes: ["A1"], ...hex }} layer={layer} />
+      ))}
+    </>,
+    options,
+  );
 
-describe("Hex", () => {
-  it("draws nothing without hex data", async () => {
-    const svg = await drawSvg(<HexTile hex={null} />);
-    expect(svg.children).toHaveLength(1); // only <defs>
+const polygons = (svg) => all(svg, "polygon");
+const texts = (svg) => all(svg, "text").map((t) => t.textContent);
+
+describe("hex terrain", () => {
+  it("fills plain land with an outline of the theme", async () => {
+    const svg = await drawHex({});
+    const [fill, outline] = polygons(svg);
+    expect(fill).toHaveAttribute("fill", aos.plain);
+    expect(fill).not.toHaveAttribute("stroke");
+    expect(outline).toHaveAttribute("fill", "none");
+    expect(outline).toHaveAttribute("stroke", aos.outline);
   });
 
-  it("draws offboard track with a border", async () => {
-    const svg = await drawSvg(
-      <HexTile hex={{ color: "offboard", offBoardTrack: [{ side: 2 }] }} />,
-    );
-    expect(attr(svg, "path", "d")).toEqual([
-      "M8 75 L 8 85 L -8 85 L -8 75 L 0 40 Z",
-      "M6 75 L 6 85 L -6 85 L -6 75 L 0 48 Z",
-    ]);
-    // Offboard track is filled, not stroked
-    expect(all(svg, "path")[1]).toHaveAttribute("fill", gmt.track);
+  it("strokes water in its own color and gives it no outline", async () => {
+    const svg = await drawHex({ terrain: "water" });
+    const shapes = polygons(svg);
+    expect(shapes).toHaveLength(1);
+    expect(shapes[0]).toHaveAttribute("fill", aos.water);
+    expect(shapes[0]).toHaveAttribute("stroke", aos.water);
   });
 
-  it("draws medium cities over their borders", async () => {
-    const svg = await drawSvg(
-      <HexTile hex={{ color: "yellow", mediumCities: [{}] }} />,
-    );
-    expect(attr(svg, "circle", "r")).toEqual(["21", "17", "12"]);
+  it("draws a mountain glyph lighter than the mountain", async () => {
+    const svg = await drawHex({ terrain: "mountain" });
+    const [fill, outline] = polygons(svg);
+    expect(fill).toHaveAttribute("fill", aos.mountain);
+    // A darker outline of its own color
+    expect(outline.getAttribute("stroke")).not.toBe(aos.outline);
+    const glyph = one(svg, "path");
+    expect(glyph.getAttribute("fill")).not.toBe(aos.mountain);
   });
 
-  it("converts old mountain and water fields to terrain", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{
-          color: "plain",
-          mountain: { cost: 120 },
-          water: [{ cost: 40 }, { cost: 80 }],
-        }}
-      />,
-    );
-    const costs = all(svg, "text").map((t) => t.textContent);
-    expect(costs).toEqual(["$120", "$40", "$80"]);
-    // Each uses its terrain icon, offset by type
-    expect(
-      all(svg, "svg g[transform$='scale(1)']").map((g) =>
-        g.getAttribute("transform"),
-      ),
-    ).toEqual([
-      "translate(0 -8) scale(1)",
-      "translate(0 -12) scale(1)",
-      "translate(0 -12) scale(1)",
-    ]);
+  it("draws a wave in a river hex with no river line", async () => {
+    const svg = await drawHex({ terrain: "river" });
+    expect(polygons(svg)[0]).toHaveAttribute("fill", aos.plain);
+    expect(attr(svg, "path", "stroke")).toEqual([aos.river]);
+
+    const withLine = await drawHex({ terrain: "river", river: [[1, 4]] });
+    // The line, no wave
+    expect(all(withLine, "path")).toHaveLength(1);
   });
 
-  it("draws tunnel entrances over their borders", async () => {
-    const svg = await drawSvg(
-      <HexTile hex={{ color: "plain", tunnelEntrances: [{ size: 10 }] }} />,
-    );
-    expect(attr(svg, "circle", "r")).toEqual(["13", "10", "10"]);
-    expect(attr(svg, "rect", "width")).toEqual(["36", "30"]);
-  });
-
-  it("draws industries and goods", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{
-          color: "plain",
-          industries: [{ top: "A", bottom: "B" }],
-          goods: [{ text: "G" }],
-        }}
-      />,
-    );
-    expect(all(svg, "text").map((t) => t.textContent)).toEqual(["G", "A", "B"]);
-    expect(one(svg, "circle[r='18']")).not.toBeNull();
-  });
-
-  it("auto positions terrain beside icons around a city", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{
-          color: "plain",
-          cities: [{}],
-          icons: [{ type: "meat" }],
-          terrain: [{ type: "mountain", cost: 60 }],
-        }}
-      />,
-    );
-    const cost = all(svg, "text").find((t) => t.textContent === "$60");
-    expect(positionOf(cost)).toBe(
-      "rotate(330 0 0) translate(0 52.5) rotate(-330 0 0) translate(0 0)",
-    );
-  });
-
-  it("only auto positions the first value and two labels", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{
-          color: "plain",
-          values: [{ value: 10 }, { value: 20 }],
-          labels: [{ label: "A" }, { label: "B" }, { label: "C" }],
-        }}
-      />,
-    );
-    const at = (text) =>
-      positionOf(all(svg, "text").find((t) => t.textContent === text));
-    expect(at("10")).toBe(
-      "rotate(210 0 0) translate(0 52.5) rotate(-210 0 0) translate(0 0)",
-    );
-    expect(at("20")).toBe(
-      "rotate(0 0 0) translate(0 0) rotate(0 0 0) translate(0 0)",
-    );
-    expect(at("B")).toBe(
-      "rotate(270 0 0) translate(0 52.5) rotate(-270 0 0) translate(0 0)",
-    );
-    expect(at("C")).toBe(
-      "rotate(0 0 0) translate(0 0) rotate(0 0 0) translate(0 0)",
-    );
-  });
-
-  it("skips hidden elements", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{
-          color: "plain",
-          labels: [{ label: "Shown" }, { label: "Hidden", hidden: true }],
-        }}
-      />,
-    );
-    expect(all(svg, "text").map((t) => t.textContent)).toEqual(["Shown"]);
-  });
-
-  it("shrinks long labels", async () => {
-    const svg = await drawSvg(
-      <HexTile
-        hex={{ color: "plain", labels: [{ label: "A very long label text" }] }}
-      />,
-    );
-    expect(one(svg, "text")).toHaveAttribute("font-size", "12");
-  });
-
-  it("rotates orange stripes the other way from red", async () => {
-    let svg = await drawSvg(<HexTile hex={{ color: "orange/red" }} />);
-    let stripes = one(svg, "line").parentElement;
-    expect(stripes).toHaveAttribute("transform", "rotate(60)");
-    expect(one(stripes, "line")).toHaveAttribute("stroke", gmt.red);
-    svg = await drawSvg(<HexTile hex={{ color: "red/orange" }} />);
-    stripes = one(svg, "line").parentElement;
-    expect(stripes).toHaveAttribute("transform", "rotate(-60)");
-  });
-});
-
-describe("OffBoardRevenue", () => {
-  it("draws phase labels above or below each revenue", async () => {
-    const svg = await drawSvg(
-      <OffBoardRevenue
-        revenues={[
-          { color: "yellow", value: 20, phase: "2", phaseColor: "red" },
-          { color: "brown", value: 40, phase: "D" },
-        ]}
-        reverse
-      />,
-    );
-    const phases = all(svg, "text").filter((t) =>
-      ["2", "D"].includes(t.textContent),
-    );
-    expect(phases.map((t) => t.getAttribute("fill"))).toEqual([
-      gmt.red,
-      gmt.brown,
-    ]);
-    // Reversed revenues put the phase above
-    expect(phases.map((t) => t.getAttribute("y"))).toEqual(["-20", "-20"]);
-  });
-
-  it("stacks rows downward and names the offboard", async () => {
-    const svg = await drawSvg(
-      <OffBoardRevenue
-        rows={2}
-        size={20}
-        revenues={[
-          { color: "yellow", revenue: 20 },
-          { color: "green", cost: 30 },
-        ]}
-        name={{ name: "West" }}
-      />,
-    );
-    // One fill per revenue plus a border per row
-    const borders = all(svg, "rect[fill='none']");
-    expect(borders.map((r) => r.getAttribute("y"))).toEqual(["-10", "16"]);
-    expect(svg).toHaveTextContent("West");
-  });
-});
-
-describe("PageSetup", () => {
-  it("rotates per side margins for landscape pages", async () => {
-    const { root } = await mountElement(
-      <PageSetup
-        landscape
-        paper={{
-          width: 850,
-          height: 1100,
-          margins: { top: 10, right: 20, bottom: 30, left: 40 },
-        }}
-      />,
-    );
-    expect(one(root, "style")).toHaveTextContent(/size: 11in 8\.5in;/);
-    expect(one(root, "style")).toHaveTextContent(
-      /margin: 0\.2in 0\.3in 0\.4in 0\.1in;/,
-    );
-  });
-
-  it("uses per side margins on portrait pages", async () => {
-    const { root } = await mountElement(
-      <PageSetup
-        paper={{
-          width: 850,
-          height: 1100,
-          margins: { top: 10, right: 20, bottom: 30, left: 40 },
-        }}
-      />,
-    );
-    expect(one(root, "style")).toHaveTextContent(
-      /margin: 0\.1in 0\.2in 0\.3in 0\.4in;/,
-    );
-  });
-});
-
-describe("Hex companies", () => {
-  const hex = {
-    color: "plain",
-    cities: [{ companies: ["BLRR"] }],
-    companies: [{ label: "HEXCO" }],
-    tokens: [{ company: "BLRR" }, { label: "PLAIN" }],
-  };
-  const text = (svg) => all(svg, "text").map((t) => t.textContent);
-
-  it("draws hex companies by default", async () => {
-    const svg = await drawSvg(<HexTile hex={hex} />);
-    expect(text(svg)).toContain("BLRR");
-    expect(text(svg)).toContain("PLAIN");
-    expect(svg).toHaveTextContent("HEXCO");
-  });
-
-  it("hides company labels and tokens when tileCompanies is off", async () => {
-    const svg = await drawSvg(<HexTile hex={hex} />, {
-      config: { tileCompanies: false },
+  it("draws every river line, and skips one with a bad end", async () => {
+    const svg = await drawHex({
+      river: [[1, 4], [2, "center"], [3, 9], "nope"],
     });
-    expect(text(svg)).not.toContain("BLRR");
-    expect(svg).not.toHaveTextContent("HEXCO");
-    expect(text(svg)).toContain("PLAIN");
+    const paths = all(svg, "g[stroke] > path");
+    expect(paths.map((p) => p.getAttribute("d"))).toEqual([
+      "M 0 75 C 0 33.75 0 -33.75 0 -75",
+      expect.stringMatching(/ L 0 0$/),
+    ]);
+    expect(one(svg, "g[stroke]")).toHaveAttribute("stroke", aos.river);
+  });
+
+  it("is plain for an unknown terrain or an 18xx terrain list", () => {
+    expect(terrainOf({ terrain: "swamp" })).toBe("plain");
+    expect(terrainOf({ terrain: [{ type: "mountain" }] })).toBe("plain");
+    expect(terrainOf(undefined)).toBe("plain");
   });
 });
 
-describe("Hex draw order", () => {
-  const position = (svg, selector) =>
-    [...svg.querySelectorAll("*")].indexOf(one(svg, selector));
-  const textAt = (svg, content) =>
-    [...svg.querySelectorAll("text")].find((t) => t.textContent === content);
-  const textPosition = (svg, content) =>
-    [...svg.querySelectorAll("*")].indexOf(textAt(svg, content));
-  const draw = (hex) =>
-    drawSvg(<HexTile hex={{ color: "yellow", ...hex }} id="1" />);
+describe("hex colors", () => {
+  it("fills the hex with a CSS color, a theme color or a game color", async () => {
+    const pink = await drawHex({ color: "#ea8c83" });
+    expect(polygons(pink)[0]).toHaveAttribute("fill", "#ea8c83");
 
-  it("draws a city above a value only with an order", async () => {
-    const plain = await draw({ cities: [{}], values: [{ value: 20 }] });
-    const lastOf = (svg) =>
-      [...svg.querySelectorAll("*")].indexOf(all(svg, "circle").at(-1));
-    expect(textPosition(plain, "20")).toBeGreaterThan(lastOf(plain));
+    const named = await drawHex({ color: "water" });
+    expect(polygons(named)[0]).toHaveAttribute("fill", aos.water);
+    // Not water terrain: it keeps an outline, a darker shade of the fill
+    expect(polygons(named)).toHaveLength(2);
 
-    const ordered = await draw({
-      cities: [{ order: 1 }],
+    // 18Test names lavender in its colors
+    const game = await drawHex({ color: "lavender" });
+    expect(polygons(game)[0]).toHaveAttribute("fill", "#ae86aa");
+  });
+
+  it("ignores a color that is neither", () => {
+    const colors = { plain: "#0f0", outline: "#070" };
+    expect(hexColors(colors, { color: "offboard" })).toEqual({
+      terrain: "plain",
+      fill: "#0f0",
+      outline: "#070",
+    });
+    // A color of its own has a darker shade of it as its outline
+    expect(hexColors(colors, { color: "#123456" }).outline).toBe("#0b2034");
+  });
+
+  it("follows the game's colors over the theme", async () => {
+    const svg = await drawHex(
+      {},
+      {
+        game: {
+          meta: { id: "x", slug: "x", type: "bundled" },
+          info: { title: "x" },
+          colors: { plain: "#010203" },
+        },
+      },
+    );
+    expect(polygons(svg)[0]).toHaveAttribute("fill", "#010203");
+  });
+});
+
+describe("hex cities", () => {
+  it("fills a light city with its goods and a white border", async () => {
+    const svg = await drawHex({
+      name: "Pittsburgh",
+      city: { color: "purple", label: "4" },
+    });
+    const [, , goods, border] = polygons(svg);
+    expect(goods).toHaveAttribute("fill", aos.purple);
+    expect(border).toHaveAttribute("stroke", aos.white);
+    expect(one(svg, "circle")).toHaveAttribute("fill", aos.cream);
+    // Cream boxes with the label in ink, top (turned) and bottom
+    const boxes = all(svg, "rect");
+    expect(boxes).toHaveLength(2);
+    boxes.forEach((box) => expect(box).toHaveAttribute("fill", aos.cream));
+    expect(texts(svg)).toEqual(["4", "Pittsburgh", "4", "Pittsburgh"]);
+    expect(all(svg, "g[transform='rotate(180)']")).toHaveLength(1);
+    // The names follow the circle
+    expect(all(svg, "textPath")).toHaveLength(2);
+  });
+
+  it("draws a dark city with a dark border and dark boxes", async () => {
+    const svg = await drawHex({
+      city: { color: "red", label: "A", scheme: "dark" },
+    });
+    expect(polygons(svg)[3]).toHaveAttribute("stroke", aos.ink);
+    all(svg, "rect").forEach((box) =>
+      expect(box).toHaveAttribute("fill", aos.ink),
+    );
+    all(svg, "text").forEach((text) =>
+      expect(text).toHaveAttribute("fill", aos.white),
+    );
+    // No name, no path for it
+    expect(all(svg, "textPath")).toHaveLength(0);
+  });
+
+  it("takes a CSS goods color and draws no label box without a label", async () => {
+    const svg = await drawHex({ city: { color: "#123456" } });
+    expect(polygons(svg)[2]).toHaveAttribute("fill", "#123456");
+    expect(all(svg, "rect")).toHaveLength(0);
+  });
+
+  it("covers the terrain glyph", async () => {
+    const svg = await drawHex({
+      terrain: "mountain",
+      city: { color: "blue", label: "1" },
+    });
+    expect(all(svg, "path")).toHaveLength(0);
+  });
+
+  it("makes a long name smaller", async () => {
+    const size = async (name) =>
+      Number(
+        one(
+          await drawHex({ name, city: { color: "red" } }),
+          "text",
+        ).getAttribute("font-size"),
+      );
+    expect(await size("Ely")).toBe(9);
+    expect(await size("Llanfairpwllgwyngyll")).toBeLessThan(9);
+  });
+
+  it("uses the name fonts of the game", async () => {
+    const svg = await drawHex(
+      { name: "Erie", town: true },
+      {
+        game: {
+          meta: { id: "x", slug: "x", type: "bundled" },
+          info: {
+            title: "x",
+            nameFontFamily: "Georgia",
+            nameFontWeight: "normal",
+            nameFontSize: 10,
+          },
+        },
+      },
+    );
+    const text = one(svg, "text");
+    expect(text).toHaveAttribute("font-family", "Georgia");
+    expect(text).toHaveAttribute("font-weight", "normal");
+    // A town name is a bit smaller than the name of a city
+    expect(text).toHaveAttribute("font-size", "8.5");
+  });
+});
+
+describe("hex towns, names and costs", () => {
+  it("draws a cream dot with the name above and below", async () => {
+    const svg = await drawHex({ town: true, name: "Wheeling" });
+    expect(one(svg, "circle")).toHaveAttribute("fill", aos.cream);
+    expect(texts(svg)).toEqual(["Wheeling", "Wheeling"]);
+    // The name follows the dot under it, counterclockwise
+    expect(one(svg, "defs path")).toHaveAttribute(
+      "d",
+      expect.stringContaining(" 0 0 0 "),
+    );
+  });
+
+  it("writes the name of a hex with no city or town across it", async () => {
+    const svg = await drawHex({ terrain: "water", name: "Lake Erie" });
+    expect(one(svg, "text")).toHaveAttribute("font-style", "italic");
+    expect(texts(svg)).toEqual(["Lake Erie"]);
+  });
+
+  it("puts the cost in a box in a corner without a river", async () => {
+    const at = async (hex) =>
+      one(
+        await drawHex({ cost: 3, ...hex }),
+        "g[transform^='translate']",
+      ).getAttribute("transform");
+    // Upper left by default, past a river on its sides
+    expect(await at({})).toMatch(/^translate\(-25\.5 -44\.167\)/);
+    expect(await at({ river: [[3, 6]] })).toMatch(
+      /^translate\(25\.5 -44\.167\)/,
+    );
+    expect(
+      await at({
+        river: [
+          [1, 2],
+          [3, 4],
+          [5, 6],
+        ],
+      }),
+    ).toMatch(/^translate\(-25\.5 -44\.167\)/);
+    const svg = await drawHex({ cost: 12 });
+    expect(texts(svg)).toEqual(["12"]);
+    expect(one(svg, "rect")).toHaveAttribute("stroke", aos.ink);
+  });
+
+  it("draws no cost for an empty one", async () => {
+    expect(all(await drawHex({ cost: "" }), "rect")).toHaveLength(0);
+  });
+
+  it("does not draw the elements of an 18xx hex", async () => {
+    const svg = await drawHex({
+      color: "yellow",
+      track: [{ side: 1 }],
+      cities: [{ name: { name: "Old" } }],
       values: [{ value: 20 }],
     });
-    expect(textPosition(ordered, "20")).toBeLessThan(lastOf(ordered));
+    expect(texts(svg)).toEqual([]);
+    // The tile color is a color of the theme (the yellow of the goods)
+    expect(polygons(svg)[0]).toHaveAttribute("fill", aos.yellow);
   });
 
-  it("keeps the position of an ordered element", async () => {
-    const hex = { cities: [{}], values: [{ value: 20 }, { value: 30 }] };
-    const plain = await draw(hex);
-    const ordered = await draw({
-      ...hex,
-      values: [{ value: 20 }, { value: 30, order: 1 }],
-    });
-    expect(positionOf(textAt(ordered, "30"))).toBe(
-      positionOf(textAt(plain, "30")),
-    );
-    expect(positionOf(textAt(ordered, "20"))).toBe(
-      positionOf(textAt(plain, "20")),
-    );
-  });
-
-  it("sorts ordered elements by value and puts true last", async () => {
-    const svg = await draw({
-      values: [
-        { value: 5, order: true },
-        { value: 6, order: 5 },
-        { value: 7, order: 2 },
-        { value: 8 },
-      ],
-    });
-    const texts = all(svg, "text")
-      .map((t) => t.textContent)
-      .filter((t) => /^[5-8]$/.test(t));
-    expect(texts).toEqual(["8", "7", "6", "5"]);
-  });
-
-  it("draws zero after unordered elements and false as unordered", async () => {
-    const svg = await draw({
-      values: [
-        { value: 5, order: 0 },
-        { value: 6, order: false },
-        { value: 7 },
-      ],
-    });
-    const texts = all(svg, "text")
-      .map((t) => t.textContent)
-      .filter((t) => /^[5-7]$/.test(t));
-    expect(texts).toEqual(["6", "7", "5"]);
-  });
-
-  it("ties keep the usual type order", async () => {
-    const svg = await draw({
-      cities: [{ order: 1 }],
-      values: [{ value: 20, order: 1 }],
-    });
-    const lastCircle = [...svg.querySelectorAll("*")].indexOf(
-      all(svg, "circle").at(-1),
-    );
-    expect(textPosition(svg, "20")).toBeGreaterThan(lastCircle);
-  });
-
-  it("draws a negative order before every unordered element", async () => {
-    const svg = await draw({
-      shapes: [{ type: "circle", background: true, color: "red" }],
-      values: [{ value: 20, order: -1 }],
-    });
-    expect(textPosition(svg, "20")).toBeLessThan(position(svg, "circle"));
-  });
-
-  it("keeps the border under the track when ordered", async () => {
-    const track = [{ type: "straight", side: 1 }];
-    for (const key of ["cities", "mediumCities", "towns", "boomtowns"]) {
-      const plain = await draw({ track, [key]: [{}] });
-      const ordered = await draw({ track, [key]: [{ order: 1 }] });
-      expect(ordered.querySelectorAll("*").length).toBe(
-        plain.querySelectorAll("*").length,
-      );
-      // the border stays in the same place relative to the track
-      const before = (svg) => position(svg, "circle") < position(svg, "path");
-      expect(before(ordered)).toBe(before(plain));
-    }
-  });
-
-  it("keeps the border of an ordered outside city under the id", async () => {
-    const svg = await draw({
-      cities: [{ outside: true, side: 1, order: 1 }],
-    });
-    const first = [...svg.querySelectorAll("*")].indexOf(all(svg, "circle")[0]);
-    expect(first).toBeLessThan(textPosition(svg, "1"));
-    const last = [...svg.querySelectorAll("*")].indexOf(
-      all(svg, "circle").at(-1),
-    );
-    expect(last).toBeGreaterThan(textPosition(svg, "1"));
-  });
-
-  it("draws nothing for a hidden ordered element", async () => {
-    const svg = await draw({
-      values: [{ value: 20, order: 1, hidden: true }],
-    });
-    expect(textAt(svg, "20")).toBeUndefined();
-  });
-
-  it("accepts a single object and the old mountain field", async () => {
-    const svg = await draw({
-      values: { value: 20, order: 1 },
-      mountain: { cost: 80, order: 1 },
-    });
-    expect(textAt(svg, "20")).toBeDefined();
-    expect(svg).toHaveTextContent("80");
-  });
-
-  it("never passes order to the dom", async () => {
-    const svg = await draw({
-      cities: [{ order: 1 }],
-      values: [{ value: 20, order: 1 }],
-      shapes: [{ type: "circle", order: true }],
-      terrain: [{ type: "mountain", cost: 20, order: 1 }],
-      icons: [{ name: "port", order: 1 }],
-    });
-    expect(svg.outerHTML).not.toMatch(/order=/);
-  });
-
-  it("renders the same markup with order undefined", async () => {
-    const hex = { cities: [{}], values: [{ value: 20 }], icons: [] };
-    const a = await draw(hex);
-    const b = await draw({ ...hex, values: [{ value: 20, order: undefined }] });
-    expect(b.outerHTML).toBe(a.outerHTML);
-  });
-
-  it("keeps company colors on ordered tokens", async () => {
-    const hex = { tokens: [{ label: "PLAIN" }] };
-    const plain = await draw(hex);
-    const ordered = await draw({ tokens: [{ label: "PLAIN", order: 1 }] });
-    const clean = (svg) => svg.outerHTML.replace(/_r_\w+_/g, "_");
-    expect(clean(ordered)).toBe(clean(plain));
+  it("draws nothing for an unknown layer", async () => {
+    const svg = await drawSvg(<Hex hex={{ hexes: ["A1"] }} layer="nope" />);
+    expect(svg.children).toHaveLength(1); // only <defs>
   });
 });

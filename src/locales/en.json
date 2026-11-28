@@ -50,9 +50,7 @@
     "deprecations": {
       "removed": "This field was removed and is ignored. Delete it, see the removed fields in the docs.",
       "exports_paginated": "This field is deprecated and ignored. Remove it, the paginated pdfs are exported automatically.",
-      "info_titleSize": "Still works. Rename \"titleSize\" to \"titleFontSize\".",
-      "info_subtitleSize": "Still works. Rename \"subtitleSize\" to \"subtitleFontSize\".",
-      "info_designerSize": "Still works. Rename \"designerSize\" to \"designerFontSize\"."
+      "info_titleSize": "Still works. Rename \"titleSize\" to \"titleFontSize\"."
     }
   },
   "prototype": {
@@ -177,7 +175,7 @@
       },
       "images": {
         "title": "Custom Images",
-        "description": "Add your own icons, logos and train images"
+        "description": "Add your own icons and logos"
       },
       "themes": {
         "title": "Color Themes",
@@ -218,8 +216,9 @@
     "stats": {
       "map": "Map",
       "title": "Statistics",
-      "gauges": "Track gauges",
-      "normal": "Normal",
+      "places": "Places",
+      "cities": "Cities",
+      "towns": "Towns",
       "hexes": "Map hexes",
       "variations": "Map variations",
       "size": "Map size",
@@ -289,18 +288,10 @@
   "config": {
     "title": "Configuration",
     "colors": {
-      "title": "Colors and Companies",
+      "title": "Colors",
       "theme": {
         "label": "Theme",
-        "description": "The theme determines which colors are used for all of the elements on the maps and tiles."
-      },
-      "companiesTheme": {
-        "label": "Companies Theme",
-        "description": "The company theme determines which colors are used for all of the elements on the maps and tiles."
-      },
-      "companySvgLogos": {
-        "label": "Company Logos",
-        "description": "This lets you choose to use SVG logos (when available) for companies instead of only colors and text. The different settings are explained on the [logos doc](/docs/games/logos) page."
+        "description": "The theme determines the colors of the map: the terrain, the goods of the cities, the paper of the frame. A game can change any of them with its colors."
       }
     },
     "layout": {
@@ -330,13 +321,9 @@
         "label": "Coordinate Type",
         "description": "This lets you choose where the coordinates appear on the map (if at all)."
       },
-      "straightCityNames": {
-        "label": "Straight City Names",
-        "description": "Draw city names straight instead of curved along the city. None of the games included with this tool are meant to be drawn this way so layout issues might be present."
-      },
-      "tileCompanies": {
-        "label": "Companies on Tiles",
-        "description": "Show company logos and names on tiles and maps: hex company labels, company tokens in city spaces and company tokens placed on hexes. City colors reserved for a company are kept."
+      "mapWidth": {
+        "label": "Hex Width",
+        "description": "The width of a hex of the map, flat side to flat side."
       },
       "margin": {
         "label": "Margin Size",
@@ -355,41 +342,6 @@
         "description": "Set to 0 to disable any bleed. For paginated items this detemines how much map pages overlap to help with cutting errors."
       },
       "pagination": "**Pagination:** cutlines are the cut marks (set to 0 to disable), the offset adjusts for a cutting guide that is slightly off, margin is the space around the printed item and bleed is how much neighboring pages overlap to help with cutting errors."
-    },
-    "tiles": {
-      "title": "Tiles",
-      "id": {
-        "label": "Tile ID Location",
-        "description": "This determines where to render the tile id."
-      },
-      "colorblind": {
-        "label": "Colorblind IDs",
-        "description": "This adds a colorblind safe shape indicating the tile color to the ID section of the tile."
-      },
-      "mapWidth": {
-        "label": "Map Tile Width",
-        "description": "This determines the default size of map hexes. This is if you want your maps drawn bigger than your tiles. Depending on how you cut your tiles this can help a lot."
-      }
-    },
-    "currency": {
-      "title": "Currency",
-      "description": "This lets you turn on currency symbols for each item individually. Only works if the game file specificies values as numbers and not strings.",
-      "border": {
-        "label": "Border",
-        "description": "Costs written on map borders"
-      },
-      "offboard": {
-        "label": "Offboard",
-        "description": "Offboard values on maps"
-      },
-      "terrain": {
-        "label": "Terrain",
-        "description": "Terrain costs on maps and track tiles"
-      },
-      "value": {
-        "label": "Value",
-        "description": "Values on maps and track tiles"
-      }
     },
     "fonts": {
       "title": "Fonts",

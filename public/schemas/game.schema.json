@@ -10,15 +10,40 @@
       "type": "object",
       "properties": {
         "name": {
+          "description": "The name of this map variation.",
           "type": "string"
         },
         "copy": {
+          "description": "Start from the hexes, hexside lines, trim and frame of another map of the list (0 is the first). Hexes of this map are drawn over them.",
           "type": "integer",
           "minimum": 0
         },
+        "remove": {
+          "description": "Coordinates of the copied map to leave out.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]+[0-9]+$"
+          }
+        },
         "title": {
-          "type": "boolean",
-          "const": false
+          "description": "The title written along the left edge of the frame, instead of the title of the game. false writes none.",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        "frame": {
+          "description": "Draw the map on a paper sheet with a rule inside its edge and the title along the left. true by default.",
+          "type": "boolean"
+        },
+        "background": {
+          "description": "The color around the hexes inside the frame (or the whole page without a frame), like water for a map in the sea: a color of the theme or a CSS color. The paper color by default.",
+          "type": "string"
         },
         "trim": {
           "description": "Cut half a row or column of hexes off the edges of the map, by the edge of the page: the page gets smaller by that, and the hexes along the edge are drawn as halves. For maps that continue on another board. A map that copies another keeps its trimmed edges unless it sets the edge again (false puts the half back).",
@@ -43,161 +68,127 @@
           },
           "additionalProperties": false
         },
-        "remove": {
+        "hexes": {
+          "description": "The hexes of the map.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/hex"
+          }
+        },
+        "hexsides": {
+          "description": "Lines along the sides of hexes, like the borders between regions.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "The sides of one hex to draw a line on.",
+            "properties": {
+              "hex": {
+                "description": "The coordinate of the hex (A1).",
+                "type": "string",
+                "pattern": "^[A-Z]+[0-9]+$"
+              },
+              "sides": {
+                "description": "The sides of the hex: 1 (bottom), 2 (lower left), 3 (upper left), 4 (top), 5 (upper right) and 6 (lower right).",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "color": {
+                "description": "The color of the line: a color of the theme or a CSS color. The hexside color of the theme by default.",
+                "type": "string"
+              }
+            },
+            "required": ["hex", "sides"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["hexes"],
+      "additionalProperties": false
+    },
+    "hex": {
+      "type": "object",
+      "description": "One or more hexes of the map that look the same: the coordinates in hexes and what they show.",
+      "properties": {
+        "hexes": {
+          "description": "The coordinates of the hexes (A1, B2). Letters are the columns across the page, numbers the rows down it, so a column has every other number (A1, A3, B2, B4).",
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[A-Z]+[0-9]+$"
-          }
+          },
+          "minItems": 1
         },
-        "hexes": {
+        "terrain": {
+          "description": "The terrain of the hex: plain (the default), water, river or mountain. Water hexes have no outline, so neighbouring water hexes are one area. A river hex shows a wave when it has no river line.",
+          "enum": ["plain", "water", "river", "mountain"]
+        },
+        "color": {
+          "description": "The fill of the hex instead of the color of its terrain: a color of the theme (plain, water, mountain, ...) or a CSS color.",
+          "type": "string"
+        },
+        "river": {
+          "description": "River lines through the hex. Each is a pair of ends, a hex side (1 bottom, 2 lower left, 3 upper left, 4 top, 5 upper right, 6 lower right) or center. The line curves from side to side, so the lines of neighbouring hexes join into one river.",
           "type": "array",
           "items": {
-            "$ref": "tiles.defs.json#/definitions/hex"
-          }
-        },
-        "borderTexts": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "coord": {
-                "$ref": "#/definitions/mapCoord"
-              },
-              "cost": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "label": {
-                "type": "string"
-              },
-              "circle": {
-                "description": "Radius of a circle behind the text.",
-                "type": "number"
-              },
-              "color": {
-                "type": "string"
-              },
-              "bgColor": {
-                "type": "string"
-              },
-              "borderColor": {
-                "type": "string"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "rotation": {
-                "type": "number"
-              },
-              "fontSize": {
-                "type": "number"
-              },
-              "fontWeight": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "fontFamily": {
-                "type": "string"
-              }
-            },
-            "required": ["coord"],
-            "additionalProperties": false
-          }
-        },
-        "borders": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "color": {
-                "type": "string"
-              },
-              "coords": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/mapCoord"
+            "description": "One river line: from one end to the other.",
+            "type": "array",
+            "items": {
+              "description": "A hex side, 1 (bottom) to 6 clockwise, or center.",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
                 },
-                "minItems": 2
-              },
-              "width": {
-                "type": "number"
-              },
-              "border": {
-                "description": "false draws no border.",
-                "type": "boolean"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "dashed": {
-                "type": "boolean"
-              },
-              "dashArray": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "offset": {
-                "type": "number"
-              }
+                {
+                  "const": "center"
+                }
+              ]
             },
-            "required": ["coords"],
-            "additionalProperties": false
+            "minItems": 2,
+            "maxItems": 2
           }
         },
-        "lines": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "color": {
-                "type": "string"
-              },
-              "coords": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/mapCoord"
-                },
-                "minItems": 2
-              },
-              "width": {
-                "type": "number"
-              },
-              "border": {
-                "description": "false draws no border.",
-                "type": "boolean"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "dashed": {
-                "type": "boolean"
-              },
-              "offset": {
-                "type": "number"
-              }
+        "city": {
+          "description": "A city: the hex is filled with the color of its goods, with a cream circle in the middle and the label on the top and bottom edges. The name of the hex is written around the circle.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The color of the goods of the city: red, blue, yellow, purple or black (colors of the theme), or a CSS color.",
+              "type": "string"
             },
-            "required": ["coords"],
-            "additionalProperties": false
-          }
+            "label": {
+              "description": "The label of the city: 1 to 6 for the cities of the goods display, A to H for a new city.",
+              "type": "string",
+              "pattern": "^([1-6]|[A-H])$"
+            },
+            "scheme": {
+              "description": "light (the default) draws a white border and cream label boxes, dark a dark border and dark label boxes.",
+              "type": "string",
+              "enum": ["light", "dark"]
+            }
+          },
+          "required": ["color"],
+          "additionalProperties": false
+        },
+        "town": {
+          "description": "true draws a town: a cream dot in the middle, with the name of the hex above and below it.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The name of the city or town of the hex. A hex with neither shows it across the middle (a lake or a region).",
+          "type": "string"
+        },
+        "cost": {
+          "description": "A building cost, shown as a number in a small box.",
+          "type": "number",
+          "minimum": 0
         }
       },
       "required": ["hexes"],
@@ -215,11 +206,6 @@
           }
         }
       ]
-    },
-    "mapCoord": {
-      "type": "string",
-      "description": "A place on the map: a hex and a point (A1p1), a side (A1s1), an angle and percent (A1a30p0.5), or an offset from the middle (A1x10y-5).",
-      "pattern": "^[A-Z]+[0-9]+(p[0-9.-]+|s[0-9.-]+|a[0-9.-]+(p[0-9.-]+)?|x[0-9.-]+y[0-9.-]+)$"
     }
   },
   "type": "object",
@@ -255,20 +241,9 @@
           "type": "number",
           "minimum": 1
         },
-        "titleX": {
-          "type": "number"
-        },
-        "titleY": {
-          "type": "number"
-        },
-        "titleRotate": {
-          "type": "number",
-          "minimum": -360,
-          "maximum": 360
-        },
         "titleFontSize": {
           "type": "number",
-          "description": "Font size of the title on the map. The default is 200."
+          "description": "Font size of the title along the left edge of the frame, for a hex width of 150. The default is 24."
         },
         "titleSize": {
           "type": "number",
@@ -276,65 +251,15 @@
           "description": "Deprecated, use titleFontSize.",
           "deprecationMessage": "Deprecated, use titleFontSize."
         },
-        "subtitleFontSize": {
-          "type": "number",
-          "description": "Font size of the subtitle on the map. The default is 30."
-        },
-        "subtitleSize": {
-          "type": "number",
-          "deprecated": true,
-          "description": "Deprecated, use subtitleFontSize.",
-          "deprecationMessage": "Deprecated, use subtitleFontSize."
-        },
-        "designerFontSize": {
-          "type": "number",
-          "description": "Font size of the designer on the map. The default is 20."
-        },
-        "designerSize": {
-          "type": "number",
-          "deprecated": true,
-          "description": "Deprecated, use designerFontSize.",
-          "deprecationMessage": "Deprecated, use designerFontSize."
-        },
         "titleFontFamily": {
           "type": "string"
         },
-        "subtitleFontFamily": {
-          "type": "string"
-        },
-        "designerFontFamily": {
-          "type": "string"
-        },
-        "orientation": {
-          "type": "string",
-          "enum": ["horizontal", "vertical"]
-        },
-        "currency": {
-          "description": "The currency format string must contain a # character",
-          "type": "string",
-          "pattern": "^(.*)#(.*)$"
-        },
-        "valueFontFamily": {
-          "description": "Font family of the values on the map.",
-          "type": "string"
-        },
-        "valueFontWeight": {
-          "description": "Font weight of the values on the map.",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        },
         "nameFontFamily": {
-          "description": "Font family of the names on the map.",
+          "description": "Font family of the names of cities and towns.",
           "type": "string"
         },
         "nameFontWeight": {
-          "description": "Font weight of the names on the map.",
+          "description": "Font weight of the names of cities and towns.",
           "oneOf": [
             {
               "type": "string"
@@ -344,16 +269,12 @@
             }
           ]
         },
-        "valueFontSize": {
-          "description": "Font size of the values on the map.",
-          "type": "number"
-        },
         "nameFontSize": {
-          "description": "Font size of the names on the map.",
+          "description": "Font size of the names of cities, for a hex width of 150 (towns use a bit less). The default is 9.",
           "type": "number"
         },
         "titleFontWeight": {
-          "description": "Font weight of the title on the map.",
+          "description": "Font weight of the title of the map.",
           "oneOf": [
             {
               "type": "string"
@@ -362,68 +283,6 @@
               "type": "number"
             }
           ]
-        },
-        "subtitleFontWeight": {
-          "description": "Font weight of the subtitle on the map.",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        },
-        "designerFontWeight": {
-          "description": "Font weight of the designer on the map.",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        },
-        "borderWidth": {
-          "description": "Width of the border of track, cities and towns.",
-          "type": "number"
-        },
-        "trackWidth": {
-          "description": "Width of the track.",
-          "type": "number"
-        },
-        "trackColor": {
-          "description": "Color of the track, match uses the color of the hex.",
-          "type": "string"
-        },
-        "trackBorderColor": {
-          "description": "Color of the border of the track, match uses the color of the hex.",
-          "type": "string"
-        },
-        "trackGauge": {
-          "description": "Gauge of all the track: narrow, dashed, line or dual.",
-          "type": "string"
-        },
-        "trackGaugeColor": {
-          "description": "Color of the gauge lines, match uses the color of the hex.",
-          "type": "string"
-        },
-        "cityWidth": {
-          "description": "Width of the cities.",
-          "type": "number"
-        },
-        "townWidth": {
-          "description": "Width of the towns.",
-          "type": "number"
-        },
-        "townBorderWidth": {
-          "description": "Width of the border of towns.",
-          "type": "number"
-        },
-        "transparent": {
-          "description": "Draw the hexes of the map without a background.",
-          "type": "boolean"
         },
         "mapCoordinates": {
           "description": "Where the numbers and letters of the coordinates go.",

@@ -9,18 +9,6 @@ export const renames = [
     now: "info.titleFontSize",
     value: 100,
   },
-  {
-    key: "info_subtitleSize",
-    old: "info.subtitleSize",
-    now: "info.subtitleFontSize",
-    value: 30,
-  },
-  {
-    key: "info_designerSize",
-    old: "info.designerSize",
-    now: "info.designerFontSize",
-    value: 20,
-  },
 ];
 
 const base = () => ({

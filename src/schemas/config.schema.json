@@ -125,6 +125,9 @@
       "type": "string"
     },
     "companiesTheme": {
+      "deprecated": true,
+      "description": "schema.config.companiesTheme",
+      "deprecationMessage": "schema.config.unused.deprecated",
       "type": "string"
     },
     "allowGameConfig": {
@@ -154,6 +157,9 @@
       ]
     },
     "currency": {
+      "deprecated": true,
+      "description": "schema.config.currency",
+      "deprecationMessage": "schema.config.unused.deprecated",
       "type": "object",
       "properties": {
         "border": {
@@ -196,10 +202,16 @@
       "type": "object",
       "properties": {
         "id": {
+          "deprecated": true,
+          "description": "schema.config.tiles.id",
+          "deprecationMessage": "schema.config.unused.deprecated",
           "type": "string",
           "enum": ["right", "left", "none"]
         },
         "colorblind": {
+          "deprecated": true,
+          "description": "schema.config.tiles.colorblind",
+          "deprecationMessage": "schema.config.unused.deprecated",
           "type": "boolean"
         },
         "mapWidth": {
@@ -211,13 +223,22 @@
       "additionalProperties": false
     },
     "companySvgLogos": {
+      "deprecated": true,
+      "description": "schema.config.companySvgLogos",
+      "deprecationMessage": "schema.config.unused.deprecated",
       "type": "string",
       "enum": ["none", "original", "match", "main"]
     },
     "tileCompanies": {
+      "deprecated": true,
+      "description": "schema.config.tileCompanies",
+      "deprecationMessage": "schema.config.unused.deprecated",
       "type": "boolean"
     },
     "straightCityNames": {
+      "deprecated": true,
+      "description": "schema.config.straightCityNames",
+      "deprecationMessage": "schema.config.unused.deprecated",
       "type": "boolean"
     },
     "font": {
@@ -229,16 +250,13 @@
   },
   "required": [
     "bleed",
-    "companiesTheme",
-    "companySvgLogos",
     "coords",
     "cutlines",
     "cutlinesOffset",
     "font",
     "margin",
     "paper",
-    "theme",
-    "tileCompanies"
+    "theme"
   ],
   "additionalProperties": false
 }

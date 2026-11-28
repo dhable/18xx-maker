@@ -1,9 +1,6 @@
 import config from "@/schemas/config.schema.json";
-import fields from "@/schemas/fields.schema.json";
 import game from "@/schemas/game.schema.json";
 import theme from "@/schemas/theme.schema.json";
-import tilesDefs from "@/schemas/tiles.defs.json";
-import tilesSrc from "@/schemas/tiles.src.json";
 import { deprecatedIssues, deprecatedPaths } from "@/util/gameValidation";
 import { schemaKeys } from "@/util/schemaKeys";
 import en from "./en.json";
@@ -23,9 +20,7 @@ describe("schema text", () => {
 
 describe("the keys of the schemas", () => {
   it("are all used by a schema", () => {
-    const used = new Set(
-      [config, fields, game, theme, tilesSrc, tilesDefs].flatMap(schemaKeys),
-    );
+    const used = new Set([config, game, theme].flatMap(schemaKeys));
     expect(Object.keys(schemaEn).filter((key) => !used.has(key))).toEqual([]);
   });
 });

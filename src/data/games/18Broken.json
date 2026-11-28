@@ -7,10 +7,19 @@
     "capitalization": "incremental",
     "titleSize": 100,
     "subtitleSize": 30,
-    "designerSize": 20
+    "designerSize": 20,
+    "orientation": "horizontal"
   },
-  "exports": { "paginated": true, "png": { "dpi": "300" }, "layouts": "some" },
-  "stock": { "marekt": 10 },
+  "exports": {
+    "paginated": true,
+    "png": {
+      "dpi": "300"
+    },
+    "layouts": "some"
+  },
+  "stock": {
+    "marekt": 10
+  },
   "companies": [
     {
       "abbrev": "BR",
@@ -25,7 +34,10 @@
       "limit": 4,
       "tiles": "yellow",
       "buy_companies": true,
-      "events": { "close_companies": true, "remove_tokens": true }
+      "events": {
+        "close_companies": true,
+        "remove_tokens": true
+      }
     }
   ],
   "trains": [
@@ -36,10 +48,55 @@
       "color": "yellow",
       "quantity_label": "2+",
       "rust": "9",
-      "phased": ["8", { "on": "7", "index": 1 }, { "on": "2", "index": 3 }],
+      "phased": [
+        "8",
+        {
+          "on": "7",
+          "index": 1
+        },
+        {
+          "on": "2",
+          "index": 3
+        }
+      ],
       "obsolete": "6"
     }
   ],
   "number_cards": ["red"],
-  "floatPercent": 60
+  "floatPercent": 60,
+  "map": {
+    "hexes": [
+      {
+        "hexes": ["A1"],
+        "terrain": "swamp",
+        "city": {
+          "color": "red",
+          "label": "Z"
+        }
+      },
+      {
+        "hexes": ["B2", "B4"],
+        "color": "yellow",
+        "track": [
+          {
+            "type": "straight",
+            "side": 1
+          }
+        ],
+        "cities": [
+          {
+            "name": {
+              "name": "Old Town"
+            }
+          }
+        ]
+      }
+    ],
+    "borders": [
+      {
+        "color": "red",
+        "coords": ["A1p1", "A1p2"]
+      }
+    ]
+  }
 }

@@ -70,10 +70,7 @@ const Items = ({ section, items }) => {
     }
 
     const preview = item.themePreview ? (
-      <ThemePreview
-        key={`theme-preview-${item.themePreview}`}
-        companies={item.themePreview === "companies"}
-      />
+      <ThemePreview key={`theme-preview-${item.themePreview}`} />
     ) : null;
 
     const path =

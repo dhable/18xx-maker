@@ -25,7 +25,7 @@ const HEXES = [
 // The text of the file, written like the download button writes a game
 export const newGameJson = (title) =>
   JSON.stringify(
-    { info: { title }, map: { hexes: [{ color: "plain", hexes: HEXES }] } },
+    { info: { title }, map: { hexes: [{ terrain: "plain", hexes: HEXES }] } },
     null,
     2,
   );

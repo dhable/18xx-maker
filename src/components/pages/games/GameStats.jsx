@@ -43,11 +43,11 @@ const GameStats = () => {
   const sections = [
     [t("game.stats.map"), map],
     [
-      t("game.stats.gauges"),
-      stats.gauges.map(({ gauge, count }) => [
-        gauge === "normal" ? t("game.stats.normal") : gauge,
-        count,
-      ]),
+      t("game.stats.places"),
+      [
+        [t("game.stats.cities"), stats.places.cities],
+        [t("game.stats.towns"), stats.places.towns],
+      ].filter(([, count]) => count > 0),
     ],
   ];
 

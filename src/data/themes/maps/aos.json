@@ -1,0 +1,20 @@
+{
+  "name": "Age of Steam",
+  "colors": {
+    "plain": "#92c384",
+    "outline": "#77a470",
+    "mountain": "#7c7163",
+    "water": "#5a9196",
+    "river": "#2b8b9d",
+    "paper": "#d3c7b4",
+    "cream": "#ece6d5",
+    "red": "#d02c3a",
+    "blue": "#17a4c8",
+    "yellow": "#eaa938",
+    "purple": "#916c95",
+    "black": "#120d0a",
+    "hexside": "#8b2a1f",
+    "ink": "#2a2420",
+    "white": "#fbf9f4"
+  }
+}

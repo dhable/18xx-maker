@@ -97,7 +97,7 @@ test.describe("the app exports 18Test", () => {
       "18test-map.pdf",
     ]);
     expect(pages(path.join(dir, "pdf/18test-map.pdf"))).toBe(1);
-    expect(pages(path.join(dir, "pdf/18test-map-paginated.pdf"))).toBe(2);
+    expect(pages(path.join(dir, "pdf/18test-map-paginated.pdf"))).toBe(4);
 
     // The folder is not shown unless the setting is on
     await new Promise((resolve) => setTimeout(resolve, 1000));

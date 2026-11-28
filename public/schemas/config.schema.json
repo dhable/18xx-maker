@@ -61,7 +61,7 @@
     },
     "fonts": {
       "type": "object",
-      "description": "The central font settings. Roles (title, label, revenue, token, price, card) give the font of a kind of text in one place, instead of on every element. A font setting of an element or of a game field wins over its role. Today the title role sets the names of cities, towns and off-board areas and the free-standing hex names, and the card role sets the font family, weight and style of the text of the private company cards.",
+      "description": "The central font settings. Roles give the font of a kind of text in one place. A font setting of a game field wins over its role. The title role sets the title of the map and the names of cities and towns, the label role the labels of cities and the costs.",
       "properties": {
         "families": {
           "type": "object",
@@ -125,6 +125,9 @@
       "type": "string"
     },
     "companiesTheme": {
+      "deprecated": true,
+      "description": "No longer used: the map has no companies.",
+      "deprecationMessage": "No longer used, it is ignored.",
       "type": "string"
     },
     "allowGameConfig": {
@@ -154,6 +157,9 @@
       ]
     },
     "currency": {
+      "deprecated": true,
+      "description": "No longer used: the map has no values.",
+      "deprecationMessage": "No longer used, it is ignored.",
       "type": "object",
       "properties": {
         "border": {
@@ -196,10 +202,16 @@
       "type": "object",
       "properties": {
         "id": {
+          "deprecated": true,
+          "description": "No longer used: the map has no tile ids.",
+          "deprecationMessage": "No longer used, it is ignored.",
           "type": "string",
           "enum": ["right", "left", "none"]
         },
         "colorblind": {
+          "deprecated": true,
+          "description": "No longer used: the map has no tile ids.",
+          "deprecationMessage": "No longer used, it is ignored.",
           "type": "boolean"
         },
         "mapWidth": {
@@ -211,13 +223,22 @@
       "additionalProperties": false
     },
     "companySvgLogos": {
+      "deprecated": true,
+      "description": "No longer used: the map has no company logos.",
+      "deprecationMessage": "No longer used, it is ignored.",
       "type": "string",
       "enum": ["none", "original", "match", "main"]
     },
     "tileCompanies": {
+      "deprecated": true,
+      "description": "No longer used: the map has no companies.",
+      "deprecationMessage": "No longer used, it is ignored.",
       "type": "boolean"
     },
     "straightCityNames": {
+      "deprecated": true,
+      "description": "No longer used: the names of cities always follow the circle.",
+      "deprecationMessage": "No longer used, it is ignored.",
       "type": "boolean"
     },
     "font": {
@@ -229,16 +250,13 @@
   },
   "required": [
     "bleed",
-    "companiesTheme",
-    "companySvgLogos",
     "coords",
     "cutlines",
     "cutlinesOffset",
     "font",
     "margin",
     "paper",
-    "theme",
-    "tileCompanies"
+    "theme"
   ],
   "additionalProperties": false
 }

@@ -20,9 +20,6 @@ import { loadJSON, loadSchema } from "#cli/util";
 import { leaves, removedPointers } from "../util/gameValidation.js";
 import { UNVALIDATED_GAMES } from "../util/testGames.js";
 
-// Load Defs
-const tileDefs = loadSchema("tiles.defs.json");
-
 // Load Schemas
 const draftSchema = loadSchema("draft07.schema.json");
 const configSchema = loadSchema("config.schema.json");
@@ -57,13 +54,12 @@ const determineSchema = (json) => {
   return configSchema.$id;
 };
 
-// Compile each schema once, they all share the tile definitions
+// Compile each schema once
 const compiled = {};
 const compiledSchema = (id) => {
   if (!compiled[id]) {
     compiled[id] = compileSchema(schemas[id], {
       drafts: [draft07],
-      remotes: [tileDefs],
     });
   }
   return compiled[id];
@@ -77,8 +73,7 @@ let validate = (json, file, schemaId) => {
   // A game that still has a removed field is valid, the field is a warning
   const removed = id === gameSchema.$id ? removedPointers(json) : [];
   const gone = new Set(removed);
-  const isRemoved = (e) =>
-    e.code === "no-additional-properties-error" && gone.has(e.data.pointer);
+  const isRemoved = (e) => gone.has(e.data.pointer);
   // What is left of the errors once the removed fields are told apart
   const real = removed.length
     ? errors.flatMap((e) => leaves(e, gone)).filter((e) => !isRemoved(e))

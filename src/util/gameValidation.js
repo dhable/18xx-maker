@@ -15,15 +15,11 @@ const schema = () => {
   compiled ||= Promise.all([
     import("json-schema-library"),
     import("@/schemas/game.schema.json"),
-    import("@/schemas/tiles.defs.json"),
     import("@/schemas/config.schema.json"),
-  ]).then(([{ compileSchema, draft07 }, game, tiles, config]) => {
+  ]).then(([{ compileSchema, draft07 }, game, config]) => {
     const root = game.default;
     return {
-      compiled: compileSchema(root, {
-        drafts: [draft07],
-        remotes: [tiles.default],
-      }),
+      compiled: compileSchema(root, { drafts: [draft07] }),
       config: compileSchema(config.default, { drafts: [draft07] }),
       deprecated: deprecatedPaths(root),
     };
@@ -131,20 +127,10 @@ export const closest = (field, allowed = []) => {
   return scored[0][0];
 };
 
-// Fields the schema no longer has because they were never used for printing.
-// A game that still has one keeps loading and exporting: it is a warning, not
-// an unknown field. The path is the object that held the field, "*" is any
-// item of a list and "**" any number of levels, so a field of the same name
-// elsewhere is not hit.
-const TILE_FIELDS = [
-  "bgFill",
-  "textBorderWidth",
-  "textBorderColor",
-  "inverseTextColor",
-  "encoding",
-  "broken",
-  "groups",
-];
+// Fields the schema no longer has. A game that still has one keeps loading
+// and exporting: it is a warning, not an unknown field. The path is the object
+// that held the field, "*" is any item of a list and "**" any number of
+// levels, so a field of the same name elsewhere is not hit.
 
 // The 18xx parts of a game file that the map editor does not draw: a game
 // that still has them loads, they are ignored
@@ -169,30 +155,130 @@ const GAME_PARTS = [
   "trains",
   "turns",
 ];
-const MAP_PARTS = ["market", "movement", "players", "roundTracker"];
 
+// The 18xx parts of a map, and the map lines and texts of an 18xx map (the
+// hexside lines of an Age of Steam map are `hexsides`)
+const MAP_PARTS = [
+  "market",
+  "movement",
+  "players",
+  "roundTracker",
+  "borders",
+  "borderTexts",
+  "lines",
+  "opacity",
+];
+
+// The 18xx tile elements of a hex (the Age of Steam hex has its own terrain,
+// city, town, river, name and cost)
+export const HEX_PARTS = [
+  "boomtowns",
+  "borders",
+  "bridges",
+  "centerTowns",
+  "cities",
+  "clipPath",
+  "companies",
+  "copy",
+  "displayID",
+  "divides",
+  "goods",
+  "group",
+  "half",
+  "icons",
+  "industries",
+  "labels",
+  "mediumCities",
+  "mountain",
+  "names",
+  "noID",
+  "offBoardRevenue",
+  "offBoardTrack",
+  "opacity",
+  "print",
+  "quantity",
+  "removeBorders",
+  "rotation",
+  "rotations",
+  "routeBonus",
+  "routeBonuses",
+  "shapes",
+  "stripeRotation",
+  "tile",
+  "tokens",
+  "towns",
+  "track",
+  "tunnelEntrances",
+  "tunnels",
+  "values",
+  "water",
+];
+
+// The fields of the 18xx title (the map has the title only) and tiles of the
+// game info
+const INFO_PARTS = [
+  "capitalization",
+  "mustSellInBlocks",
+  "marketTokens",
+  "extraStationTokens",
+  "companyFontFamily",
+  "companyFontSize",
+  "companyFontStyle",
+  "companyFontWeight",
+  "borderWidth",
+  "cityWidth",
+  "currency",
+  "designerFontFamily",
+  "designerFontSize",
+  "designerFontWeight",
+  "designerSize",
+  "orientation",
+  "subtitleFontFamily",
+  "subtitleFontSize",
+  "subtitleFontWeight",
+  "subtitleSize",
+  "titleRotate",
+  "titleX",
+  "titleY",
+  "townBorderWidth",
+  "townWidth",
+  "trackBorderColor",
+  "trackColor",
+  "trackGauge",
+  "trackGaugeColor",
+  "trackWidth",
+  "transparent",
+  "valueFontFamily",
+  "valueFontSize",
+  "valueFontWeight",
+];
+
+// The settings of the 18xx tiles and companies in the config of a game (the
+// config schema still has them, so a stored config keeps working)
+const CONFIG_PARTS = [
+  "companiesTheme",
+  "companySvgLogos",
+  "currency",
+  "straightCityNames",
+  "tileCompanies",
+];
+
+// The 18xx terrain of a hex was a list of terrain elements (an object for
+// one), the Age of Steam terrain is a name
+const isOldTerrain = (value) => typeof value !== "string";
+
+// [parent, fields, test]: a field is removed when the test of its value
+// passes (any value without a test)
 export const REMOVED = [
   [[], ["pools", "floatPercent", "upgrades", ...GAME_PARTS]],
-  [
-    ["info"],
-    [
-      "capitalization",
-      "mustSellInBlocks",
-      "marketTokens",
-      "extraStationTokens",
-      "companyFontFamily",
-      "companyFontSize",
-      "companyFontStyle",
-      "companyFontWeight",
-    ],
-  ],
+  [["info"], INFO_PARTS],
+  [["config"], CONFIG_PARTS],
   [["map"], MAP_PARTS],
   [["map", "*"], MAP_PARTS],
-  [["map", "**"], TILE_FIELDS],
-  [
-    ["map", "**", "tokens", "*"],
-    ["text", "textColor"],
-  ],
+  [["map", "hexes", "*"], HEX_PARTS],
+  [["map", "*", "hexes", "*"], HEX_PARTS],
+  [["map", "hexes", "*"], ["terrain"], isOldTerrain],
+  [["map", "*", "hexes", "*"], ["terrain"], isOldTerrain],
 ];
 
 const isObject = (node) =>
@@ -230,10 +316,13 @@ const objectsAt = (data, pattern, path = []) => {
 
 // The pointers (#/trains/2/discount) of the removed fields a game still has
 export const removedPointers = (data, table = REMOVED) =>
-  table.flatMap(([parent, fields]) =>
+  table.flatMap(([parent, fields, test]) =>
     objectsAt(data, parent).flatMap(([path, object]) =>
       fields
-        .filter((field) => Object.hasOwn(object, field))
+        .filter(
+          (field) =>
+            Object.hasOwn(object, field) && (!test || test(object[field])),
+        )
         .map(
           (field) =>
             `#/${[...path, field]
@@ -254,8 +343,9 @@ const issue = (code, pointer, params = {}, severity = ERROR) => ({
 
 const ADDITIONAL = "no-additional-properties-error";
 
-const isRemoved = (e, removed) =>
-  e.code === ADDITIONAL && removed.has(e.data.pointer);
+// An error about a removed field: the schema does not have it (or, for a
+// field with a new shape, does not allow its old value)
+const isRemoved = (e, removed) => removed.has(e.data.pointer);
 
 // The alternatives of a oneOf/anyOf list their errors together. A removed
 // field has its own warning: an alternative that only rejects removed fields
@@ -407,8 +497,8 @@ const isString = (value) => typeof value === "string";
 
 // The custom images ("custom/<name>") a game uses, as { kind, id, pointer }:
 // the logo and icon of tokens, the type of icon and terrain elements and the
-// icons of cities. The removed 18xx parts of a game are not drawn, so their
-// images are not looked at.
+// icons of cities. The removed parts of a game (the 18xx parts and tile
+// elements) are not drawn, so their images are not looked at.
 export const customReferences = (data) => {
   const found = [];
   const add = (kind, id, path) => {
@@ -453,7 +543,13 @@ export const customReferences = (data) => {
     }
   };
   visit(isObject(data) ? omit(GAME_PARTS, data) : data, []);
-  return found;
+  const removed = removedPointers(data);
+  return found.filter(
+    ({ pointer }) =>
+      !removed.some(
+        (gone) => pointer === gone || pointer.startsWith(`${gone}/`),
+      ),
+  );
 };
 
 // A warning for each custom image the game names that it does not have
@@ -479,6 +575,14 @@ export const validateGame = async (game, assets) => {
   );
   const gone = new Set(removed.map((e) => e.pointer));
   const removedSet = new Set(removedPointers(data));
+  // A removed field and what is inside it
+  const isGone = (pointer) =>
+    [...gone].some(
+      (field) =>
+        pointer === field ||
+        pointer.startsWith(`${field}.`) ||
+        pointer.startsWith(`${field}[`),
+    );
 
   // A removed field is not an unknown field, whether the schema allows it
   // (the companies) or not
@@ -499,7 +603,7 @@ export const validateGame = async (game, assets) => {
 
   return [
     ...errors,
-    ...configErrors(config, data.config),
+    ...configErrors(config, data.config).filter((e) => !isGone(e.pointer)),
     ...removed,
     ...deprecatedIssues(deprecated, data),
     ...(assets === undefined ? [] : assetIssues(data, assets)),

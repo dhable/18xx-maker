@@ -3,13 +3,8 @@
 
 all: public/schemas/game.schema.json
 
-# The tile definitions are generated from the fields and the tile source
-src/schemas/tiles.defs.json: src/schemas/fields.schema.json src/schemas/tiles.src.json src/cli/compile-schemas.js
-	@echo "Compiling $@"
-	@node ./bin/maker.js compile
-
 # The published schemas, with their text, are written together by one command
-public/schemas/game.schema.json: $(wildcard src/schemas/*.json) src/locales/schema.en.json src/schemas/tiles.defs.json src/cli/compile-schemas.js src/util/schemaKeys.js
+public/schemas/game.schema.json: $(wildcard src/schemas/*.json) src/locales/schema.en.json src/cli/compile-schemas.js src/util/schemaKeys.js
 	@echo "Writing the schemas to public/schemas"
 	@node ./bin/maker.js compile publish
 

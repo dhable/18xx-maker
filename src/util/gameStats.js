@@ -1,17 +1,8 @@
 import { getMapHexes, maxMapX, maxMapY } from "@/util/map";
 
-const addGauges = (counts, track, count) => {
-  const gauges = new Set((track || []).map((t) => t.gauge || "normal"));
-  gauges.forEach((gauge) => {
-    counts[gauge] = (counts[gauge] || 0) + count;
-  });
-};
-
-// Counts shown on the game info page: map variations and size, and the track
-// gauges of the map
+// Counts shown on the game info page: map variations and size, and the
+// cities and towns of the map
 const gameStats = (game) => {
-  const gauges = {};
-
   const variations = game.map
     ? Array.isArray(game.map)
       ? game.map.length
@@ -24,25 +15,29 @@ const gameStats = (game) => {
   for (let v = 0; v < variations; v++) {
     const hexes = getMapHexes(game, v);
     const count = hexes.reduce((n, hex) => n + hex.hexes.length, 0);
+    // Flat-top hexes: the letters are the columns across, the numbers the
+    // rows down
     sizes.push(
-      count ? { width: maxMapX(hexes), height: maxMapY(hexes) } : null,
+      count ? { width: maxMapY(hexes), height: maxMapX(hexes) } : null,
     );
     if (count > mapHexes || v === 0) {
       mapHexes = count;
       largest = v;
     }
   }
-  // Gauges count the hexes of the largest variation once
+
+  // The places of the largest variation
+  const places = { cities: 0, towns: 0 };
   if (variations) {
-    getMapHexes(game, largest).forEach((hex) =>
-      addGauges(gauges, hex.track, hex.hexes.length),
-    );
+    getMapHexes(game, largest).forEach((hex) => {
+      const count = (hex.hexes || []).length;
+      if (hex.city && typeof hex.city === "object") places.cities += count;
+      else if (hex.town === true) places.towns += count;
+    });
   }
 
   return {
-    gauges: Object.keys(gauges).some((g) => g !== "normal")
-      ? Object.entries(gauges).map(([gauge, count]) => ({ gauge, count }))
-      : [],
+    places,
     map: { variations, hexes: mapHexes, sizes: sizes.filter(Boolean) },
   };
 };

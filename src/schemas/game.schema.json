@@ -10,15 +10,40 @@
       "type": "object",
       "properties": {
         "name": {
+          "description": "schema.game.map.name",
           "type": "string"
         },
         "copy": {
+          "description": "schema.game.map.copy",
           "type": "integer",
           "minimum": 0
         },
+        "remove": {
+          "description": "schema.game.map.remove",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]+[0-9]+$"
+          }
+        },
         "title": {
-          "type": "boolean",
-          "const": false
+          "description": "schema.game.map.title",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        "frame": {
+          "description": "schema.game.map.frame",
+          "type": "boolean"
+        },
+        "background": {
+          "description": "schema.game.map.background",
+          "type": "string"
         },
         "trim": {
           "description": "schema.game.map.trim",
@@ -43,161 +68,127 @@
           },
           "additionalProperties": false
         },
-        "remove": {
+        "hexes": {
+          "description": "schema.game.map.hexes",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/hex"
+          }
+        },
+        "hexsides": {
+          "description": "schema.game.map.hexsides",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "schema.game.map.hexsides.items",
+            "properties": {
+              "hex": {
+                "description": "schema.game.map.hexsides.hex",
+                "type": "string",
+                "pattern": "^[A-Z]+[0-9]+$"
+              },
+              "sides": {
+                "description": "schema.game.map.hexsides.sides",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "color": {
+                "description": "schema.game.map.hexsides.color",
+                "type": "string"
+              }
+            },
+            "required": ["hex", "sides"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["hexes"],
+      "additionalProperties": false
+    },
+    "hex": {
+      "type": "object",
+      "description": "schema.game.hex",
+      "properties": {
+        "hexes": {
+          "description": "schema.game.hex.hexes",
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[A-Z]+[0-9]+$"
-          }
+          },
+          "minItems": 1
         },
-        "hexes": {
+        "terrain": {
+          "description": "schema.game.hex.terrain",
+          "enum": ["plain", "water", "river", "mountain"]
+        },
+        "color": {
+          "description": "schema.game.hex.color",
+          "type": "string"
+        },
+        "river": {
+          "description": "schema.game.hex.river",
           "type": "array",
           "items": {
-            "$ref": "tiles.defs.json#/definitions/hex"
-          }
-        },
-        "borderTexts": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "coord": {
-                "$ref": "#/definitions/mapCoord"
-              },
-              "cost": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "label": {
-                "type": "string"
-              },
-              "circle": {
-                "description": "schema.game.map.borderTexts.items.circle",
-                "type": "number"
-              },
-              "color": {
-                "type": "string"
-              },
-              "bgColor": {
-                "type": "string"
-              },
-              "borderColor": {
-                "type": "string"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "rotation": {
-                "type": "number"
-              },
-              "fontSize": {
-                "type": "number"
-              },
-              "fontWeight": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "fontFamily": {
-                "type": "string"
-              }
-            },
-            "required": ["coord"],
-            "additionalProperties": false
-          }
-        },
-        "borders": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "color": {
-                "type": "string"
-              },
-              "coords": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/mapCoord"
+            "description": "schema.game.hex.river.items",
+            "type": "array",
+            "items": {
+              "description": "schema.game.hex.river.end",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
                 },
-                "minItems": 2
-              },
-              "width": {
-                "type": "number"
-              },
-              "border": {
-                "description": "schema.game.map.borders.items.border",
-                "type": "boolean"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "dashed": {
-                "type": "boolean"
-              },
-              "dashArray": {
-                "oneOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ]
-              },
-              "offset": {
-                "type": "number"
-              }
+                {
+                  "const": "center"
+                }
+              ]
             },
-            "required": ["coords"],
-            "additionalProperties": false
+            "minItems": 2,
+            "maxItems": 2
           }
         },
-        "lines": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "color": {
-                "type": "string"
-              },
-              "coords": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/mapCoord"
-                },
-                "minItems": 2
-              },
-              "width": {
-                "type": "number"
-              },
-              "border": {
-                "description": "schema.game.map.borders.items.border",
-                "type": "boolean"
-              },
-              "borderWidth": {
-                "type": "number"
-              },
-              "dashed": {
-                "type": "boolean"
-              },
-              "offset": {
-                "type": "number"
-              }
+        "city": {
+          "description": "schema.game.hex.city",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "schema.game.hex.city.color",
+              "type": "string"
             },
-            "required": ["coords"],
-            "additionalProperties": false
-          }
+            "label": {
+              "description": "schema.game.hex.city.label",
+              "type": "string",
+              "pattern": "^([1-6]|[A-H])$"
+            },
+            "scheme": {
+              "description": "schema.game.hex.city.scheme",
+              "type": "string",
+              "enum": ["light", "dark"]
+            }
+          },
+          "required": ["color"],
+          "additionalProperties": false
+        },
+        "town": {
+          "description": "schema.game.hex.town",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "schema.game.hex.name",
+          "type": "string"
+        },
+        "cost": {
+          "description": "schema.game.hex.cost",
+          "type": "number",
+          "minimum": 0
         }
       },
       "required": ["hexes"],
@@ -215,11 +206,6 @@
           }
         }
       ]
-    },
-    "mapCoord": {
-      "type": "string",
-      "description": "schema.game.mapCoord",
-      "pattern": "^[A-Z]+[0-9]+(p[0-9.-]+|s[0-9.-]+|a[0-9.-]+(p[0-9.-]+)?|x[0-9.-]+y[0-9.-]+)$"
     }
   },
   "type": "object",
@@ -255,17 +241,6 @@
           "type": "number",
           "minimum": 1
         },
-        "titleX": {
-          "type": "number"
-        },
-        "titleY": {
-          "type": "number"
-        },
-        "titleRotate": {
-          "type": "number",
-          "minimum": -360,
-          "maximum": 360
-        },
         "titleFontSize": {
           "type": "number",
           "description": "schema.game.info.titleFontSize"
@@ -276,58 +251,8 @@
           "description": "schema.game.info.titleSize",
           "deprecationMessage": "schema.game.info.titleSize.deprecated"
         },
-        "subtitleFontSize": {
-          "type": "number",
-          "description": "schema.game.info.subtitleFontSize"
-        },
-        "subtitleSize": {
-          "type": "number",
-          "deprecated": true,
-          "description": "schema.game.info.subtitleSize",
-          "deprecationMessage": "schema.game.info.subtitleSize.deprecated"
-        },
-        "designerFontSize": {
-          "type": "number",
-          "description": "schema.game.info.designerFontSize"
-        },
-        "designerSize": {
-          "type": "number",
-          "deprecated": true,
-          "description": "schema.game.info.designerSize",
-          "deprecationMessage": "schema.game.info.designerSize.deprecated"
-        },
         "titleFontFamily": {
           "type": "string"
-        },
-        "subtitleFontFamily": {
-          "type": "string"
-        },
-        "designerFontFamily": {
-          "type": "string"
-        },
-        "orientation": {
-          "type": "string",
-          "enum": ["horizontal", "vertical"]
-        },
-        "currency": {
-          "description": "schema.game.info.currency",
-          "type": "string",
-          "pattern": "^(.*)#(.*)$"
-        },
-        "valueFontFamily": {
-          "description": "schema.game.info.valueFontFamily",
-          "type": "string"
-        },
-        "valueFontWeight": {
-          "description": "schema.game.info.valueFontWeight",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
         },
         "nameFontFamily": {
           "description": "schema.game.info.nameFontFamily",
@@ -344,10 +269,6 @@
             }
           ]
         },
-        "valueFontSize": {
-          "description": "schema.game.info.valueFontSize",
-          "type": "number"
-        },
         "nameFontSize": {
           "description": "schema.game.info.nameFontSize",
           "type": "number"
@@ -362,68 +283,6 @@
               "type": "number"
             }
           ]
-        },
-        "subtitleFontWeight": {
-          "description": "schema.game.info.subtitleFontWeight",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        },
-        "designerFontWeight": {
-          "description": "schema.game.info.designerFontWeight",
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
-          ]
-        },
-        "borderWidth": {
-          "description": "schema.game.info.borderWidth",
-          "type": "number"
-        },
-        "trackWidth": {
-          "description": "schema.game.info.trackWidth",
-          "type": "number"
-        },
-        "trackColor": {
-          "description": "schema.game.info.trackColor",
-          "type": "string"
-        },
-        "trackBorderColor": {
-          "description": "schema.game.info.trackBorderColor",
-          "type": "string"
-        },
-        "trackGauge": {
-          "description": "schema.game.info.trackGauge",
-          "type": "string"
-        },
-        "trackGaugeColor": {
-          "description": "schema.game.info.trackGaugeColor",
-          "type": "string"
-        },
-        "cityWidth": {
-          "description": "schema.game.info.cityWidth",
-          "type": "number"
-        },
-        "townWidth": {
-          "description": "schema.game.info.townWidth",
-          "type": "number"
-        },
-        "townBorderWidth": {
-          "description": "schema.game.info.townBorderWidth",
-          "type": "number"
-        },
-        "transparent": {
-          "description": "schema.game.info.transparent",
-          "type": "boolean"
         },
         "mapCoordinates": {
           "description": "schema.game.info.mapCoordinates",

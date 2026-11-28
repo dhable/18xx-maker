@@ -1,106 +1,56 @@
 import tinycolor from "tinycolor2";
 
-import { curry, defaultTo, is, mergeDeepRight, prop } from "ramda";
-
-import ColorContext from "@/context/ColorContext";
-import PhaseContext from "@/context/PhaseContext";
-import { companyThemes, mapThemes } from "@/data";
+import { mapThemes } from "@/data";
 import { useConfig, useGame } from "@/hooks";
 
-const colorAliases = {
-  cyan: "lightBlue",
-  grey: "gray",
-  lightGreen: "brightGreen",
-  navy: "navyBlue",
-  purple: "violet",
-};
+export const DEFAULT_THEME = "aos";
 
-const resolveColor = curry(
-  (theme, companiesTheme, phase, context, game, name) => {
-    if (colorAliases[name]) {
-      name = colorAliases[name];
-    }
-
-    let colors = prop(
-      "colors",
-      defaultTo(prop("gmt", mapThemes), prop(theme, mapThemes)),
-    );
-
-    // Add in company colors
-    colors["companies"] = mergeDeepRight(
-      prop("colors", prop("rob", companyThemes)),
-      prop(
-        "colors",
-        defaultTo(
-          prop("rob", companyThemes),
-          prop(companiesTheme, companyThemes),
-        ),
-      ),
-    );
-
-    // Add in game colors
-    colors = mergeDeepRight(colors, game ? game.colors || {} : {});
-
-    // Get color from context if it exists
-    let color = colors[name];
-    if (colors[context] && colors[context][name]) {
-      color = colors[context][name];
-    }
-
-    // If color is an object use phase
-    if (is(Object, color)) {
-      color = color[phase || "default"] || color["default"];
-    }
-    return color;
-  },
-);
-
-const textColor = curry((theme, companiesTheme, phase, game, color) => {
-  let text = [
-    resolveColor(theme, companiesTheme, phase, null, game, "white"),
-    resolveColor(theme, companiesTheme, phase, null, game, "black"),
-  ];
-  let tc = tinycolor(color);
-  return tinycolor.mostReadable(tc, text).toRgbString();
+// The colors of a map theme with the game's own `colors` on top. An unknown
+// theme (a stored config of an older release) is the default theme.
+export const themeColors = (theme, game) => ({
+  ...(mapThemes[theme] ?? mapThemes[DEFAULT_THEME]).colors,
+  ...(game?.colors ?? {}),
 });
 
-const strokeColor = (color, amount = 20) => {
-  let tc = tinycolor(color);
-
-  if (amount >= 0) {
-    return tc.darken(amount).toString();
-  } else {
-    return tc.lighten(-1 * amount).toString();
-  }
+// A color of the theme by name, or the value itself when it is no name of the
+// theme (a CSS color). Undefined for nothing.
+export const resolveColor = (colors, name) => {
+  if (name === undefined || name === null || name === "") return undefined;
+  const color = Object.hasOwn(colors, name) ? colors[name] : name;
+  return typeof color === "string" ? color : undefined;
 };
 
-const Color = ({ context, children }) => {
+// Whether a value is a color the theme has or a CSS color
+export const isColor = (colors, name) => {
+  const color = resolveColor(colors, name);
+  return color !== undefined && tinycolor(color).isValid();
+};
+
+// The black or white of the theme that reads best on a color
+export const textColor = (colors, color) =>
+  tinycolor
+    .mostReadable(tinycolor(color), [
+      resolveColor(colors, "white") ?? "#fff",
+      resolveColor(colors, "ink") ?? "#000",
+    ])
+    .toHexString();
+
+// c(name) is a color of the theme of the config (and the game), t(color) the
+// text color for it
+export const useColor = () => {
   const { config } = useConfig();
   const game = useGame();
-  const { theme, companiesTheme } = config;
+  const colors = themeColors(config.theme, game);
+  return {
+    colors,
+    c: (name) => resolveColor(colors, name),
+    t: (color) => textColor(colors, color),
+  };
+};
 
-  return (
-    <ColorContext.Consumer>
-      {(colorContext) => (
-        <PhaseContext.Consumer>
-          {(phase) => {
-            let c = resolveColor(
-              theme,
-              companiesTheme,
-              phase,
-              context || colorContext,
-              game,
-            );
-            let p = resolveColor(theme, companiesTheme, phase, undefined, game);
-            let t = textColor(theme, companiesTheme, phase, game);
-            let s = strokeColor;
-
-            return <>{children(c, t, s, p)}</>;
-          }}
-        </PhaseContext.Consumer>
-      )}
-    </ColorContext.Consumer>
-  );
+const Color = ({ children }) => {
+  const { c, t } = useColor();
+  return <>{children(c, t)}</>;
 };
 
 export default Color;

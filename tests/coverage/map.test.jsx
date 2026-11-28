@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import Map from "@/components/map/Map";
 
-import { companyThemes, games, mapThemes } from "@/data";
+import { games, mapThemes } from "@/data";
 import { useConfig, useGame } from "@/hooks";
 
-import { all, attr, drawSvg, one } from "@tests/support/render.jsx";
+import { all, drawSvg, one } from "@tests/support/render.jsx";
 
-const gmt = mapThemes.gmt.colors;
-const rob = companyThemes.rob.colors;
+const aos = mapThemes.aos.colors;
 const base = games["18Test"];
 
 const MapView = ({ variation }) => {
@@ -22,32 +21,28 @@ const withMap = (map, info = {}) => ({
   info: { ...base.info, ...info },
   map,
 });
-const hexes = base.map.hexes;
-const plainHexes = [{ color: "plain", hexes: ["A1", "A3"] }];
-// Map lines and borders are paths through hex points
-const mapPaths = (svg) =>
-  all(svg, "path").filter(
-    (p) =>
-      p.getAttribute("d").includes(" L ") && p.getAttribute("fill") === "none",
-  );
+const hexes = [{ hexes: ["A1", "A3", "B2"] }];
 
 // Coordinate labels across the top of an "outside" coordinate map
 const topLabels = (svg) =>
   all(svg, "text[font-size='16'][y='25']").map((t) => t.textContent);
 
+// The title of the frame, along the left edge
+const title = (svg) => one(svg, "text[transform*='rotate(-90)']");
+
 describe("map coordinates", () => {
-  it("puts numbers across the top by default", async () => {
+  it("puts letters across the top by default", async () => {
     const svg = await drawSvg(<MapView />, { game: withMap({ hexes }) });
-    expect(topLabels(svg).slice(0, 3)).toEqual(["1", "2", "3"]);
+    expect(topLabels(svg)).toEqual(["A", "B"]);
   });
 
   it.for(["reversed", "numbersHorizontal", "lettersVertical"])(
-    "puts letters across the top when %s",
+    "puts numbers across the top when %s",
     async (mapCoordinates) => {
       const svg = await drawSvg(<MapView />, {
         game: withMap({ hexes }, { mapCoordinates }),
       });
-      expect(topLabels(svg).slice(0, 3)).toEqual(["A", "B", "C"]);
+      expect(topLabels(svg)).toEqual(["1", "2"]);
     },
   );
 
@@ -57,101 +52,136 @@ describe("map coordinates", () => {
     });
     expect(all(svg, "text[font-size='16']")).toHaveLength(0);
   });
-});
 
-describe("map variations", () => {
-  it("names the variation in the title", async () => {
-    const game = withMap([
-      { name: "Base", hexes },
-      { name: "Short", copy: 0, hexes: [] },
-    ]);
-    let svg = await drawSvg(<MapView variation={1} />, { game });
-    expect(svg).toHaveTextContent(`by ${base.info.designer} ⋯ Short`);
-    svg = await drawSvg(<MapView variation={0} />, { game });
-    expect(svg).not.toHaveTextContent("⋯");
-  });
-});
-
-describe("map lines and borders", () => {
-  it("draws dashed lines with their own border width", async () => {
+  it("writes the coordinate in each hex for inside coordinates", async () => {
     const svg = await drawSvg(<MapView />, {
-      game: withMap({
-        hexes: plainHexes,
-        lines: [
-          {
-            color: "red",
-            coords: ["A1p1", "A3p4"],
-            dashed: true,
-            offset: 3,
-            borderWidth: 20,
-            width: 4,
-          },
-          { color: "blue", coords: ["A1p1", "A3p4"], border: false },
-        ],
-      }),
+      game: withMap({ hexes }),
+      config: { coords: "inside" },
     });
-    const paths = mapPaths(svg);
-    const [border, red, blue] = paths;
-    expect(paths).toHaveLength(3);
-    expect(border).toHaveAttribute("stroke", gmt.track);
-    expect(border).toHaveAttribute("stroke-width", "20");
-    expect(border).toHaveAttribute("stroke-dasharray", "10");
-    expect(border).toHaveAttribute("stroke-dashoffset", "3");
-    expect(red).toHaveAttribute("stroke", rob.red);
-    expect(blue).toHaveAttribute("stroke", rob.blue);
-    expect(blue).toHaveAttribute("stroke-dasharray", "none");
+    expect(all(svg, "text[font-size='11']").map((t) => t.textContent)).toEqual([
+      "A1",
+      "A3",
+      "B2",
+    ]);
+  });
+});
+
+describe("map frame", () => {
+  it("draws the paper, the background inside the rule and the title", async () => {
+    const svg = await drawSvg(<MapView />);
+    const [paper, background, rule] = all(svg, "rect");
+    expect(paper).toHaveAttribute("fill", aos.paper);
+    expect(background).toHaveAttribute("fill", aos.water);
+    expect(rule).toHaveAttribute("fill", "none");
+    expect(rule).toHaveAttribute("stroke", aos.ink);
+    // The title of the map wins over the title of the game
+    expect(title(svg)).toHaveTextContent("TESTLAND");
   });
 
-  it("draws dashed borders with dash arrays and offsets", async () => {
+  it("has the paper as background and the title of the game by default", async () => {
+    const svg = await drawSvg(<MapView />, { game: withMap({ hexes }) });
+    expect(all(svg, "rect")[1]).toHaveAttribute("fill", aos.paper);
+    expect(title(svg)).toHaveTextContent("18TEST");
+  });
+
+  it("writes no title when it is false", async () => {
+    const svg = await drawSvg(<MapView />, {
+      game: withMap({ hexes, title: false }),
+    });
+    expect(title(svg)).toBeNull();
+  });
+
+  it("draws only a background that is set without a frame", async () => {
+    const none = await drawSvg(<MapView />, {
+      game: withMap({ hexes, frame: false }),
+    });
+    expect(all(none, "rect")).toHaveLength(0);
+    expect(title(none)).toBeNull();
+
+    const sea = await drawSvg(<MapView />, {
+      game: withMap({ hexes, frame: false, background: "#00f" }),
+    });
+    expect(all(sea, "rect")).toHaveLength(1);
+    expect(one(sea, "rect")).toHaveAttribute("fill", "#00f");
+  });
+
+  it("sizes the title by the game, the old name still works", async () => {
+    const size = async (info) =>
+      title(
+        await drawSvg(<MapView />, { game: withMap({ hexes }, info) }),
+      ).getAttribute("font-size");
+    expect(await size({})).toBe("24");
+    expect(await size({ titleFontSize: 30 })).toBe("30");
+    expect(await size({ titleSize: 30 })).toBe("30");
+  });
+});
+
+describe("map hexsides", () => {
+  it("draws the sides of a hex in the hexside color or their own", async () => {
     const svg = await drawSvg(<MapView />, {
       game: withMap({
         hexes,
-        borders: [
-          {
-            color: "red",
-            coords: ["A1p1", "A3p4"],
-            dashed: true,
-            dashArray: "5 2",
-            offset: 4,
-          },
+        hexsides: [
+          { hex: "A1", sides: [1, 2, 9] },
+          { hex: "B2", sides: [4], color: "#123456" },
+          { hex: "??", sides: [1] },
+          { hex: "A3", sides: [] },
         ],
       }),
     });
-    const paths = all(svg, "path[stroke-dasharray='5 2']");
-    expect(paths.length).toBeGreaterThan(0);
-    paths.forEach((p) => expect(p).toHaveAttribute("stroke-dashoffset", "4"));
-    expect(attr(svg, "path[stroke-dasharray='5 2']", "stroke")).toContain(
-      rob.red,
+    const lines = all(svg, "path[stroke-linecap='round'][fill='none']").filter(
+      (p) => p.getAttribute("d").startsWith("M ") && !p.closest("defs"),
     );
+    // Two sides of A1 in one path, one of B2
+    const [a1, b2] = lines.slice(-2);
+    expect(a1).toHaveAttribute("stroke", aos.hexside);
+    expect(a1.getAttribute("d").match(/M /g)).toHaveLength(2);
+    expect(b2).toHaveAttribute("stroke", "#123456");
   });
+});
 
-  it("draws border labels with game fonts", async () => {
-    const svg = await drawSvg(<MapView />, {
-      game: withMap(
-        {
-          hexes,
-          borderTexts: [
-            { coord: "A1", label: "Ferry", rotation: 30 },
-            { coord: "A3" },
-          ],
-        },
-        {
-          valueFontSize: 20,
-          valueFontWeight: "light",
-          valueFontFamily: "serif",
-        },
-      ),
-    });
-    const label = all(svg, "text").find((t) => t.textContent === "Ferry");
-    expect(label).toHaveAttribute("font-size", "20");
-    expect(label).toHaveAttribute("font-weight", "light");
-    expect(label).toHaveAttribute("font-family", "serif");
-    expect(label).toHaveAttribute("fill", rob.black);
-    expect(label.parentElement).toHaveAttribute(
-      "transform",
-      expect.stringMatching(/rotate\(30\)$/),
+describe("map layers", () => {
+  it("draws all fills under all outlines under the rivers and the cities", async () => {
+    const svg = await drawSvg(<MapView />);
+    const layers = [...svg.children].filter(
+      (g) => g.tagName === "g" && !g.getAttribute("transform"),
     );
-    // No circle without a circle size
-    expect(one(label.parentElement, "circle")).toBeNull();
+    // The frame, then fills, outlines, rivers and contents
+    const groups = layers.slice(-4);
+    const count = base.map.hexes.reduce((n, h) => n + h.hexes.length, 0);
+    groups.forEach((g) => expect(g.children).toHaveLength(count));
+    expect(one(groups[2], "g[stroke]")).toHaveAttribute("stroke", aos.river);
+    expect(all(groups[3], "circle").length).toBeGreaterThan(10);
+  });
+});
+
+describe("map trim", () => {
+  it("clips the hexes of the trimmed edges to their halves", async () => {
+    const svg = await drawSvg(<MapView />, {
+      game: withMap({ hexes, trim: { top: true } }),
+    });
+    // A1 is the top of the first column; B2 is not cut
+    const clips = all(svg, "clipPath");
+    expect(clips).toHaveLength(1);
+    const clipped = all(svg, "g[clip-path]");
+    // One clipped group per layer
+    expect(clipped).toHaveLength(4);
+    // Half a hex has fewer corners than the big square it is cut from
+    expect(
+      one(clips[0], "polygon").getAttribute("points").split(" "),
+    ).toHaveLength(4);
+  });
+});
+
+describe("map variations", () => {
+  it("draws the hexes of the copied map", async () => {
+    const game = withMap([
+      { name: "Base", hexes },
+      { name: "Short", copy: 0, remove: ["A3"], hexes: [] },
+    ]);
+    const count = async (variation) =>
+      all(await drawSvg(<MapView variation={variation} />, { game }), "polygon")
+        .length;
+    expect(await count(1)).toBeLessThan(await count(0));
   });
 });

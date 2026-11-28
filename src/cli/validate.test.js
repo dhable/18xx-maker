@@ -72,7 +72,7 @@ describe("validate", () => {
   it.each([
     ["schema", "schemas/game.schema.json"],
     ["game", "data/games/18Test.json"],
-    ["theme", "data/themes/maps/broggles1817.json"],
+    ["theme", "data/themes/maps/aos.json"],
     ["config", "defaults.json"],
   ])("detects %s files", (schema, file) => {
     const { code, lines } = run(src(file));
@@ -133,7 +133,7 @@ describe("validate", () => {
   it("collapses object values in messages", () => {
     const invalid = writeTmp(
       "game.json",
-      '{"info":{"title":"x"},"map":{"hexes":[{"hexes":["A1"],"cities":{}}]}}',
+      '{"info":{"title":"x"},"map":{"hexes":[{"hexes":["A1"],"city":{"color":{}}}]}}',
     );
 
     const { lines } = run(invalid);
@@ -214,36 +214,82 @@ describe("validate", () => {
     });
   });
 
-  describe("tile border strokeWidth", () => {
-    const withBorder = (border) =>
+  describe("an Age of Steam hex", () => {
+    const withHex = (hex, map = {}) =>
       writeTmp(
         "game.json",
         JSON.stringify({
           info: { title: "Game" },
-          map: {
-            hexes: [
-              {
-                hexes: ["A1"],
-                color: "yellow",
-                borders: [{ color: "blue", ...border }],
-              },
-            ],
-          },
+          map: { hexes: [{ hexes: ["A1"], ...hex }], ...map },
         }),
       );
 
-    it("accepts a positive strokeWidth", () => {
-      expect(run(withBorder({ strokeWidth: 4 })).code).toBe(0);
+    it.each([
+      ["every terrain", { terrain: "mountain" }],
+      ["a color", { color: "#ea8c83" }],
+      [
+        "a river",
+        {
+          terrain: "river",
+          river: [
+            [1, 4],
+            [2, "center"],
+          ],
+        },
+      ],
+      ["a light city", { city: { color: "red", label: "1" }, name: "Ely" }],
+      ["a dark city", { city: { color: "#123", label: "H", scheme: "dark" } }],
+      ["a town with a cost", { town: true, name: "Bath", cost: 2 }],
+    ])("accepts %s", (_, hex) => {
+      expect(run(withHex(hex)).code).toBe(0);
     });
 
-    it("accepts a strokeWidth on a dashed border", () => {
+    it("accepts a map with hexsides, a background, a title and no frame", () => {
       expect(
-        run(withBorder({ dashed: true, strokeWidth: 4, width: 24 })).code,
+        run(
+          withHex(
+            {},
+            {
+              title: "Testland",
+              background: "water",
+              frame: false,
+              hexsides: [{ hex: "A1", sides: [1, 2], color: "red" }],
+            },
+          ),
+        ).code,
       ).toBe(0);
     });
 
-    it.each([["4"], [0], [-3]])("rejects strokeWidth %j", (strokeWidth) => {
-      expect(run(withBorder({ strokeWidth })).code).not.toBe(0);
+    it("accepts a map without a title", () => {
+      expect(run(withHex({}, { title: false })).code).toBe(0);
+    });
+
+    it.each([
+      [{ terrain: "swamp" }],
+      [{ river: [[1, 7]] }],
+      [{ river: [[1]] }],
+      [{ river: [[1, "middle"]] }],
+      [{ city: { label: "1" } }],
+      [{ city: { color: "red", label: "7" } }],
+      [{ city: { color: "red", label: "AB" } }],
+      [{ city: { color: "red", scheme: "grey" } }],
+      [{ town: "yes" }],
+      [{ cost: -1 }],
+      [{ cost: "3" }],
+      [{ hexes: [] }],
+      [{ hexes: ["a1"] }],
+    ])("rejects %j", (hex) => {
+      expect(run(withHex(hex)).code).toBe(1);
+    });
+
+    it.each([
+      [{ hexsides: [{ hex: "A1" }] }],
+      [{ hexsides: [{ hex: "A1", sides: [7] }] }],
+      [{ hexsides: [{ hex: "A1", sides: [1, 1] }] }],
+      [{ title: true }],
+      [{ frame: "yes" }],
+    ])("rejects the map %j", (map) => {
+      expect(run(withHex({}, map)).code).toBe(1);
     });
   });
 
@@ -376,32 +422,14 @@ describe("validate", () => {
     });
   });
 
-  describe("half hexes and a trimmed map", () => {
+  describe("a trimmed map", () => {
     const withMap = (map) =>
       writeTmp("game.json", JSON.stringify({ info: { title: "Game" }, map }));
-
-    it.each(["top", "bottom", "left", "right"])(
-      "accepts the %s half",
-      (half) => {
-        expect(
-          run(withMap({ hexes: [{ color: "plain", half, hexes: ["A1"] }] }))
-            .code,
-        ).toBe(0);
-      },
-    );
 
     it("accepts a trim of any edges", () => {
       expect(
         run(withMap({ trim: { top: true, left: false }, hexes: [] })).code,
       ).toBe(0);
-    });
-
-    it("rejects an unknown half", () => {
-      const { code, lines } = run(
-        withMap({ hexes: [{ half: "middle", hexes: ["A1"] }] }),
-      );
-      expect(code).toBe(1);
-      expect(lines.find((l) => l.includes("half"))).toMatch(/one of/i);
     });
 
     it.each([
@@ -412,69 +440,6 @@ describe("validate", () => {
       const { code, lines } = run(withMap({ trim, hexes: [] }));
       expect(code).toBe(1);
       expect(lines.find((l) => l.includes("#/map/trim"))).toMatch(message);
-    });
-  });
-
-  describe("the draw order of a tile element", () => {
-    const withHex = (hex) =>
-      writeTmp(
-        "game.json",
-        JSON.stringify({
-          info: { title: "Game" },
-          map: { hexes: [{ hexes: ["A1"], color: "yellow", ...hex }] },
-        }),
-      );
-
-    it.each([
-      ["a number", { values: [{ value: 20, order: 1 }] }],
-      ["a negative number", { cities: [{ order: -1 }] }],
-      ["zero", { labels: [{ label: "A", order: 0 }] }],
-      ["true", { towns: [{ order: true }] }],
-      ["a token", { tokens: [{ order: 2 }] }],
-    ])("accepts %s", (_, hex) => {
-      expect(run(withHex(hex)).code).toBe(0);
-    });
-
-    it.each([
-      [{ values: [{ value: 20, order: false }] }],
-      [{ values: [{ value: 20, order: "1" }] }],
-      [{ track: [{ type: "straight", side: 1, order: 1 }] }],
-      [{ divides: [{ side: 1, order: 1 }] }],
-      [{ borders: [{ side: 1, order: 1 }] }],
-    ])("rejects %j", (hex) => {
-      expect(run(withHex(hex)).code).toBe(1);
-    });
-  });
-
-  describe("the named position of a tile element", () => {
-    const withHex = (hex) =>
-      writeTmp(
-        "game.json",
-        JSON.stringify({
-          info: { title: "Game" },
-          map: { hexes: [{ hexes: ["A1"], color: "yellow", ...hex }] },
-        }),
-      );
-
-    it.each([
-      ["sharp", { centerTowns: [{ mid: "sharp" }] }],
-      ["gentle with align", { towns: [{ mid: "gentle", align: "parallel" }] }],
-      [
-        "a side",
-        { towns: [{ mid: "straight", side: 3, align: "perpendicular" }] },
-      ],
-      ["a value", { values: [{ value: 10, mid: "gentle", y: 5 }] }],
-    ])("accepts %s", (_, hex) => {
-      expect(run(withHex(hex)).code).toBe(0);
-    });
-
-    it.each([
-      [{ towns: [{ mid: "wide" }] }],
-      [{ towns: [{ mid: "sharp", align: "across" }] }],
-      [{ towns: [{ mid: 1 }] }],
-      [{ towns: [{ align: "parallel" }] }],
-    ])("rejects %j", (hex) => {
-      expect(run(withHex(hex)).code).toBe(1);
     });
   });
 
@@ -534,7 +499,11 @@ describe("the removed fields of a game", () => {
         pools: [{ name: "Bank" }],
         floatPercent: 50,
         trains: [{ name: "5", color: "gray", quantity: 1 }],
-        ...hex({ broken: true, tokens: [{ label: "A", bgFill: "red" }] }),
+        ...hex({
+          track: [{ side: 1 }],
+          cities: [{ name: { name: "A" } }],
+          terrain: [{ type: "river", cost: 40 }],
+        }),
       }),
     );
     expect(code).toBe(0);
@@ -543,8 +512,9 @@ describe("the removed fields of a game", () => {
       "warning #/pools is a removed field, it is ignored",
       "warning #/floatPercent is a removed field, it is ignored",
       "warning #/trains is a removed field, it is ignored",
-      "warning #/map/hexes/0/broken is a removed field, it is ignored",
-      "warning #/map/hexes/0/tokens/0/bgFill is a removed field, it is ignored",
+      "warning #/map/hexes/0/cities is a removed field, it is ignored",
+      "warning #/map/hexes/0/track is a removed field, it is ignored",
+      "warning #/map/hexes/0/terrain is a removed field, it is ignored",
     ]);
   });
 
@@ -556,11 +526,11 @@ describe("the removed fields of a game", () => {
     expect(lines.join("\n")).toContain("trimm");
   });
 
-  it("fails for a real error in a token next to a removed field", () => {
+  it("fails for a real error in a hex next to a removed field", () => {
     const { code, lines } = run(
       withGame({
         trains: [{ name: "5" }],
-        ...hex({ color: "yellow", tokens: [{ company: "A", label: "x" }] }),
+        ...hex({ track: [], city: { color: "red", label: "x" } }),
       }),
     );
     expect(code).toBe(1);
@@ -592,7 +562,6 @@ describe("the published schemas", () => {
   const check = (folder, data) => {
     const schema = compileSchema(read(path.join(folder, "game.schema.json")), {
       drafts: [draft07],
-      remotes: [read(path.join(folder, "tiles.defs.json"))],
     });
     return schema.validate(data).errors;
   };

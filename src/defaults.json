@@ -16,20 +16,8 @@
     "height": 1100,
     "margins": 25
   },
-  "currency": {
-    "border": true,
-    "offboard": false,
-    "terrain": true,
-    "value": false
-  },
-  "companySvgLogos": "main",
-  "tileCompanies": true,
-  "straightCityNames": false,
-  "theme": "gmt",
-  "companiesTheme": "rob",
+  "theme": "aos",
   "tiles": {
-    "id": "right",
-    "colorblind": false,
     "mapWidth": 150
   }
 }

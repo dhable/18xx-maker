@@ -5,47 +5,28 @@ import gameStats from "@/util/gameStats";
 describe("gameStats", () => {
   it("handles an empty game", () => {
     expect(gameStats({})).toEqual({
-      gauges: [],
+      places: { cities: 0, towns: 0 },
       map: { variations: 0, hexes: 0, sizes: [] },
     });
   });
 
-  it("counts the gauges of the map", () => {
+  it("counts the hexes, cities and towns of the map", () => {
     const stats = gameStats({
       map: {
         hexes: [
-          {
-            color: "yellow",
-            hexes: ["A1", "A3"],
-            track: [{ type: "straight", side: 1, gauge: "narrow" }],
-          },
-          {
-            color: "yellow",
-            hexes: ["B2"],
-            track: [{ type: "straight", side: 1 }],
-          },
+          { hexes: ["A1", "A3"], city: { color: "red" } },
+          { hexes: ["B2"], town: true },
+          { hexes: ["C1"], town: false, cities: [{}] },
         ],
       },
     });
-    expect(stats.gauges).toEqual([
-      { gauge: "narrow", count: 2 },
-      { gauge: "normal", count: 1 },
-    ]);
+    expect(stats.places).toEqual({ cities: 2, towns: 1 });
     expect(stats.map).toEqual({
       variations: 1,
-      hexes: 3,
-      sizes: [{ width: 3, height: 2 }],
+      hexes: 4,
+      // Three columns across, rows up to 3 down
+      sizes: [{ width: 3, height: 3 }],
     });
-  });
-
-  it("hides gauges when all track is normal", () => {
-    expect(
-      gameStats({
-        map: {
-          hexes: [{ hexes: ["A1"], track: [{ type: "straight", side: 1 }] }],
-        },
-      }).gauges,
-    ).toEqual([]);
   });
 
   it("counts map variations", () => {

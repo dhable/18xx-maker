@@ -13,6 +13,11 @@ describe("game info stats", () => {
     const stats = within(await screen.findByTestId("game-stats"));
     expect(stats.getByText("Statistics")).toBeInTheDocument();
     expect(stats.getByText("Map variations")).toBeInTheDocument();
+    // 18Test has ten cities and five towns
+    expect(stats.getByText("Cities")).toBeInTheDocument();
+    expect(stats.getByText("10")).toBeInTheDocument();
+    expect(stats.getByText("Towns")).toBeInTheDocument();
+    expect(stats.getByText("5")).toBeInTheDocument();
     expect(stats.queryByText("Trains")).not.toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 import { keys, map, path } from "ramda";
 
-import { companyThemes, mapThemes } from "@/data";
+import { mapThemes } from "@/data";
 
 // The cutlines, margin and bleed of a page of printed items
 const printMargins = [
@@ -43,16 +43,6 @@ export const sections = [
         root: true,
         options: getThemeOptions(mapThemes),
         themePreview: "map",
-      },
-      {
-        name: "companiesTheme",
-        root: true,
-        options: getThemeOptions(companyThemes),
-        themePreview: "companies",
-      },
-      {
-        name: "companySvgLogos",
-        root: true,
       },
     ],
   },
@@ -107,55 +97,13 @@ export const sections = [
         root: true,
       },
       {
-        name: "straightCityNames",
-        root: true,
-      },
-      {
-        name: "tileCompanies",
-        root: true,
+        name: "mapWidth",
+        path: "tiles.mapWidth",
+        dimension: true,
       },
       ...printMargins,
       {
         note: "pagination",
-      },
-    ],
-  },
-  {
-    section: "tiles",
-    items: [
-      {
-        group: [
-          {
-            name: "id",
-          },
-          {
-            name: "mapWidth",
-            dimension: true,
-          },
-        ],
-      },
-      {
-        name: "colorblind",
-      },
-    ],
-  },
-  {
-    section: "currency",
-    items: [
-      {
-        note: "description",
-      },
-      {
-        name: "border",
-      },
-      {
-        name: "offboard",
-      },
-      {
-        name: "terrain",
-      },
-      {
-        name: "value",
       },
     ],
   },

@@ -9,21 +9,16 @@ import {
   indexOf,
   map,
   max,
-  mergeDeepWithKey,
   min,
   nth,
   prop,
   reduce,
   reject,
   splitEvery,
-  without,
-  zipWith,
 } from "ramda";
 
 export const HEX_RATIO = 0.57735;
 export const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-const radians = (degrees) => degrees * (Math.PI / 180);
 
 // Get amount of space needed for coordinates
 export const getCoordSpace = (coords) => {
@@ -117,51 +112,6 @@ export const getTotalHeight = (maxY, hexWidth, extraHeight, coordSpace) =>
 
 const hexesToCoords = compose(map(toCoords), chain(prop("hexes")));
 
-export const mergeHex = (a, b) => {
-  // First check if we need to merge deep!
-  return mergeDeepWithKey(
-    (key, da, db) => {
-      if (Array.isArray(da)) {
-        if (key === "track" || key === "offBoardTrack") {
-          // Concat tracks
-          return concat(da, db);
-        } else if (
-          key === "companies" ||
-          key === "hexes" ||
-          key === "removeBorders"
-        ) {
-          // New companies and hexes only
-          return da;
-        } else {
-          return zipWith(mergeHex, da, db);
-        }
-      } else {
-        return da;
-      }
-    },
-    a,
-    b,
-  );
-};
-
-const resolveHex = curry((hexes, hex) => {
-  if (hex.copy) {
-    // Find copy
-    let copyHex = find((h) => indexOf(hex.copy, h.hexes) > -1, hexes);
-
-    if (copyHex) {
-      let merged = mergeHex(hex, resolveHex(hexes, copyHex));
-
-      delete merged.copy;
-
-      return merged;
-    }
-  }
-
-  // Nothing to copy
-  return hex;
-});
-
 // shift: how far the hexes moved up, as the top edge of the map is trimmed. The
 // labels move with them but stay in the margin.
 const topCoord = curry((hexes, hexWidth, shift, x) => {
@@ -223,123 +173,33 @@ const rightCoord = curry((hexes, hexWidth, shift, limit, y) => {
   return limit === undefined ? x : Math.min(x, limit - 10);
 });
 
-// Takes in a string in one of these forms:
-// * A1a30p0.4 - Angle 30, percent 0.4 of hex A1
-// * A1a30 - Angle 30, percent 1.0 of hex A1
-// * A1s1 - Middle of side 1 on the border of hex A1
-// * A1p1 - Point 1 on the border of hex A1
-// * A1x0y0 - At coordinate (0,0) from the middle of hex A1
-const RE_mapCoordxy = /^([A-Z]+[0-9]+)x([0-9.-]+)y([0-9.-]+)$/;
-const RE_mapCoordap = /^([A-Z]+[0-9]+)a([0-9.-]+)p([0-9.-]+)$/;
-const RE_mapCoorda = /^([A-Z]+[0-9]+)a([0-9.-]+)$/;
-const RE_mapCoords = /^([A-Z]+[0-9]+)s([0-9.-]+)$/;
-const RE_mapCoordp = /^([A-Z]+[0-9]+)p([0-9.-]+)$/;
-// The point `length` from the center of a hex along `direction` degrees. The
-// length is stretched by the angle the direction makes with the hex's flat.
-const polarCoord = (data, hex, length, angleFromFlat, direction) => {
-  let [i, j] = toCoords(hex);
-  let x = data.hexX(i, j);
-  let y = data.hexY(i, j);
+// The map of a variation (the map, or one of a list of maps)
+const variationMap = (game, variation) =>
+  Array.isArray(game.map) ? game.map[variation || 0] : game.map;
 
-  length = length / Math.cos(radians(angleFromFlat));
-
-  x += length * Math.sin(radians(-direction));
-  y += length * Math.cos(radians(-direction));
-
-  return `${x} ${y}`;
-};
-
-export const mapCoord = (string, data) => {
-  // First attempt x/y coordinates
-  let xyTest = string.match(RE_mapCoordxy);
-
-  if (xyTest) {
-    let [i, j] = toCoords(xyTest[1]);
-    let x = data.hexX(i, j);
-    let y = data.hexY(i, j);
-
-    x += Number(xyTest[2]) * data.scale;
-    y += Number(xyTest[3]) * data.scale;
-
-    return `${x} ${y}`;
-  }
-
-  let apTest = string.match(RE_mapCoordap);
-
-  if (apTest) {
-    let angle = Number(apTest[2]);
-
-    return polarCoord(
-      data,
-      apTest[1],
-      Number(apTest[3] * 75) * data.scale,
-      (angle % 60) - (data.horizontal ? 0 : 30),
-      angle,
-    );
-  }
-
-  let aTest = string.match(RE_mapCoorda);
-
-  if (aTest) {
-    let angle = Number(aTest[2]);
-
-    return polarCoord(
-      data,
-      aTest[1],
-      75 * data.scale,
-      (angle % 60) - (data.horizontal ? 0 : 30),
-      angle,
-    );
-  }
-
-  let sTest = string.match(RE_mapCoords);
-  if (sTest) {
-    let angle = 60 * (sTest[2] - 1) + 90;
-
-    return polarCoord(
-      data,
-      sTest[1],
-      75 * data.scale,
-      (angle % 60) - 30,
-      angle + (data.horizontal ? -90 : 0),
-    );
-  }
-
-  let pTest = string.match(RE_mapCoordp);
-  if (pTest) {
-    let angle = 60 * (pTest[2] - 1);
-
-    return polarCoord(
-      data,
-      pTest[1],
-      75 * data.scale,
-      (angle % 60) - 30,
-      angle + (data.horizontal ? 90 : 0),
-    );
-  }
-
-  return string;
-};
-
+// The hexes of a map: a map that copies another one has the hexes of that one
+// first (without the removed coordinates), its own hexes after them
 export const getMapHexes = (game, variation) => {
   variation = variation || 0;
+  const gameMap = variationMap(game, variation);
 
-  // Get the relevant map
-  let gameMap = Array.isArray(game.map) ? game.map[variation] : game.map;
-
-  // If the game is map-less, just return an empty object
   if (!gameMap) {
     return [];
   }
 
   let hexes = map(assoc("variation", variation), gameMap.hexes || []);
   if (gameMap.copy !== undefined) {
-    hexes = concat(
+    const copied = map(
+      (hex) =>
+        assoc(
+          "hexes",
+          reject((coord) => (gameMap.remove || []).includes(coord), hex.hexes),
+          hex,
+        ),
       map(assoc("variation", gameMap.copy), game.map[gameMap.copy].hexes),
-      hexes,
     );
+    hexes = concat(copied, hexes);
   }
-  hexes = map(resolveHex(hexes), hexes);
 
   return hexes;
 };
@@ -350,15 +210,42 @@ export const getMapHex = (game, hex, variation) => {
   return find((h) => h.hexes.includes(hex), hexes);
 };
 
+// The hexside lines of a map, with those of the map it copies first
+export const getMapHexsides = (game, variation) => {
+  const gameMap = variationMap(game, variation);
+  if (!gameMap) return [];
+  const own = gameMap.hexsides || [];
+  return gameMap.copy !== undefined
+    ? concat(game.map[gameMap.copy].hexsides || [], own)
+    : own;
+};
+
+// The space the frame takes around the hexes, as parts of the hex width: the
+// paper edge to the rule, the band of the title on the left (inside the rule)
+// and the padding between the rule and the hexes on the other sides
+export const FRAME = { sheet: 0.15, title: 0.45, pad: 0.25 };
+
+// A map has a frame unless it is turned off. A copied map keeps the setting
+// of the map it copies.
+const hasFrame = (game, gameMap) => {
+  const frame =
+    gameMap.frame ??
+    (gameMap.copy !== undefined ? game.map[gameMap.copy].frame : undefined);
+  return frame !== false;
+};
+
 const NO_HALVES = [];
 
+// Hexes are flat-top: the letters of a coordinate are the columns across the
+// page and the numbers the rows down it, A1 B2 A3 (a column has every other
+// number).
 export const getMapData = (game, coords, hexWidth, variation) => {
   variation = variation || 0;
 
   let scale = hexWidth / 150.0;
 
   // Get the relevant map
-  let gameMap = Array.isArray(game.map) ? game.map[variation] : game.map;
+  let gameMap = variationMap(game, variation);
 
   // If the game is map-less, just return an empty object
   if (!gameMap) {
@@ -372,94 +259,71 @@ export const getMapData = (game, coords, hexWidth, variation) => {
   let edge = hexWidth * HEX_RATIO;
   let halfHexWidth = 0.5 * hexWidth;
 
-  // Trimmed edges of the map, by the page edge. The rows and columns here are
-  // the ones of the coordinates, which a horizontal map turns on the page.
-  const horizontal = game.info.orientation === "horizontal";
   // A copied map keeps the trimmed edges of the map it copies, any of them can
   // be set again (to false to put the half back)
-  const trim = {
+  const trimmed = {
     ...(gameMap.copy !== undefined ? game.map[gameMap.copy].trim : {}),
     ...gameMap.trim,
   };
-  const trimmed = {
-    top: !!(horizontal ? trim.left : trim.top),
-    bottom: !!(horizontal ? trim.right : trim.bottom),
-    left: !!(horizontal ? trim.top : trim.left),
-    right: !!(horizontal ? trim.bottom : trim.right),
-  };
-  let hexX = (x) => {
-    return x * halfHexWidth + coordOffset - shiftX;
+  const trim = {
+    top: !!trimmed.top,
+    bottom: !!trimmed.bottom,
+    left: !!trimmed.left,
+    right: !!trimmed.right,
   };
 
-  let hexY = (x, y) => {
-    return (y - 1) * 1.5 * edge + edge + coordOffset - shiftY;
-  };
+  const frame = hasFrame(game, gameMap);
+  const frameSpace = frame
+    ? {
+        left: (FRAME.sheet + FRAME.title) * hexWidth,
+        right: (FRAME.sheet + FRAME.pad) * hexWidth,
+        top: (FRAME.sheet + FRAME.pad) * hexWidth,
+        bottom: (FRAME.sheet + FRAME.pad) * hexWidth,
+      }
+    : { left: 0, right: 0, top: 0, bottom: 0 };
 
-  // Find all hexes
-  let hexes = map(assoc("variation", variation), gameMap.hexes || []);
-  let borders = gameMap.borders || [];
-  let borderTexts = gameMap.borderTexts || [];
-  let lines = gameMap.lines || [];
-  if (gameMap.copy !== undefined) {
-    hexes = concat(
-      map(assoc("variation", gameMap.copy), game.map[gameMap.copy].hexes),
-      hexes,
-    );
+  const hexes = getMapHexes(game, variation);
+  const hexsides = getMapHexsides(game, variation);
 
-    // Remove any hexes set to be removed
-    if (gameMap.remove !== undefined) {
-      hexes = map((hex) => {
-        return assoc(
-          "hexes",
-          reject((coord) => (gameMap.remove || []).includes(coord), hex.hexes),
-          hex,
-        );
-      }, hexes);
-    }
-
-    borderTexts = concat(game.map[gameMap.copy].borderTexts || [], borderTexts);
-
-    let copyBorders = game.map[gameMap.copy].borders || [];
-    borders = concat(
-      without(gameMap.removeBorders || [], copyBorders),
-      borders,
-    );
-
-    lines = concat(game.map[gameMap.copy].lines || [], lines);
-  }
-  hexes = map(resolveHex(hexes), hexes);
+  // [x, y] is [number, letter]: the letter is the column, the number the row
+  const coordsOfHexes = hexesToCoords(hexes);
+  const minRow = reduce(min, Infinity, map(nth(0), coordsOfHexes));
+  const minCol = reduce(min, Infinity, map(nth(1), coordsOfHexes));
+  const maxRow = maxMapX(hexes);
+  const maxCol = maxMapY(hexes);
 
   // Trimming the top or left moves the hexes, any edge makes the map smaller
   // (up to the center of the first row or column of hexes)
-  const coordsOfHexes = hexesToCoords(hexes);
-  const minX = reduce(min, Infinity, map(nth(0), coordsOfHexes));
-  const minY = reduce(min, Infinity, map(nth(1), coordsOfHexes));
-  const shiftX = trimmed.left ? minX * halfHexWidth : 0;
-  const shiftY = trimmed.top ? (minY - 1) * 1.5 * edge + edge : 0;
-  const trimWidth = shiftX + (trimmed.right ? halfHexWidth : 0);
-  const trimHeight = shiftY + (trimmed.bottom ? edge : 0);
+  const trimTop = trim.top ? minRow * halfHexWidth : 0;
+  const trimLeft = trim.left ? (minCol - 1) * 1.5 * edge + edge : 0;
+  const trimWidth = trimLeft + (trim.right ? edge : 0);
+  const trimHeight = trimTop + (trim.bottom ? halfHexWidth : 0);
 
-  let maxX = maxMapX(hexes);
-  let maxY = maxMapY(hexes);
+  // How far the hexes move from where the coordinates alone put them: up and
+  // left by the trim, down and right by the frame
+  const shiftX = trimLeft - frameSpace.left;
+  const shiftY = trimTop - frameSpace.top;
 
-  let totalWidth =
-    getTotalWidth(maxX, hexWidth, game.info.extraTotalWidth, coordSpace) -
+  const hexX = (x, y) => (y - 1) * 1.5 * edge + edge + coordOffset - shiftX;
+  const hexY = (x) => x * halfHexWidth + coordOffset - shiftY;
+
+  const totalWidth =
+    getTotalHeight(maxCol, hexWidth, game.info.extraTotalWidth, coordSpace) +
+    frameSpace.left +
+    frameSpace.right -
     trimWidth;
-  let totalHeight =
-    getTotalHeight(maxY, hexWidth, game.info.extraTotalHeight, coordSpace) -
+  const totalHeight =
+    getTotalWidth(maxRow, hexWidth, game.info.extraTotalHeight, coordSpace) +
+    frameSpace.top +
+    frameSpace.bottom -
     trimHeight;
   let printWidth = `${Math.ceil(51.5 + totalWidth) / 100.0}in`;
   let printHeight = `${Math.ceil(51.5 + totalHeight) / 100.0}in`;
   let humanWidth = `${Math.ceil((50 + totalWidth) / 100.0)}in`;
   let humanHeight = `${Math.ceil((50 + totalHeight) / 100.0)}in`;
 
-  // which orientation for the hexes:
-  //   default is points up/down
-  //   "horizontal" is flats up/down
-  let mapCoordinates = game.info.mapCoordinates;
-
   let a1Valid = true;
-  let expCoord = toCoords(hexes[0].hexes[0]);
+  let expCoord = toCoords(hexes[0]?.hexes?.[0] ?? "A1") ?? [1, 1];
   if (expCoord[0] % 2 === 0) {
     if (expCoord[1] % 2 !== 0) {
       a1Valid = false;
@@ -474,17 +338,29 @@ export const getMapData = (game, coords, hexWidth, variation) => {
   // directions: the outermost row or column is cut through its centers
   const trimHalves = (x, y) => {
     const halves = [
-      trimmed.top && y === minY && (horizontal ? "right" : "bottom"),
-      trimmed.bottom && y === maxY && (horizontal ? "left" : "top"),
-      trimmed.left && x === minX && (horizontal ? "bottom" : "right"),
-      trimmed.right && x === maxX && (horizontal ? "top" : "left"),
+      trim.top && x === minRow && "bottom",
+      trim.bottom && x === maxRow && "top",
+      trim.left && y === minCol && "right",
+      trim.right && y === maxCol && "left",
     ].filter(Boolean);
     return halves.length > 0 ? halves : NO_HALVES;
   };
 
+  // The paper of the frame: the whole page but the band of the coordinates
+  // outside it
+  const sheetInset = coords === "outside" ? coordOffset : 0;
+  const sheet = {
+    x: sheetInset,
+    y: sheetInset,
+    width: totalWidth - 2 * sheetInset,
+    height: totalHeight - 2 * sheetInset,
+  };
+  const rule = FRAME.sheet * hexWidth;
+
   return {
-    // Is this map in horizontal layout?
-    horizontal,
+    // Hexes are flat-top: the letters run across the page (the coordinate
+    // labels of the page edges use this)
+    horizontal: true,
 
     // Which halves of the hex at the coordinates stay, by the trimmed edges
     trimHalves,
@@ -496,8 +372,21 @@ export const getMapData = (game, coords, hexWidth, variation) => {
     scale,
     a1Valid,
 
-    // Title options
+    // The title of the map: a string, false for none, or undefined for the
+    // title of the game
     title: gameMap.title,
+
+    // The frame: the paper, and the rule inside its edge
+    frame,
+    sheet,
+    inner: {
+      x: sheet.x + rule,
+      y: sheet.y + rule,
+      width: sheet.width - 2 * rule,
+      height: sheet.height - 2 * rule,
+    },
+    titleX: sheet.x + rule + (FRAME.title * hexWidth) / 2,
+    background: gameMap.background,
 
     // Coords choice: "edge" or "outside"
     coords,
@@ -506,78 +395,56 @@ export const getMapData = (game, coords, hexWidth, variation) => {
     //   "reversed" flips normal behavior.
     //   "lettersHorizontal" == "numbersVertical"
     //   "lettersVertical" == "numbersHorizontal"
-    mapCoordinates,
+    mapCoordinates: game.info.mapCoordinates,
 
     // How much space and offset to use due to coordinate choice
     coordSpace,
     coordOffset,
 
-    // Biggest coords
-    maxX: horizontal ? maxY : maxX,
-    maxY: horizontal ? maxX : maxY,
+    // Biggest coords: columns across, rows down
+    maxX: maxCol,
+    maxY: maxRow,
 
     // Total height and width in svg units
-    totalWidth: horizontal ? totalHeight : totalWidth,
-    totalHeight: horizontal ? totalWidth : totalHeight,
+    totalWidth,
+    totalHeight,
 
     // Print height and width in CSS units
-    printWidth: horizontal ? printHeight : printWidth,
-    printHeight: horizontal ? printWidth : printHeight,
+    printWidth,
+    printHeight,
 
     // Human readable width and height
-    humanWidth: horizontal ? humanHeight : humanWidth,
-    humanHeight: horizontal ? humanWidth : humanHeight,
+    humanWidth,
+    humanHeight,
 
-    // Function to computer coordinates of a hex
-    hexX: horizontal ? hexY : hexX,
-    hexY: horizontal ? hexX : hexY,
+    // The center of the hex at [x, y] on the page
+    hexX,
+    hexY,
 
     // Where to place coordinates
-    topCoord: horizontal
-      ? leftCoord(hexes, hexWidth, shiftX)
-      : topCoord(hexes, hexWidth, shiftY),
-    leftCoord: horizontal
-      ? topCoord(hexes, hexWidth, shiftY)
-      : leftCoord(hexes, hexWidth, shiftX),
-    bottomCoord: horizontal
-      ? rightCoord(
-          hexes,
-          hexWidth,
-          shiftX,
-          trimWidth > 0 ? totalWidth : undefined,
-        )
-      : bottomCoord(
-          hexes,
-          hexWidth,
-          shiftY,
-          trimHeight > 0 ? totalHeight : undefined,
-        ),
-    rightCoord: horizontal
-      ? bottomCoord(
-          hexes,
-          hexWidth,
-          shiftY,
-          trimHeight > 0 ? totalHeight : undefined,
-        )
-      : rightCoord(
-          hexes,
-          hexWidth,
-          shiftX,
-          trimWidth > 0 ? totalWidth : undefined,
-        ),
+    topCoord: leftCoord(hexes, hexWidth, shiftY),
+    leftCoord: topCoord(hexes, hexWidth, shiftX),
+    bottomCoord: rightCoord(
+      hexes,
+      hexWidth,
+      shiftY,
+      trimHeight > 0 ? totalHeight : undefined,
+    ),
+    rightCoord: bottomCoord(
+      hexes,
+      hexWidth,
+      shiftX,
+      trimWidth > 0 ? totalWidth : undefined,
+    ),
 
     // How far the hexes moved by trimming the top and the left of the page
-    trimShift: horizontal ? { x: shiftY, y: shiftX } : { x: shiftX, y: shiftY },
+    trimShift: { x: trimLeft, y: trimTop },
 
     // The resolved map variation
     map: gameMap,
 
-    // The resolved hexes
+    // The hexes and the hexside lines
     hexes,
-
-    // Borders and Lines
-    borderTexts,
-    borders,
-    lines,
+    hexsides,
   };
 };

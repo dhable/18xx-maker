@@ -63,17 +63,15 @@ describe("config drawer", () => {
     const section = await screen.findByRole("combobox", {
       name: "Config Section",
     });
-    expect(section).toHaveTextContent("Colors and Companies");
+    expect(section).toHaveTextContent("Colors");
     expect(screen.getByRole("combobox", { name: "Theme" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "Straight City Names" }),
+      screen.queryByRole("textbox", { name: "Hex Width" }),
     ).not.toBeInTheDocument();
 
     await chooseSection(user, "Maps");
     expect(
-      await screen.findByRole("checkbox", {
-        name: "Straight City Names",
-      }),
+      await screen.findByRole("textbox", { name: "Hex Width" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("combobox", { name: "Theme" }),
@@ -127,19 +125,19 @@ describe("config drawer", () => {
 
   it("stores only the difference from the defaults when a checkbox changes", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/map?config=true&section=maps",
+      "/games/18Test/map?config=true&section=data",
     );
     await screen.findByRole("button", { name: "Close Config" });
 
-    const box = screen.getByRole("checkbox", {
-      name: "Straight City Names",
+    const box = await screen.findByRole("checkbox", {
+      name: "Allow game config",
     });
     expect(box).not.toBeChecked();
     expect(store.getState().config).toEqual({});
 
     await user.click(box);
     await waitFor(() =>
-      expect(store.getState().config).toEqual({ straightCityNames: true }),
+      expect(store.getState().config).toEqual({ allowGameConfig: true }),
     );
     expect(box).toBeChecked();
     expect(store.getState().errors).toEqual({});
@@ -150,24 +148,22 @@ describe("config drawer", () => {
     expect(box).not.toBeChecked();
   });
 
-  it("changes the theme and persists it in state", async () => {
-    const { user, store } = renderApp("/games/18Test/map?config=true");
+  it("offers the Age of Steam theme, and keeps an old theme working", async () => {
+    const { user, store } = renderApp("/games/18Test/map?config=true", {
+      config: { theme: "gmt" },
+    });
     await screen.findByRole("button", { name: "Close Config" });
 
     const theme = screen.getByRole("combobox", { name: "Theme" });
-    const current = theme.textContent;
     await user.click(theme);
     const listbox = await screen.findByRole("listbox");
-    const other = within(listbox)
-      .getAllByRole("option")
-      .find((o) => o.textContent !== current);
-    const label = other.textContent;
-    await user.click(other);
-
-    await waitFor(() => expect(store.getState().config.theme).toBeDefined());
-    expect(store.getState().config.theme).not.toBe("gmt");
-    expect(Object.keys(store.getState().config)).toEqual(["theme"]);
-    expect(theme).toHaveTextContent(label);
+    expect(
+      within(listbox)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Age of Steam"]);
+    await user.click(within(listbox).getByRole("option"));
+    await waitFor(() => expect(store.getState().config).toEqual({}));
   });
 
   it("changing a select updates the stored config and the drawer", async () => {
@@ -314,15 +310,15 @@ describe("config drawer", () => {
 
   it("does not store the url config when another option is edited", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/map?config=true&section=maps&config.margin=99",
+      "/games/18Test/map?config=true&section=data&config.margin=99",
     );
     await user.click(
       await screen.findByRole("checkbox", {
-        name: "Straight City Names",
+        name: "Allow game config",
       }),
     );
     await waitFor(() =>
-      expect(store.getState().config).toEqual({ straightCityNames: true }),
+      expect(store.getState().config).toEqual({ allowGameConfig: true }),
     );
   });
 

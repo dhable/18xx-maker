@@ -33,7 +33,7 @@ describe("problems of a game", () => {
     expect(page).toHaveTextContent("map.trimm");
     expect(page).toHaveTextContent('Did you mean "trim"?');
     expect(page).toHaveTextContent("exports.variation");
-    expect(page).toHaveTextContent('Missing the required field "coords".');
+    expect(page).toHaveTextContent('Missing the required field "sides".');
     expect(page).toHaveTextContent("exports.paginated");
     expect(page).toHaveTextContent("5 found in Broken");
 

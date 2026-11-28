@@ -134,105 +134,6 @@ describe("toCoords", () => {
   });
 });
 
-describe("mergeHex", () => {
-  it("should handle simple stuff", () => {
-    let hex = { copy: "A5" };
-    let copyHex = { color: "yellow" };
-    expect(util.mergeHex(hex, copyHex)).toEqual({
-      copy: "A5",
-      color: "yellow",
-    });
-  });
-
-  it("should merge track", () => {
-    let hex = {
-      copy: "A5",
-      track: [
-        {
-          side: 3,
-        },
-      ],
-    };
-    let copyHex = {
-      color: "yellow",
-      track: [
-        {
-          side: 4,
-        },
-      ],
-    };
-    expect(util.mergeHex(hex, copyHex)).toEqual({
-      copy: "A5",
-      color: "yellow",
-      track: [
-        {
-          side: 3,
-        },
-        {
-          side: 4,
-        },
-      ],
-    });
-  });
-
-  it("should handle cities", () => {
-    let hex = {
-      copy: "A5",
-      cities: [
-        {
-          name: {
-            name: "Original1",
-          },
-        },
-        {
-          name: {
-            name: "Original2",
-          },
-        },
-      ],
-    };
-    let copyHex = {
-      color: "yellow",
-      cities: [
-        {
-          x: 5,
-          y: 10,
-          name: {
-            name: "Copy1",
-          },
-        },
-        {
-          x: 6,
-          y: 11,
-          name: {
-            name: "Copy2",
-          },
-        },
-      ],
-    };
-    expect(util.mergeHex(hex, copyHex)).toEqual({
-      copy: "A5",
-      color: "yellow",
-      cities: [
-        {
-          x: 5,
-          y: 10,
-          name: {
-            name: "Original1",
-          },
-        },
-        {
-          x: 6,
-          y: 11,
-          name: {
-            name: "Original2",
-          },
-        },
-      ],
-    });
-  });
-});
-
 describe("getCoordSpace and getCoordOffset", () => {
   it("should reserve room for the chosen coordinates", () => {
     expect(util.getCoordSpace("outside")).toBe(100);
@@ -289,25 +190,18 @@ describe("getMapHexes", () => {
     ]);
   });
 
-  it("should resolve a hex copying another hex", () => {
+  it("should leave out the removed coordinates of a copied map", () => {
     const game = {
-      map: {
-        hexes: [
-          {
-            color: "yellow",
-            track: [{ type: "straight", side: 1 }],
-            hexes: ["A1"],
-          },
-          { copy: "A1", track: [{ type: "straight", side: 2 }], hexes: ["A3"] },
-        ],
-      },
+      map: [
+        { hexes: [hexes("A1", "A3")] },
+        { copy: 0, remove: ["A3"], hexes: [hexes("B2")] },
+      ],
     };
-    const [, copied] = util.getMapHexes(game);
 
-    expect(copied.color).toBe("yellow");
-    expect(copied.hexes).toEqual(["A3"]);
-    expect(copied.copy).toBeUndefined();
-    expect(copied.track).toHaveLength(2);
+    expect(util.getMapHexes(game, 1).map((h) => h.hexes)).toEqual([
+      ["A1"],
+      ["B2"],
+    ]);
   });
 });
 
@@ -326,36 +220,57 @@ describe("getMapHex", () => {
 });
 
 describe("getMapData", () => {
+  const E = 150 * util.HEX_RATIO;
+
   it("should return nothing for a map-less game", () => {
     expect(util.getMapData({ info: {} }, "outside", 150)).toEqual({});
   });
 
-  describe("18Test (pointy hexes)", () => {
+  describe("18Test (flat-top hexes in a frame)", () => {
     const data = util.getMapData(games["18Test"], "outside", 150);
 
     it("should compute the size of the map", () => {
-      // Hexes run A11 to D16 and the title hex A17: x up to 17, y up to 4. The
-      // map trims its bottom and right edges: half a hex row and column less
-      expect([data.maxX, data.maxY]).toEqual([17, 4]);
-      expect(data.horizontal).toBe(false);
-      expect(data.totalWidth).toBe(1375);
-      expect(data.totalHeight).toBeCloseTo(662.9 - 150 * util.HEX_RATIO, 1);
-      expect(data.humanWidth).toBe("15in");
-      expect(data.humanHeight).toBe("7in");
-      expect(data.printWidth).toBe("14.27in");
+      // Columns A to J across, rows 1 to 12 down
+      expect([data.maxX, data.maxY]).toEqual([10, 12]);
+      expect(data.horizontal).toBe(true);
+      // 10 columns, the coordinates (100) and the frame: the paper (0.15 of a
+      // hex) on every side, the title (0.45) on the left and the padding
+      // (0.25) on the others
+      expect(data.totalWidth).toBeCloseTo(
+        100 + 1.5 * 9 * E + 2 * E + (0.6 + 0.4) * 150,
+      );
+      expect(data.totalHeight).toBeCloseTo(100 + 75 * 13 + 2 * 0.4 * 150);
+      expect(data.humanWidth).toBe("17in");
+      expect(data.humanHeight).toBe("13in");
     });
 
     it("should place hexes on the grid", () => {
-      expect(data.hexX(11, 1)).toBe(11 * 75 + 50);
-      expect(data.hexY(11, 1)).toBeCloseTo(50 + 150 * util.HEX_RATIO);
-      // A row down is 1.5 edges lower
-      expect(data.hexY(12, 2) - data.hexY(11, 1)).toBeCloseTo(
-        1.5 * 150 * util.HEX_RATIO,
-      );
+      // A1 is one edge in from the coordinates and the frame
+      expect(data.hexX(1, 1)).toBeCloseTo(E + 50 + 0.6 * 150);
+      expect(data.hexY(1, 1)).toBeCloseTo(75 + 50 + 0.4 * 150);
+      // A column across is 1.5 edges, a row down half a hex
+      expect(data.hexX(2, 2) - data.hexX(1, 1)).toBeCloseTo(1.5 * E);
+      expect(data.hexY(2, 2) - data.hexY(1, 1)).toBeCloseTo(75);
     });
 
-    it("should resolve the hexes", () => {
+    it("should have the frame inside the coordinates", () => {
+      expect(data.frame).toBe(true);
+      expect(data.sheet).toEqual({
+        x: 50,
+        y: 50,
+        width: data.totalWidth - 100,
+        height: data.totalHeight - 100,
+      });
+      // The rule is 0.15 of a hex inside the paper
+      expect(data.inner.x).toBeCloseTo(50 + 22.5);
+      expect(data.inner.width).toBeCloseTo(data.sheet.width - 45);
+      expect(data.background).toBe("water");
+      expect(data.title).toBe("Testland");
+    });
+
+    it("should resolve the hexes and the hexsides", () => {
       expect(data.hexes).toHaveLength(games["18Test"].map.hexes.length);
+      expect(data.hexsides).toBe(games["18Test"].map.hexsides);
       expect(data.a1Valid).toBe(true);
     });
 
@@ -363,39 +278,27 @@ describe("getMapData", () => {
       const small = util.getMapData(games["18Test"], "outside", 75);
 
       expect(small.scale).toBe(0.5);
-      expect(small.totalWidth).toBe(100 + 37.5 * 17);
+      expect(small.totalWidth - 100).toBeCloseTo((data.totalWidth - 100) / 2);
     });
   });
 
-  describe("horizontal hexes", () => {
-    const horizontal = {
-      ...games["18Test"],
-      info: { ...games["18Test"].info, orientation: "horizontal" },
-    };
-    const flat = util.getMapData(horizontal, "outside", 150);
-
-    it("should swap the axes", () => {
-      expect(flat.horizontal).toBe(true);
-      expect(flat.maxX).toBe(util.maxMapY(flat.hexes));
-      expect(flat.maxY).toBe(util.maxMapX(flat.hexes));
+  it("should leave out the frame when it is turned off", () => {
+    const game = (frame) => ({
+      info: {},
+      map: { frame, hexes: [{ hexes: ["A1", "B2"] }] },
     });
+    const on = util.getMapData(game(undefined), "none", 150);
+    const off = util.getMapData(game(false), "none", 150);
 
-    const pointy = util.getMapData(
-      { ...horizontal, info: { ...horizontal.info, orientation: "" } },
-      "outside",
-      150,
-    );
-
-    it("should swap the hex positions", () => {
-      expect(flat.hexX(2, 3)).toBe(pointy.hexY(2, 3));
-      expect(flat.hexY(2, 3)).toBe(pointy.hexX(2, 3));
-      expect(flat.hexX(2, 3)).not.toBe(flat.hexY(2, 3));
-    });
-
-    it("should swap the print size", () => {
-      expect(flat.totalWidth).toBe(pointy.totalHeight);
-      expect(flat.totalHeight).toBe(pointy.totalWidth);
-      expect(flat.printWidth).toBe(pointy.printHeight);
+    expect(off.frame).toBe(false);
+    expect(on.totalWidth - off.totalWidth).toBeCloseTo(150);
+    expect(on.totalHeight - off.totalHeight).toBeCloseTo(120);
+    expect(off.hexX(1, 1)).toBeCloseTo(E);
+    expect(off.sheet).toEqual({
+      x: 0,
+      y: 0,
+      width: off.totalWidth,
+      height: off.totalHeight,
     });
   });
 
@@ -404,83 +307,27 @@ describe("getMapData", () => {
       info: {},
       map: [
         {
+          frame: false,
           hexes: [{ hexes: ["A1", "A3"] }],
-          borders: [{ id: 1 }, { id: 2 }],
-          borderTexts: [{ text: "a" }],
-          lines: [{ id: "l1" }],
+          hexsides: [{ hex: "A1", sides: [1] }],
         },
         {
           copy: 0,
           remove: ["A3"],
-          removeBorders: [{ id: 1 }],
           hexes: [{ hexes: ["B2"] }],
-          borders: [{ id: 3 }],
-          borderTexts: [{ text: "b" }],
-          lines: [{ id: "l2" }],
+          hexsides: [{ hex: "B2", sides: [2] }],
         },
+        { copy: 0, frame: true, hexes: [] },
       ],
     };
     const data = util.getMapData(game, "none", 150, 1);
 
     expect(data.hexes.map((h) => h.hexes)).toEqual([["A1"], ["B2"]]);
-    expect(data.borders).toEqual([{ id: 2 }, { id: 3 }]);
     // The copied map comes first
-    expect(data.borderTexts).toEqual([{ text: "a" }, { text: "b" }]);
-    expect(data.lines).toEqual([{ id: "l1" }, { id: "l2" }]);
-  });
-});
-
-describe("mapCoord", () => {
-  const data = util.getMapData(games["18Test"], "outside", 150);
-  const parse = (s) => s.split(" ").map(Number);
-  const cx = data.hexX(11, 1);
-  const cy = data.hexY(11, 1);
-
-  it("should offset x/y from the center of a hex", () => {
-    const [x, y] = parse(util.mapCoord("A11x10y-20", data));
-
-    expect(x).toBeCloseTo(cx + 10);
-    expect(y).toBeCloseTo(cy - 20);
-  });
-
-  it("should scale x/y with the hex width", () => {
-    const half = util.getMapData(games["18Test"], "outside", 75);
-    const [x, y] = parse(util.mapCoord("A11x10y20", half));
-
-    expect(x).toBeCloseTo(half.hexX(11, 1) + 5);
-    expect(y).toBeCloseTo(half.hexY(11, 1) + 10);
-  });
-
-  it("should find the points of a hex", () => {
-    // Point 1 is the bottom corner, at the full edge length
-    const [x, y] = parse(util.mapCoord("A11p1", data));
-
-    expect(x).toBeCloseTo(cx);
-    expect(y).toBeCloseTo(cy + 150 * util.HEX_RATIO);
-  });
-
-  it("should find the middle of a side", () => {
-    // Side 1 is the left side, half a hex width away
-    const [x, y] = parse(util.mapCoord("A11s1", data));
-
-    expect(x).toBeCloseTo(cx - 75);
-    expect(y).toBeCloseTo(cy);
-  });
-
-  it("should find a point by angle", () => {
-    // Angle 90 points left, the middle of the left side
-    const [x, y] = parse(util.mapCoord("A11a90", data));
-
-    expect(x).toBeCloseTo(cx - 75);
-    expect(y).toBeCloseTo(cy, 5);
-
-    // Angle and length: half way along the same line
-    const [hx] = parse(util.mapCoord("A11a90p0.5", data));
-    expect(hx).toBeCloseTo(cx - 37.5);
-  });
-
-  it("should return other strings untouched", () => {
-    expect(util.mapCoord("10 20", data)).toBe("10 20");
-    expect(util.mapCoord("", data)).toBe("");
+    expect(data.hexsides.map((h) => h.hex)).toEqual(["A1", "B2"]);
+    // The frame of the copied map, unless the map sets its own
+    expect(data.frame).toBe(false);
+    expect(util.getMapData(game, "none", 150, 2).frame).toBe(true);
+    expect(util.getMapHexsides(game, 5)).toEqual([]);
   });
 });

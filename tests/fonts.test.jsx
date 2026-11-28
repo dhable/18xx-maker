@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- the name is in a textPath of its text */
 import { screen, within } from "@testing-library/react";
 
 import { games } from "@/data";
@@ -15,7 +16,7 @@ describe("central fonts", () => {
   it("sets the font of the names from the title role", async () => {
     renderApp("/games/18Test/map", { config: { fonts } });
     const map = await screen.findByTestId("game-18Test-map");
-    const name = within(map).getAllByText("Montreal")[0];
+    const name = within(map).getAllByText("Bristol")[0].closest("text");
     expect(name).toHaveAttribute("font-family", "Georgia, serif");
     expect(name).toHaveAttribute("font-weight", "normal");
   });
@@ -40,7 +41,7 @@ describe("central fonts", () => {
       };
       renderApp("/games/18Test/map", { config: { fonts } });
       const map = await screen.findByTestId("game-18Test-map");
-      const name = within(map).getAllByText("Montreal")[0];
+      const name = within(map).getAllByText("Bristol")[0].closest("text");
       expect(name).toHaveAttribute("font-family", "monospace");
       expect(name).toHaveAttribute("font-weight", "900");
     });
@@ -49,8 +50,8 @@ describe("central fonts", () => {
   it("changes nothing without fonts", async () => {
     renderApp("/games/18Test/map");
     const map = await screen.findByTestId("game-18Test-map");
-    const name = within(map).getAllByText("Montreal")[0];
-    expect(name).toHaveAttribute("font-family", "sans-serif");
+    const name = within(map).getAllByText("Bristol")[0].closest("text");
+    expect(name).toHaveAttribute("font-family", "serif");
     expect(name).toHaveAttribute("font-weight", "bold");
   });
 });

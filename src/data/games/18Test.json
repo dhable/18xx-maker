@@ -1,160 +1,230 @@
 {
   "info": {
     "title": "18Test",
-    "subtitle": "18xx-Maker Test File",
+    "subtitle": "Age of Steam Test Map",
     "designer": "Christopher Giroir",
     "publisher": "18xx-maker",
-    "background": "purple",
-    "currency": "$#"
+    "background": "purple"
   },
   "prototype": true,
   "wip": true,
   "colors": {
-    "short": "pink",
-    "accent": "#3a7bd5"
+    "lavender": "#ae86aa"
   },
   "links": {
     "bgg": "https://boardgamegeek.com/boardgamefamily/19/18xx",
     "rules": "https://boardgamegeek.com/wiki/page/18xx"
   },
   "map": {
-    "trim": {
-      "bottom": true,
-      "right": true
-    },
-    "borders": [
-      {
-        "color": "white",
-        "coords": ["B16p4", "B16p5"],
-        "width": 6
-      }
-    ],
-    "borderTexts": [
-      {
-        "cost": 80,
-        "circle": 16,
-        "bgColor": "water",
-        "color": "white",
-        "coord": "A17a30p0.6"
-      }
-    ],
-    "lines": [
-      {
-        "color": "mountain",
-        "coords": ["A15p1", "A15p4"]
-      }
-    ],
+    "title": "Testland",
+    "background": "water",
     "hexes": [
       {
-        "color": "offboard",
-        "track": [
-          {
-            "type": "offboard",
-            "side": 4
-          }
-        ],
-        "offBoardRevenue": {
-          "name": {
-            "name": "Montreal"
-          },
-          "revenues": [
-            {
-              "color": "yellow",
-              "value": 30
-            },
-            {
-              "color": "brown",
-              "value": 60
-            }
-          ]
-        },
-        "removeBorders": [1],
-        "hexes": ["A11"]
-      },
-      {
-        "color": "offboard",
-        "track": [
-          {
-            "type": "offboard",
-            "side": 2
-          }
-        ],
-        "removeBorders": [4],
-        "hexes": ["A9"]
-      },
-      {
-        "color": "yellow",
-        "track": [
-          {
-            "type": "straight",
-            "side": 1
-          }
-        ],
-        "hexes": ["A13"]
-      },
-      {
-        "color": "gray",
-        "track": [
-          {
-            "type": "sharp",
-            "side": 6
-          }
-        ],
-        "hexes": ["A15"]
-      },
-      {
-        "color": "water",
-        "removeBorders": [6],
-        "hexes": ["A17"]
-      },
-      {
-        "color": "plain",
-        "cities": [
-          {
-            "rotation": 45,
-            "name": {
-              "rotation": 45,
-              "name": "Boston"
-            },
-            "companies": [
-              {
-                "rotation": 45,
-                "label": "BLRR",
-                "logo": "custom/crest"
-              }
-            ]
-          }
-        ],
-        "hexes": ["B12"]
-      },
-      {
-        "color": "plain",
-        "terrain": [
-          {
-            "type": "river",
-            "cost": 40
-          }
-        ],
-        "hexes": ["B14"],
-        "icons": [
-          {
-            "type": "custom/star"
-          }
+        "hexes": [
+          "A3",
+          "A5",
+          "A9",
+          "B2",
+          "B8",
+          "C1",
+          "C3",
+          "C7",
+          "D4",
+          "D6",
+          "D12",
+          "E1",
+          "E7",
+          "F2",
+          "F4",
+          "F8",
+          "F12",
+          "G1",
+          "G9",
+          "G11",
+          "H2",
+          "H10",
+          "H12",
+          "I9"
         ]
       },
       {
-        "color": "water",
-        "removeBorders": [3],
-        "hexes": ["B16"]
+        "hexes": ["B4"],
+        "name": "Ely",
+        "city": {
+          "color": "red",
+          "label": "1"
+        }
       },
       {
-        "color": "plain",
-        "hexes": ["C11", "C13", "C15", "C17", "D12", "D14", "D16"]
+        "hexes": ["H8"],
+        "name": "Llanfairpwllgwyngyll",
+        "city": {
+          "color": "red",
+          "label": "2",
+          "scheme": "dark"
+        }
       },
       {
-        "color": "plain",
-        "half": "right",
-        "hexes": ["B10"]
+        "hexes": ["D2"],
+        "name": "Bristol",
+        "city": {
+          "color": "blue",
+          "label": "3"
+        }
+      },
+      {
+        "hexes": ["F10"],
+        "name": "Portsmouth",
+        "city": {
+          "color": "blue",
+          "label": "4",
+          "scheme": "dark"
+        }
+      },
+      {
+        "hexes": ["C9"],
+        "name": "York",
+        "city": {
+          "color": "yellow",
+          "label": "5"
+        }
+      },
+      {
+        "hexes": ["J4"],
+        "name": "Newcastle",
+        "city": {
+          "color": "yellow",
+          "label": "6",
+          "scheme": "dark"
+        }
+      },
+      {
+        "hexes": ["E5"],
+        "name": "Leeds",
+        "city": {
+          "color": "purple",
+          "label": "A"
+        }
+      },
+      {
+        "hexes": ["I11"],
+        "name": "Hull",
+        "city": {
+          "color": "purple",
+          "label": "H",
+          "scheme": "dark"
+        }
+      },
+      {
+        "hexes": ["G3"],
+        "name": "Carlisle",
+        "city": {
+          "color": "black",
+          "label": "C"
+        }
+      },
+      {
+        "hexes": ["A7"],
+        "name": "Dover",
+        "city": {
+          "color": "black",
+          "label": "3",
+          "scheme": "dark"
+        }
+      },
+      {
+        "hexes": ["C5"],
+        "name": "Bath",
+        "town": true,
+        "cost": 2
+      },
+      {
+        "hexes": ["F6"],
+        "name": "Middlesbrough",
+        "town": true
+      },
+      {
+        "hexes": ["H4"],
+        "name": "Ayr",
+        "town": true
+      },
+      {
+        "hexes": ["D10"],
+        "terrain": "mountain",
+        "name": "Buxton",
+        "town": true
+      },
+      {
+        "hexes": ["D8"],
+        "terrain": "mountain",
+        "cost": 4
+      },
+      {
+        "hexes": ["E9", "E11", "B10"],
+        "terrain": "mountain"
+      },
+      {
+        "hexes": ["G5", "H6"],
+        "terrain": "water"
+      },
+      {
+        "hexes": ["G7"],
+        "terrain": "water",
+        "name": "Loch Test"
+      },
+      {
+        "hexes": ["I7"],
+        "terrain": "river",
+        "river": [[3, 6]],
+        "cost": 3
+      },
+      {
+        "hexes": ["J8"],
+        "terrain": "river",
+        "river": [[3, 1]]
+      },
+      {
+        "hexes": ["J10"],
+        "terrain": "river",
+        "river": [[4, 6]]
+      },
+      {
+        "hexes": ["C11"],
+        "terrain": "river",
+        "river": [[1, "center"]]
+      },
+      {
+        "hexes": ["B6"],
+        "terrain": "river"
+      },
+      {
+        "hexes": ["I3"],
+        "color": "#ea8c83"
+      },
+      {
+        "hexes": ["I5"],
+        "color": "lavender"
+      },
+      {
+        "hexes": ["J6"],
+        "color": "#bdad85",
+        "town": true,
+        "name": "Salt Flat"
+      },
+      {
+        "hexes": ["E3"],
+        "cost": 12
+      }
+    ],
+    "hexsides": [
+      {
+        "hex": "E7",
+        "sides": [1, 2, 3]
+      },
+      {
+        "hex": "B8",
+        "sides": [5, 6],
+        "color": "ink"
       }
     ]
   },

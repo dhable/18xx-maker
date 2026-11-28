@@ -46,10 +46,11 @@ test.describe("maker export 18Test", () => {
       "18test-map.pdf",
     ]);
     expect(pages(path.join(dir, "pdf/18test-map.pdf"))).toBe(1);
-    expect(pages(path.join(dir, "pdf/18test-map-paginated.pdf"))).toBe(2);
-    // The paginated map is on the paper of the config, US Letter
+    expect(pages(path.join(dir, "pdf/18test-map-paginated.pdf"))).toBe(4);
+    // The paginated map is on the paper of the config, US Letter, turned
+    // sideways for the wide map
     expect(pageSize(path.join(dir, "pdf/18test-map-paginated.pdf"))).toEqual([
-      612, 792,
+      792, 612,
     ]);
   });
 
@@ -58,7 +59,7 @@ test.describe("maker export 18Test", () => {
 
     const withAssets = maker(out, ...args);
     expect(withAssets.status, withAssets.stderr).toBe(0);
-    expect(withAssets.stdout).toMatch(/Assets: 3 custom images for 18Test/);
+    expect(withAssets.stdout).toMatch(/Assets: 2 custom images for 18Test/);
 
     fs.rmSync(path.join(out, "18Test"), { recursive: true });
     const without = maker(out, ...args, "--no-assets");
@@ -80,13 +81,13 @@ test.describe("maker export 18Test", () => {
 
     const named = run("--assets", bundled);
     expect(named.status, named.stderr).toBe(0);
-    expect(named.stdout).toMatch(/Assets: 3 custom images for mine from/);
+    expect(named.stdout).toMatch(/Assets: 2 custom images for mine from/);
 
     fs.cpSync(bundled, path.join(out, "mine.assets"), { recursive: true });
     fs.writeFileSync(path.join(out, "mine.assets/icons/bad name.svg"), "x");
     const beside = run();
     expect(beside.status, beside.stderr).toBe(0);
-    expect(beside.stdout).toMatch(/Assets: 3 custom images for mine/);
+    expect(beside.stdout).toMatch(/Assets: 2 custom images for mine/);
     expect(beside.stderr).toMatch(/bad name\.svg: the name is not usable/);
 
     const missing = run("--assets", path.join(out, "nope"));

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { CommanderError, program } from "commander";
 
-import compile, { publish } from "#cli/compile-schemas";
+import { publish } from "#cli/compile-schemas";
 import exportCommand from "#cli/exportCommand";
 import print from "#cli/print";
 import { UsageError } from "#cli/util";
@@ -15,9 +15,8 @@ program.exitOverride();
 const compileCommand = program
   .command("compile")
   .description("compile 18xx Maker assets");
-compileCommand.command("schemas", { isDefault: true }).action(compile);
 compileCommand
-  .command("publish")
+  .command("publish", { isDefault: true })
   .description("write the schemas with their text to public/schemas")
   .action(publish);
 
