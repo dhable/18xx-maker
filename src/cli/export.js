@@ -5,9 +5,7 @@ import { mergeDeepRight } from "ramda";
 import {
   customConfig,
   defaultConfig,
-  loadCompanyOverrides,
   loadSchema,
-  loadTiles,
   startServer,
 } from "#cli/util";
 import { capture, withTimeout } from "#export/capture";
@@ -15,7 +13,6 @@ import { docPath } from "#export/names";
 import { runExport } from "#export/run";
 import { createFileSink } from "#export/sink";
 import { resolveConfig } from "#util/resolveConfig";
-import { compileTiles } from "#util/tiles/tiles";
 
 export { createFileSink };
 
@@ -25,8 +22,6 @@ export const loadExportData = () => {
   const layouts = (name) => schema.properties[name].properties.layout.enum;
 
   return {
-    tiles: compileTiles(...loadTiles()),
-    companyOverrides: loadCompanyOverrides(),
     layouts: {
       cards: layouts("cards"),
       tiles: layouts("tiles"),
@@ -48,15 +43,12 @@ export const loadGameConfig = (game, user = {}) =>
 export const TIMEOUT = 120_000;
 
 // Serves the built site and opens a browser while the callback runs, and
-// always closes both. The site is on a free port. The browser has the color
-// profile of sRGB, so screenshots look the same on every computer.
+// always closes both. The site is on a free port.
 export const withBrowser = async (callback) => {
   const server = startServer(0);
   let browser;
   try {
-    browser = await chromium.launch({
-      args: ["--force-color-profile=srgb"],
-    });
+    browser = await chromium.launch();
     return await callback({
       browser,
       baseUrl: `http://localhost:${server.address().port}`,
@@ -91,9 +83,6 @@ export const createCapture = ({
   browser,
   baseUrl,
   input,
-  dpi,
-  maxPixels,
-  background,
   timeout = TIMEOUT,
 }) => {
   const idle = [];
@@ -109,7 +98,7 @@ export const createCapture = ({
     ) {
       throw new Error(`${docPath(job.doc)} has nothing to show for this game`);
     }
-    return capture(slot, job, { dpi, maxPixels, background });
+    return capture(slot, job);
   };
 
   return async (job) => {

@@ -478,7 +478,7 @@ describe("markdown", () => {
   });
 
   it("keeps absolute image paths on the site", async () => {
-    renderApp("/docs/output/png");
+    renderApp("/docs/output/pdf");
 
     expect(
       (await screen.findAllByRole("img", { name: /export button/i }))[0],

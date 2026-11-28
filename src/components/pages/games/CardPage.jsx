@@ -5,7 +5,6 @@ import Private from "@/components/cards/Private";
 import Share from "@/components/cards/Share";
 import Train from "@/components/cards/Train";
 
-import { MAX_CARD_BLEED } from "@/export/options.js";
 import { useConfig, useGame } from "@/hooks";
 import { useLocation, useParams } from "@/router";
 import {
@@ -18,6 +17,8 @@ import {
   referencedTrains,
 } from "@/util/companies/companyTrains";
 import { getSingleCardData } from "@/util/sizes";
+
+const MAX_CARD_BLEED = 50;
 
 const CardPage = () => {
   const { config } = useConfig();

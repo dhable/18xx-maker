@@ -7,7 +7,7 @@ import RenderBoundary from "@/components/page/RenderBoundary";
 
 import { useConfig, useGame } from "@/hooks";
 import { useEditPanel } from "@/hooks/useEditPanel";
-import { useLocation, useMatch } from "@/router";
+import { useLocation } from "@/router";
 import { parsePrintScale } from "@/util";
 import { useBooleanParam } from "@/util/query";
 import { getRenderInput } from "@/util/renderInput";
@@ -22,12 +22,12 @@ const Viewport = ({ children }) => {
   const { config: printConfig } = useConfig();
   const game = useGame();
   const { pathname } = useLocation();
-  const b18 = useMatch("/games/:slug/b18/*");
 
-  // The print scale zooms the print pages. The Board18 pages have a fixed page
-  // size and the exports (render mode) a fixed size, they are never scaled.
-  const printScale =
-    b18 || getRenderInput() ? 100 : parsePrintScale(printConfig.printScale);
+  // The print scale zooms the print pages. The exports (render mode) have a
+  // fixed size, they are never scaled.
+  const printScale = getRenderInput()
+    ? 100
+    : parsePrintScale(printConfig.printScale);
   const scaled = printScale !== 100;
 
   // The scroll past the edge (macOS rubber banding) shows the page canvas,

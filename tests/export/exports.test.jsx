@@ -29,13 +29,7 @@ vi.mock("@/data", async (importOriginal) => {
       ...data.games,
       "18Test": {
         ...game,
-        exports: {
-          formats: ["png", "b18"],
-          docs: ["map", "cards"],
-          layouts: "all",
-          png: { dpi: 150 },
-          b18: { version: "3.0", author: "The Designer" },
-        },
+        exports: { docs: ["map", "cards"], layouts: "all" },
       },
     },
   };
@@ -79,14 +73,8 @@ describe("export options of a game with exports", () => {
     const { panel } = await openOptions();
 
     expect(
-      within(panel).getByRole("checkbox", { name: "PDF documents" }),
-    ).not.toBeChecked();
-    expect(
-      within(panel).getByRole("checkbox", { name: "PNG images" }),
-    ).toBeChecked();
-    expect(
-      within(panel).getByRole("checkbox", { name: "Board18 box" }),
-    ).toBeChecked();
+      within(panel).queryAllByRole("checkbox", { name: /PNG|SVG|Board18/ }),
+    ).toEqual([]);
     const checked = within(
       within(panel).getByRole("group", { name: "Documents" }),
     )
@@ -97,20 +85,10 @@ describe("export options of a game with exports", () => {
     expect(
       within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
     ).toBeChecked();
-    expect(within(panel).getByLabelText("PNG resolution (dpi)")).toHaveValue(
-      150,
-    );
-    expect(within(panel).getByLabelText("Board18 version")).toHaveValue("3.0");
-    expect(within(panel).getByLabelText("Board18 author")).toHaveValue(
-      "The Designer",
-    );
   });
 
   it("exports with them, and with what is changed in the panel on top", async () => {
     const { user, panel } = await openOptions();
-    const dpi = within(panel).getByLabelText("PNG resolution (dpi)");
-    await user.clear(dpi);
-    await user.type(dpi, "96");
     await user.click(
       within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
     );
@@ -118,60 +96,27 @@ describe("export options of a game with exports", () => {
 
     await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
     const request = api.export.mock.calls[0][0];
-    expect(request.dpi).toBe(96);
-    expect(request.b18.json).toMatchObject({
-      version: "3.0",
-      author: "The Designer",
-    });
     const names = request.jobs.map(({ path }) => path);
-    expect(names).toContain("png/18test-map.png");
+    expect(names).toContain("pdf/18test-map.pdf");
     expect(names.some((name) => name.includes("card"))).toBe(true);
     // The game has every layout, and the panel turned it off
     expect(names.some((name) => name.includes("Die"))).toBe(false);
-    expect(names.some((name) => name.endsWith(".pdf"))).toBe(false);
+    expect(names.every((name) => name.endsWith(".pdf"))).toBe(true);
     expect(names.some((name) => name.includes("tiles"))).toBe(false);
   });
 
-  it("is overridden by the formats, documents and box of the panel", async () => {
+  it("is overridden by the documents of the panel", async () => {
     const { user, panel } = await openOptions();
-    await user.click(
-      within(panel).getByRole("checkbox", { name: "PDF documents" }),
-    );
-    await user.click(
-      within(panel).getByRole("checkbox", { name: "PNG images" }),
-    );
-    await user.click(
-      within(panel).getByRole("checkbox", { name: "Board18 box" }),
-    );
     await user.click(within(panel).getByRole("checkbox", { name: "Tokens" }));
     await user.click(within(panel).getByRole("checkbox", { name: "Cards" }));
     await user.click(within(panel).getByRole("button", { name: /^Export$/ }));
 
     await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
     const request = api.export.mock.calls[0][0];
-    expect(request.b18).toBeUndefined();
     const names = request.jobs.map(({ path }) => path);
-    expect(names.every((name) => name.endsWith(".pdf"))).toBe(true);
     expect(names.some((name) => name.includes("tokens"))).toBe(true);
     expect(names).toContain("pdf/18test-map.pdf");
     expect(names).toContain("pdf/18test-map-paginated.pdf");
     expect(names.some((name) => name.includes("cards"))).toBe(false);
-  });
-
-  it("is overridden by the version and author of the box in the panel", async () => {
-    const { user, panel } = await openOptions();
-    const version = within(panel).getByLabelText("Board18 version");
-    await user.clear(version);
-    await user.type(version, "4.0");
-    const author = within(panel).getByLabelText("Board18 author");
-    await user.clear(author);
-    await user.type(author, "Me");
-    await user.click(within(panel).getByRole("button", { name: /^Export$/ }));
-
-    await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
-    expect(api.export.mock.calls[0][0].b18.json).toMatchObject({
-      version: "4.0",
-      author: "Me",
-    });
   });
 });

@@ -38,9 +38,9 @@ the json that can go into a map/tile hex.
 ## Export options
 
 A game file can have an `exports` field with the default options for exporting
-the game (formats, pages, resolution, Board18 version and author). It is
-described in the game schema and in [Export options](/docs/games/exports), and
-a value that is not valid, like a resolution over 300 dpi, fails validation.
+the game (the pages, the layouts and the map variation). It is described in the
+game schema and in [Export options](/docs/games/exports), and a value that is
+not valid, like a page that does not exist, fails validation.
 
 ## Problems page
 

@@ -46,14 +46,13 @@ like. Ids can be numbers or letters (`57`, `T1`, `DB801`). There are four forms:
 
 The fields that are about printing a tile rather than drawing it:
 
-| Field            | What it does                                                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `quantity`       | How many of the tile exist, and how many are printed on the tile sheets and listed on the tile manifest.                                      |
-| `print`          | When set and not 0 it is used instead of `quantity` for the sheets, the manifest and the statistics, for example to print spares.             |
-| `group`          | Sheets group tiles by color and gauge. `group` sets a name of your own, and `individual` keeps the tile apart from the others.                |
-| `clipPath`       | `false` prints the tile without the bleed outline, for tiles with fancy borders or other bleed issues.                                        |
-| `stripeRotation` | The angle of the stripes of a striped color such as `yellow/blue`.                                                                            |
-| `rotations`      | For [Board18](/docs/output/b18) only: a number to use the first n rotations of the tile, or a list of rotations in degrees (multiples of 60). |
+| Field            | What it does                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `quantity`       | How many of the tile exist, and how many are printed on the tile sheets and listed on the tile manifest.                          |
+| `print`          | When set and not 0 it is used instead of `quantity` for the sheets, the manifest and the statistics, for example to print spares. |
+| `group`          | Sheets group tiles by color and gauge. `group` sets a name of your own, and `individual` keeps the tile apart from the others.    |
+| `clipPath`       | `false` prints the tile without the bleed outline, for tiles with fancy borders or other bleed issues.                            |
+| `stripeRotation` | The angle of the stripes of a striped color such as `yellow/blue`.                                                                |
 
 The tiles are printed on the tile sheets (see the `tiles` options on the config
 page for the layout, the width and the gaps) and listed, with their quantities,
@@ -149,8 +148,8 @@ A variation that is the first map with a few changes:
 }
 ```
 
-Everything that exports the map (`--variation` on the command line, the Board18
-box) works on one map at a time, see [Exporting](/docs/games/exports).
+Everything that exports the map (`--variation` on the command line) works on
+one map at a time, see [Exporting](/docs/games/exports).
 
 ## Elements
 

@@ -1,10 +1,6 @@
 import gameSchema from "@/schemas/game.schema.json";
-import { MAX_DPI } from "./capture.js";
 import {
-  DEFAULTS,
-  FORMATS,
   LAYOUTS,
-  MAX_CARD_BLEED,
   cleanOptions,
   layoutsOfConfig,
   resolveExportOptions,
@@ -12,79 +8,21 @@ import {
 import { DOCS } from "./select.js";
 
 describe("resolveExportOptions", () => {
-  it("has the built in defaults without any layer", () => {
-    expect(resolveExportOptions()).toEqual({
-      formats: ["pdf"],
-      background: "white",
-      png: { dpi: 300 },
-      b18: { version: "1.0" },
-      cards: { bleed: 0 },
-    });
-    expect(DEFAULTS.png.dpi).toBe(MAX_DPI);
-  });
-
-  it("puts the defaults of the caller on the built in ones", () => {
-    expect(
-      resolveExportOptions({
-        defaults: { background: "transparent", b18: { author: "Me" } },
-      }),
-    ).toEqual({
-      formats: ["pdf"],
-      background: "transparent",
-      png: { dpi: 300 },
-      b18: { version: "1.0", author: "Me" },
-      cards: { bleed: 0 },
-    });
+  it("has no options without any layer", () => {
+    expect(resolveExportOptions()).toEqual({});
   });
 
   it("puts the game on the defaults and the user on the game", () => {
-    const game = {
-      formats: ["png", "b18"],
-      docs: ["map"],
-      layouts: "all",
-      background: "white",
-      variation: 1,
-      png: { dpi: 150 },
-      b18: { version: "2.0", author: "Game" },
-      cards: { bleed: 12.5 },
-    };
+    const game = { docs: ["map"], layouts: "all", variation: 1 };
 
     expect(resolveExportOptions({ game })).toEqual(game);
     expect(
       resolveExportOptions({
-        defaults: { b18: { author: "Default" } },
-        game,
-        user: {
-          formats: ["pdf"],
-          layouts: "current",
-          background: "transparent",
-          png: { dpi: 72 },
-          b18: { author: "User" },
-          cards: { bleed: 0 },
-        },
+        defaults: { layouts: "all", variation: 0 },
+        game: { docs: ["map"], variation: 1 },
+        user: { layouts: "current" },
       }),
-    ).toEqual({
-      formats: ["pdf"],
-      docs: ["map"],
-      layouts: "current",
-      background: "transparent",
-      variation: 1,
-      png: { dpi: 72 },
-      b18: { version: "2.0", author: "User" },
-      cards: { bleed: 0 },
-    });
-  });
-
-  it("lets the user choose the background over the game", () => {
-    expect(
-      resolveExportOptions({
-        game: { background: "transparent" },
-        user: { background: "white" },
-      }).background,
-    ).toBe("white");
-    expect(
-      resolveExportOptions({ game: { background: "transparent" } }).background,
-    ).toBe("transparent");
+    ).toEqual({ docs: ["map"], layouts: "current", variation: 1 });
   });
 
   it("lets the user choose every variation over the variation of the game", () => {
@@ -98,18 +36,11 @@ describe("resolveExportOptions", () => {
 
   it("does not let a value that is not set hide the one below", () => {
     const options = resolveExportOptions({
-      game: { png: { dpi: 100 }, b18: { version: "9", author: "Game" } },
-      user: {
-        formats: undefined,
-        layouts: undefined,
-        png: { dpi: undefined },
-        b18: { version: undefined, author: undefined },
-      },
+      game: { layouts: "all", docs: ["map"] },
+      user: { layouts: undefined, docs: undefined },
     });
 
-    expect(options.formats).toEqual(["pdf"]);
-    expect(options.png.dpi).toBe(100);
-    expect(options.b18).toEqual({ version: "9", author: "Game" });
+    expect(options).toEqual({ layouts: "all", docs: ["map"] });
   });
 
   it("skips what is not valid, so a game that was not checked does not fail", () => {
@@ -118,65 +49,11 @@ describe("resolveExportOptions", () => {
         formats: ["gif"],
         docs: ["nothing"],
         layouts: "some",
-        background: "black",
         variation: -1,
-        png: { dpi: 301 },
-        b18: { version: "", author: 4 },
       },
     });
 
-    expect(options).toEqual({
-      formats: ["pdf"],
-      background: "white",
-      png: { dpi: 300 },
-      b18: { version: "1.0" },
-      cards: { bleed: 0 },
-    });
-  });
-});
-
-describe("card bleed", () => {
-  it("is none by default and set by a game or the user, the user winning", () => {
-    expect(resolveExportOptions().cards).toEqual({ bleed: 0 });
-    expect(
-      resolveExportOptions({ game: { cards: { bleed: 12.5 } } }).cards,
-    ).toEqual({ bleed: 12.5 });
-    expect(
-      resolveExportOptions({
-        game: { cards: { bleed: 12.5 } },
-        user: { cards: { bleed: 0 } },
-      }).cards,
-    ).toEqual({ bleed: 0 });
-    expect(
-      resolveExportOptions({
-        game: { cards: { bleed: 12.5 } },
-        user: { cards: { bleed: undefined } },
-      }).cards,
-    ).toEqual({ bleed: 12.5 });
-  });
-
-  it("skips a bleed that is not valid", () => {
-    for (const bleed of [-1, MAX_CARD_BLEED + 1, "12", NaN, null]) {
-      expect(
-        resolveExportOptions({ game: { cards: { bleed } } }).cards,
-      ).toEqual({
-        bleed: 0,
-      });
-    }
-    expect(
-      resolveExportOptions({ game: { cards: { bleed: MAX_CARD_BLEED } } })
-        .cards,
-    ).toEqual({ bleed: MAX_CARD_BLEED });
-  });
-});
-
-describe("svg", () => {
-  it("is a format, and not a default one", () => {
-    expect(FORMATS).toEqual(["pdf", "png", "svg", "b18"]);
-    expect(
-      resolveExportOptions({ game: { formats: ["svg"] } }).formats,
-    ).toEqual(["svg"]);
-    expect(DEFAULTS.formats).toEqual(["pdf"]);
+    expect(options).toEqual({});
   });
 });
 
@@ -184,20 +61,15 @@ describe("cleanOptions", () => {
   it("keeps the valid options and nothing else", () => {
     expect(
       cleanOptions({
-        formats: ["pdf", "pdf", "png"],
-        docs: ["map", "cards"],
+        formats: ["pdf"],
+        docs: ["map", "map"],
         extra: true,
         paginated: true,
-        png: { dpi: 1, other: 1 },
+        png: { dpi: 1 },
       }),
-    ).toEqual({
-      formats: ["pdf", "png"],
-      docs: ["map", "cards"],
-      png: { dpi: 1 },
-    });
+    ).toEqual({ docs: ["map"] });
     expect(cleanOptions(undefined)).toEqual({});
     expect(cleanOptions("pdf")).toEqual({});
-    expect(cleanOptions({ png: { dpi: 300.5 } })).toEqual({});
   });
 });
 
@@ -215,10 +87,17 @@ describe("the schema of the exports field", () => {
   const { properties } = gameSchema.properties.exports;
 
   it("has the same values as the export code", () => {
-    expect(properties.formats.items.enum).toEqual(FORMATS);
     expect(properties.docs.items.enum).toEqual(DOCS);
     expect(properties.layouts.enum).toEqual(LAYOUTS);
-    expect(properties.png.properties.dpi.maximum).toBe(MAX_DPI);
+  });
+
+  it("has no other format than pdf", () => {
+    expect(Object.keys(properties).sort()).toEqual([
+      "docs",
+      "layouts",
+      "paginated",
+      "variation",
+    ]);
   });
 
   it("describes every option", () => {

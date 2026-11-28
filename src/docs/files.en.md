@@ -234,8 +234,7 @@ color that differs by phase is an object, which stays JSON.
 
 The Output tab edits the range of the revenue chart (the first and last
 revenue and how many are in a row), the export defaults of the game (the
-files to export, the pages, the layouts, the background, the variation and the
-png, card and Board18 options). The deprecated paginated
+pages, the layouts and the variation). The deprecated paginated
 export option is not shown and stays in the file.
 
 The Map tab is on every page (from another page it goes to the map) and edits everything of the selected map

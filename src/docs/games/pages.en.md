@@ -124,7 +124,7 @@ The toolbar at the top left of every game page is not printed. From left to righ
   the page for printing on paper, see [Printing a game](/docs).
 
 The tokens, tiles, cards and charters pages are always laid out in pages and have
-no Paginate switch. The toolbar is not drawn on the Board18 pages.
+no Paginate switch.
 
 ## Addresses
 
@@ -137,16 +137,3 @@ The state of a page is in its address, so you can share or bookmark it:
   `&`, like `/games/18Test/cards?hidePrivates=true&hideTrains=true`.
 
 See [Files](/docs/files) for the addresses of the config and edit panels.
-
-## Single items
-
-Charters, tokens, cards and tiles also have a page for one item, which the
-single image export uses and which is not in the page menu. See
-[PNG Output](/docs/output/png).
-
-## Board18 pages
-
-`/games/<id>/b18/map`, `/games/<id>/b18/tiles/<color>` and
-`/games/<id>/b18/tokens` are the pages the Board18 export captures: the map and
-the tiles of one color at the size and orientation Board18 expects, and the
-tokens. They have no toolbar. See [Board18 Output](/docs/output/b18).

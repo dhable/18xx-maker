@@ -46,11 +46,7 @@ vi.mock("@/data", async (importOriginal) => {
 
 beforeEach(async () => {
   await page.viewport(1280, 900);
-  exportsOfGame.value = {
-    formats: ["pdf", "png", "b18"],
-    docs: ["map"],
-    variation: 1,
-  };
+  exportsOfGame.value = { docs: ["map"], variation: 1 };
   Object.assign(api, {
     addRecent: vi.fn(),
     checkForUpdates: vi.fn(),
@@ -146,40 +142,16 @@ describe("the map variation of the export options", () => {
       within(panel).getByRole("combobox", { name: "Map variation" }),
     ).toHaveTextContent("Every variation");
   });
-
-  it("is in the box of the variation too", async () => {
-    exportsOfGame.value = { formats: ["b18"], variation: 0 };
-    const { user, panel } = await openOptions();
-    await user.click(within(panel).getByRole("button", { name: /^Export$/ }));
-
-    const request = await requested();
-    expect(request.b18.names.json).toContain("18test");
-    expect(paths(request).length).toBeGreaterThan(0);
-  });
 });
 
 describe("reset to the options of the game", () => {
   it("brings every control back to the game file", async () => {
-    exportsOfGame.value = {
-      formats: ["png", "b18"],
-      docs: ["map"],
-      layouts: "all",
-      variation: 1,
-      png: { dpi: 150 },
-      b18: { version: "3.0", author: "The Designer" },
-    };
+    exportsOfGame.value = { docs: ["map"], layouts: "all", variation: 1 };
     const { user, panel } = await openOptions();
-    const dpi = within(panel).getByLabelText("PNG resolution (dpi)");
-    await user.clear(dpi);
-    await user.type(dpi, "96");
-    await user.click(
-      within(panel).getByRole("checkbox", { name: "PDF documents" }),
-    );
+    await user.click(within(panel).getByRole("checkbox", { name: "Cards" }));
     await user.click(
       within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
     );
-    await user.clear(within(panel).getByLabelText("Board18 author"));
-    await user.type(within(panel).getByLabelText("Board18 author"), "Me");
 
     await user.click(
       within(panel).getByRole("button", {
@@ -188,17 +160,11 @@ describe("reset to the options of the game", () => {
     );
 
     expect(
-      within(panel).getByRole("checkbox", { name: "PDF documents" }),
+      within(panel).getByRole("checkbox", { name: "Cards" }),
     ).not.toBeChecked();
     expect(
       within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
     ).toBeChecked();
-    expect(within(panel).getByLabelText("PNG resolution (dpi)")).toHaveValue(
-      150,
-    );
-    expect(within(panel).getByLabelText("Board18 author")).toHaveValue(
-      "The Designer",
-    );
     expect(
       within(panel).getByRole("combobox", { name: "Map variation" }),
     ).toHaveTextContent("South");

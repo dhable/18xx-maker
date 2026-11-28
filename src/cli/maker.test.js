@@ -35,10 +35,12 @@ describe("exit codes", () => {
   });
 
   // The version is the b18.version of the game file when it is left out
-  it("takes b18 without a version", () => {
-    const result = maker("b18", "18Missing");
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain("Game 18Missing not found");
+  it("has no b18 or config command", () => {
+    for (const command of ["b18", "config"]) {
+      const result = maker(command, "18Test");
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(`unknown command '${command}'`);
+    }
   });
 
   // Paginated pdfs are always there when a page does not fit on one sheet
@@ -61,12 +63,12 @@ describe("exit codes", () => {
     expect(result.stderr).not.toContain("not both");
   });
 
-  it("exits 2 for a resolution over 300 dpi", () => {
-    const result = maker("export", "18Test", "--format", "png", "--dpi", "301");
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain(
-      "--dpi 301 is too high, the highest resolution is 300",
-    );
+  it("has no format, resolution or Board 18 flags, every export is a pdf", () => {
+    for (const flag of ["--format", "--dpi", "--background", "--b18-version"]) {
+      const result = maker("export", "18Test", flag, "x");
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(`unknown option '${flag}'`);
+    }
   });
 
   it("exits 2 without a game", () => {

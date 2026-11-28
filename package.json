@@ -21,7 +21,6 @@
     "#util/*": "./src/util/*.js"
   },
   "scripts": {
-    "b18": "node bin/maker.js b18",
     "build": "vite build",
     "build:app": "electron-vite build",
     "build:sb": "storybook build -o dist/sb",
@@ -253,7 +252,6 @@
     "electron": "^44.9.1",
     "electron-builder": "^26.15.3",
     "electron-vite": "^5.0.0",
-    "env-paths": "^4.0.0",
     "eslint": "^10.11.0",
     "eslint-plugin-jest-dom": "^5.10.1",
     "eslint-plugin-react": "^7.37.5",

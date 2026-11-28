@@ -36,7 +36,7 @@ describe("problems of a game", () => {
     ).toBeInTheDocument();
     expect(page).toHaveTextContent("stock.marekt");
     expect(page).toHaveTextContent('Did you mean "market"?');
-    expect(page).toHaveTextContent("exports.png.dpi");
+    expect(page).toHaveTextContent("exports.variation");
     expect(page).toHaveTextContent('Missing the required field "abbrev".');
     expect(page).toHaveTextContent("exports.paginated");
     expect(page).toHaveTextContent("5 found in Broken");
@@ -107,9 +107,9 @@ describe("problems of a game", () => {
     ).toHaveAttribute("href", href(lineOf('"name": "No abbrev"') - 1));
     expect(
       screen.getByRole("link", {
-        name: "Open exports.png.dpi in the JSON editor",
+        name: "Open exports.variation in the JSON editor",
       }),
-    ).toHaveAttribute("href", href(lineOf('"dpi"')));
+    ).toHaveAttribute("href", href(lineOf('"variation"')));
     expect(
       screen.getAllByRole("link", { name: /in the JSON editor/ }),
     ).toHaveLength(5);
@@ -210,7 +210,7 @@ describe("problems of a game", () => {
           {
             severity: "error",
             code: "additionalProperties",
-            pointer: "exports.png.dpi",
+            pointer: "exports.variation",
             params: {},
           },
         ],
@@ -218,7 +218,7 @@ describe("problems of a game", () => {
     });
 
     const link = await screen.findByRole("link", {
-      name: "Open exports.png.dpi in the JSON editor",
+      name: "Open exports.variation in the JSON editor",
     });
     expect(link).toHaveAttribute("href", expect.stringContaining("lines="));
     expect(

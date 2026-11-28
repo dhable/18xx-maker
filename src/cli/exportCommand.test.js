@@ -4,15 +4,8 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 
-import b18 from "#cli/b18";
-import exportCommand, {
-  parseCardBleed,
-  parseDpi,
-  resolveGame,
-  selectDocs,
-} from "#cli/exportCommand";
+import exportCommand, { resolveGame, selectDocs } from "#cli/exportCommand";
 import { UsageError, defaultConfig, loadGame, startServer } from "#cli/util";
-import { readPng } from "#export/png";
 import { createFakeBrowser } from "./__fixtures__/browser.js";
 
 const mocks = await vi.hoisted(async () => {
@@ -40,16 +33,14 @@ let tmp;
 
 // Where the files of 18Test are
 const out = (...parts) => path.join(tmp, "render", "18Test", ...parts);
-// The names in a folder, with the files of the pdf, png and svg folders of a
-// game folder listed as if they were in it
+// The names in a folder, with the files of the pdf folder of a game folder
+// listed as if they were in it
 const listing = (dir) =>
   fs.existsSync(dir)
     ? fs
         .readdirSync(dir)
         .flatMap((name) =>
-          ["pdf", "png", "svg"].includes(name)
-            ? fs.readdirSync(path.join(dir, name))
-            : name,
+          name === "pdf" ? fs.readdirSync(path.join(dir, name)) : name,
         )
         .sort()
     : [];
@@ -106,177 +97,6 @@ describe("export formats", () => {
     expect(files()).not.toContain("18test-par-paginated.pdf");
   });
 
-  it("exports a png for each element with --format png", async () => {
-    await exportCommand("18Test", { format: "png" });
-
-    expect(files()).toEqual(
-      expect.arrayContaining([
-        "18test-map.png",
-        "18test-card-train-1-2.png",
-        "18test-token-1-BLRR.png",
-        "18test-tile-1.png",
-      ]),
-    );
-    expect(files().some((name) => name.endsWith(".pdf"))).toBe(false);
-  });
-
-  it("fails clearly when the formats have no file for the documents", async () => {
-    await exportCommand("18Test", { format: "svg", docs: "cards" });
-
-    expect(console.error).toHaveBeenCalledWith(
-      "Nothing to export for 18Test: the chosen documents have no svg files",
-    );
-    expect(process.exitCode).toBe(1);
-    expect(files()).toEqual([]);
-  });
-
-  it("exports an svg for each element with --format svg", async () => {
-    await exportCommand("18Test", { format: "svg" });
-
-    expect(files()).toEqual(
-      expect.arrayContaining([
-        "18test-map.svg",
-        "18test-market.svg",
-        "18test-tile-1.svg",
-        "18test-token-1-BLRR.svg",
-      ]),
-    );
-    expect(files().every((name) => name.endsWith(".svg"))).toBe(true);
-    expect(fs.readFileSync(out("svg", "18test-map.svg"), "utf-8")).toBe(
-      "<svg/>\n",
-    );
-    // No screenshot, no device size
-    const methods = mocks.fake.session.send.mock.calls.map(([m]) => m);
-    expect(methods).not.toContain("Page.captureScreenshot");
-    expect(methods).not.toContain("Emulation.setDeviceMetricsOverride");
-  });
-
-  it("writes png at 300 dpi, with its resolution", async () => {
-    await exportCommand("18Test", { format: "png", docs: "background" });
-
-    expect(files()).toEqual(["18test-background.png"]);
-    expect(
-      readPng(
-        new Uint8Array(fs.readFileSync(out("png", "18test-background.png"))),
-      ),
-    ).toMatchObject({ pixelsPerMeter: 11811 });
-    expect(mocks.fake.session.send).toHaveBeenCalledWith(
-      "Emulation.setDeviceMetricsOverride",
-      expect.objectContaining({ deviceScaleFactor: 3.125 }),
-    );
-  });
-
-  it("writes png at a lower dpi", async () => {
-    await exportCommand("18Test", {
-      format: "png",
-      docs: "background",
-      dpi: "96",
-    });
-
-    expect(
-      readPng(
-        new Uint8Array(fs.readFileSync(out("png", "18test-background.png"))),
-      ),
-    ).toMatchObject({ pixelsPerMeter: 3780 });
-    expect(mocks.fake.session.send).toHaveBeenCalledWith(
-      "Emulation.setDeviceMetricsOverride",
-      expect.objectContaining({ deviceScaleFactor: 1 }),
-    );
-  });
-
-  it("has a white map, transparent with --background transparent, other images always transparent", async () => {
-    const backgrounds = () =>
-      mocks.fake.session.send.mock.calls
-        .filter(([method, params]) => {
-          return (
-            method === "Emulation.setDefaultBackgroundColorOverride" && params
-          );
-        })
-        .map(([, { color }]) => color.a);
-
-    const docs = "map,background,tokens,tiles";
-    for (const background of [undefined, "white"]) {
-      mocks.fake.session.send.mockClear();
-      await exportCommand("18Test", { format: "png", docs, background });
-      // Only the map is white, the background page, tokens and tiles stay
-      // transparent
-      const alphas = backgrounds();
-      expect(alphas.filter((a) => a === 1)).toHaveLength(1);
-      expect(alphas.filter((a) => a === 0).length).toBeGreaterThan(2);
-    }
-
-    mocks.fake.session.send.mockClear();
-    await exportCommand("18Test", {
-      format: "png",
-      docs,
-      background: "transparent",
-    });
-    expect(backgrounds().length).toBeGreaterThan(3);
-    expect(backgrounds().every((a) => a === 0)).toBe(true);
-  });
-
-  it("makes a board 18 box with --format b18", async () => {
-    await exportCommand("18Test", {
-      format: "b18",
-      b18Version: "2.1",
-      b18Author: "Pat",
-    });
-
-    expect(files()).toEqual(["board18-18test-2.1", "board18-18test-2.1.zip"]);
-    const json = JSON.parse(
-      fs.readFileSync(out("board18-18test-2.1/18test-2.1.json"), "utf-8"),
-    );
-    expect(json).toMatchObject({
-      bname: "18test",
-      version: "2.1",
-      author: "Pat",
-    });
-    expect(files(out("board18-18test-2.1/18test-2.1"))).toContain("Map.png");
-  });
-
-  it("b18 images keep one pixel per unit, without a resolution", async () => {
-    await exportCommand("18Test", { format: "b18" });
-
-    const map = out("board18-18test-1.0/18test-1.0/Map.png");
-    expect(readPng(new Uint8Array(fs.readFileSync(map))).pixelsPerMeter).toBe(
-      null,
-    );
-    const sizes = mocks.fake.session.send.mock.calls
-      .filter(([method]) => method === "Emulation.setDeviceMetricsOverride")
-      .map(([, params]) => params.deviceScaleFactor);
-    expect(new Set(sizes)).toEqual(new Set([1]));
-  });
-
-  it("puts each format in its own folder of the game", async () => {
-    await exportCommand("18Test", { format: "pdf,png,svg,b18", docs: "map" });
-
-    expect(files(out("pdf"))).toEqual([
-      "18test-map-paginated.pdf",
-      "18test-map.pdf",
-    ]);
-    expect(files(out("png"))).toEqual(["18test-map.png"]);
-    expect(files(out("svg"))).toEqual(["18test-map.svg"]);
-    expect(fs.readdirSync(out()).sort()).toEqual([
-      "board18-18test-1.0",
-      "board18-18test-1.0.zip",
-      "pdf",
-      "png",
-      "svg",
-    ]);
-  });
-
-  it("does all formats in one run", async () => {
-    await exportCommand("18Test", { format: "pdf,png,b18", docs: "map" });
-
-    expect(files()).toEqual([
-      "18test-map-paginated.pdf",
-      "18test-map.pdf",
-      "18test-map.png",
-      "board18-18test-1.0",
-      "board18-18test-1.0.zip",
-    ]);
-  });
-
   it("goes to the page of the game that is given to the browser", async () => {
     await exportCommand("18Test", { docs: "map" });
 
@@ -310,14 +130,11 @@ describe("export formats", () => {
 });
 
 describe("export options", () => {
-  it("--docs takes the pages and the elements of them", async () => {
-    await exportCommand("18Test", { format: "pdf,png", docs: "charters,par" });
+  it("--docs takes the pages", async () => {
+    await exportCommand("18Test", { docs: "charters,par" });
 
     const names = files();
-    expect(names).toContain("18test-charters.pdf");
-    expect(names).toContain("18test-charter-1-BLRR.png");
-    expect(names).toContain("18test-par.pdf");
-    expect(names).toContain("18test-par.png");
+    expect(names).toEqual(["18test-charters.pdf", "18test-par.pdf"]);
     expect(names.some((name) => name.includes("map"))).toBe(false);
     expect(names.some((name) => name.includes("token"))).toBe(false);
   });
@@ -460,16 +277,6 @@ describe("export of a map with variations", () => {
     ).rejects.toThrow(new UsageError("18Test has no map variation 2"));
     expect(chromium.launch).not.toHaveBeenCalled();
   });
-
-  it("b18 takes the variation", async () => {
-    withVariations();
-
-    await exportCommand("18Test", { format: "b18", variation: "1" });
-
-    expect(urls()[0]).toBe(
-      "http://localhost:1234/games/render:18Test/b18/map?variation=1&print=true",
-    );
-  });
 });
 
 describe("export usage errors", () => {
@@ -482,55 +289,8 @@ describe("export usage errors", () => {
     expect(fs.existsSync("render")).toBe(false);
   };
 
-  it("--background is transparent or white", async () => {
+  it("knows the pages", async () => {
     expect.hasAssertions();
-    await usage(
-      "18Test",
-      { background: "black" },
-      "--background must be transparent or white",
-    );
-  });
-
-  it("--dpi is 1 to 300", async () => {
-    expect.hasAssertions();
-    await usage(
-      "18Test",
-      { dpi: "301" },
-      "--dpi 301 is too high, the highest resolution is 300",
-    );
-    await usage(
-      "18Test",
-      { dpi: "0" },
-      "--dpi must be a whole number from 1 to 300",
-    );
-    await usage(
-      "18Test",
-      { dpi: "abc" },
-      "--dpi must be a whole number from 1 to 300",
-    );
-    await usage("18Test", { dpi: "150.5" }, "--dpi must be a whole number");
-  });
-
-  it("--card-bleed is 0 to 50", async () => {
-    expect.hasAssertions();
-    for (const cardBleed of ["51", "-1", "abc", ""]) {
-      await usage(
-        "18Test",
-        { cardBleed },
-        "--card-bleed must be a number from 0 to 50",
-      );
-    }
-    expect(parseCardBleed("12.5")).toBe(12.5);
-    expect(parseCardBleed("0")).toBe(0);
-  });
-
-  it("knows the formats and the pages", async () => {
-    expect.hasAssertions();
-    await usage(
-      "18Test",
-      { format: "pdf,gif" },
-      "Unknown format gif, use pdf, png, svg, b18",
-    );
     await usage(
       "18Test",
       { docs: "map,nope" },
@@ -574,14 +334,6 @@ describe("export usage errors", () => {
 
     expect(startServer).toHaveBeenCalledOnce();
     expect(chromium.launch).not.toHaveBeenCalled();
-  });
-});
-
-describe("parseDpi", () => {
-  it("takes 1 to 300", () => {
-    expect(parseDpi("1")).toBe(1);
-    expect(parseDpi("300")).toBe(300);
-    expect(parseDpi(150)).toBe(150);
   });
 });
 
@@ -677,32 +429,6 @@ describe("the exports of a game file", () => {
   const boxed = (...parts) => path.join(tmp, "render", "boxed", ...parts);
   const boxedFiles = (dir = boxed()) => listing(dir);
 
-  it("sets every option of the export", async () => {
-    const file = exporting({
-      formats: ["png", "b18"],
-      docs: ["background"],
-      png: { dpi: 96 },
-      b18: { version: "5.0", author: "The File" },
-    });
-
-    await exportCommand(file, {});
-
-    expect(boxedFiles()).toEqual([
-      "18test-background.png",
-      "board18-18test-5.0",
-      "board18-18test-5.0.zip",
-    ]);
-    expect(
-      readPng(
-        new Uint8Array(fs.readFileSync(boxed("png", "18test-background.png"))),
-      ),
-    ).toMatchObject({ pixelsPerMeter: 3780 });
-    const json = JSON.parse(
-      fs.readFileSync(boxed("board18-18test-5.0/18test-5.0.json"), "utf-8"),
-    );
-    expect(json).toMatchObject({ version: "5.0", author: "The File" });
-  });
-
   it("sets every layout", async () => {
     const file = exporting({ docs: ["map", "cards"], layouts: "all" });
 
@@ -741,26 +467,17 @@ describe("the exports of a game file", () => {
   });
 
   it("is overridden by the flags", async () => {
-    const file = exporting({
-      formats: ["png"],
-      docs: ["map", "tokens"],
-      png: { dpi: 96 },
-    });
+    const file = exporting({ docs: ["map", "tokens"] });
 
-    await exportCommand(file, { format: "pdf", docs: "map" });
+    await exportCommand(file, { docs: "map" });
     expect(boxedFiles()).toEqual([
       "18test-map-paginated.pdf",
       "18test-map.pdf",
     ]);
 
     fs.rmSync(boxed(), { recursive: true });
-    await exportCommand(file, { docs: "background", dpi: "150" });
-    expect(boxedFiles()).toEqual(["18test-background.png"]);
-    expect(
-      readPng(
-        new Uint8Array(fs.readFileSync(boxed("png", "18test-background.png"))),
-      ),
-    ).toMatchObject({ pixelsPerMeter: 5906 });
+    await exportCommand(file, { docs: "background" });
+    expect(boxedFiles()).toEqual(["18test-background.pdf"]);
   });
 
   it("has the layout of the flag over every layout of the game", async () => {
@@ -809,34 +526,6 @@ describe("the exports of a game file", () => {
     ]);
   });
 
-  it("has the box of the game for maker b18 without a version or author", async () => {
-    const file = exporting({
-      formats: ["pdf"],
-      b18: { version: "5.0", author: "The File" },
-    });
-
-    await b18(file, undefined, undefined, {});
-
-    const json = JSON.parse(
-      fs.readFileSync(boxed("board18-18test-5.0/18test-5.0.json"), "utf-8"),
-    );
-    expect(json).toMatchObject({ version: "5.0", author: "The File" });
-  });
-
-  it("has the box of the flags over the box of the game", async () => {
-    const file = exporting({
-      formats: ["b18"],
-      b18: { version: "5.0", author: "The File" },
-    });
-
-    await exportCommand(file, { b18Version: "6.0", b18Author: "Flag" });
-
-    const json = JSON.parse(
-      fs.readFileSync(boxed("board18-18test-6.0/18test-6.0.json"), "utf-8"),
-    );
-    expect(json).toMatchObject({ version: "6.0", author: "Flag" });
-  });
-
   it("is overridden by the config of the user", async () => {
     const file = exporting({ docs: ["cards"], layouts: "all" });
     fs.writeFileSync(
@@ -851,19 +540,10 @@ describe("the exports of a game file", () => {
     ]);
   });
 
-  it("is not valid with a resolution over 300 dpi", async () => {
-    const file = exporting({ png: { dpi: 301 } });
-
-    await expect(exportCommand(file, {})).rejects.toThrow(
-      /boxed.json is not a valid game:\n#\/exports\/png\/dpi .*should be .300. at maximum/,
-    );
-    expect(chromium.launch).not.toHaveBeenCalled();
-  });
-
   it("is not valid with an option it does not have", async () => {
     await expect(
-      exportCommand(exporting({ formats: ["gif"] }), {}),
-    ).rejects.toThrow(/#\/exports\/formats\/0/);
+      exportCommand(exporting({ formats: ["pdf"] }), {}),
+    ).rejects.toThrow(/#\/exports/);
     await expect(
       exportCommand(exporting({ pdf: { size: "A4" } }), {}),
     ).rejects.toThrow(/#\/exports/);

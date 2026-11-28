@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 
-import { Box, FileImage, FileText, Settings2, Shapes } from "lucide-react";
+import { FileText, Settings2 } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -114,9 +114,9 @@ const ExportHost = () => {
       dispatch(createAlert(t("export.failed"), error.message, "error"));
     });
 
-  const handleAll = (format) => {
-    trackEvent("exportGame", location, { media: format });
-    exportFiles(planExport(game, layers, { formats: [format] }, assets));
+  const handleAll = () => {
+    trackEvent("exportGame", location, { media: "pdf" });
+    exportFiles(planExport(game, layers, {}, assets));
   };
 
   // Keys inside the open menu, which must not reach the global key bindings
@@ -124,10 +124,7 @@ const ExportHost = () => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     const actions = {
-      p: () => handleAll("pdf"),
-      n: () => handleAll("png"),
-      s: () => handleAll("svg"),
-      b: () => handleAll("b18"),
+      p: handleAll,
       o: () => setOptions(true),
     };
     const action = actions[event.key];
@@ -164,28 +161,10 @@ const ExportHost = () => {
           // The menu has no trigger of its own to give the focus back to
           onCloseAutoFocus={(event) => event.preventDefault()}
         >
-          <DropdownMenuItem onSelect={() => handleAll("pdf")}>
+          <DropdownMenuItem onSelect={handleAll}>
             <FileText />
             <span>
               <KeyLabel text={t("export.allPdf")} shortcut="p" word="pdf" />
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => handleAll("png")}>
-            <FileImage />
-            <span>
-              <KeyLabel text={t("export.allPng")} shortcut="n" word="png" />
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => handleAll("svg")}>
-            <Shapes />
-            <span>
-              <KeyLabel text={t("export.allSvg")} shortcut="s" word="svg" />
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => handleAll("b18")}>
-            <Box />
-            <span>
-              <KeyLabel text={t("export.b18")} shortcut="b" word="Board18" />
             </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

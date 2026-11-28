@@ -1,4 +1,4 @@
-import { MAX_DPI, MAX_PIXELS, capture, withTimeout } from "./capture.js";
+import { capture, withTimeout } from "./capture.js";
 import { docPath } from "./names.js";
 
 // A document that takes longer than this to capture fails, in milliseconds
@@ -25,21 +25,14 @@ const renderState = async (slot, stopped, pollMs) => {
 //   close()
 // Returns async (job) => bytes, to run with runExport. A slot that fails or
 // takes too long is discarded, so a document can not break the ones after it.
-export const createPageCapture = ({
-  pool,
-  dpi = MAX_DPI,
-  maxPixels = MAX_PIXELS,
-  background,
-  timeout = TIMEOUT,
-  pollMs = 25,
-}) => {
+export const createPageCapture = ({ pool, timeout = TIMEOUT, pollMs = 25 }) => {
   const run = async (slot, job, stopped) => {
     const path = docPath(job.doc);
     await slot.load(path);
     if ((await renderState(slot, stopped, pollMs)) !== "ready") {
       throw new Error(`${path} has nothing to show for this game`);
     }
-    return capture(slot, job, { dpi, maxPixels, background });
+    return capture(slot, job);
   };
 
   return async (job) => {

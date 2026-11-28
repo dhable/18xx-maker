@@ -436,7 +436,7 @@ describe("electron game info", () => {
 
 describe("electron docs", () => {
   it("loads images relative to the app files", async () => {
-    renderApp("/docs/output/png");
+    renderApp("/docs/output/pdf");
 
     expect(
       (await screen.findAllByRole("img", { name: /export button/i }))[0],
@@ -607,11 +607,10 @@ describe("export button", () => {
       }),
     );
 
-    const { game, config, dpi } = requested();
+    const { game, config } = requested();
     expect(game.meta.slug).toBe("18Test");
     expect(config).toMatchObject({ paper: { height: 222 } });
     expect(config.paper.width).toBeUndefined();
-    expect(dpi).toBe(300);
   });
 
   it.each([
@@ -726,19 +725,6 @@ describe("export button", () => {
     // The windows that capture it show the game as the render page, by id
     expect(requested().id).toBe("abc");
     expect(requested().jobs[0].doc.route).toBe("/games/render:abc/background");
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as png images",
-      }),
-    );
-    const pngs = exported(requested());
-    expect(pngs).toMatchObject({
-      "map?variation=0": "png/18test-map-0.png",
-      "map?variation=1": "png/18test-map-1.png",
-    });
-    expect(pngs).not.toHaveProperty("map");
   });
 
   it("skips the components a game does not have", async () => {
@@ -763,137 +749,6 @@ describe("export button", () => {
         "tokens",
       ].sort(),
     );
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as png images",
-      }),
-    );
-    const pngs = Object.keys(exported(requested()));
-    expect(
-      pngs
-        .filter((k) => !k.startsWith("tiles/") && !k.startsWith("tokens/"))
-        .sort(),
-    ).toEqual(["background", "revenue", "tile-manifest"].sort());
-    // Without companies the game tokens are numbered from one
-    expect(exported(requested())["tokens/0"]).toBe("png/bare-token-1.png");
-  });
-
-  it("exports an svg for the components that are drawings", async () => {
-    const { user } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as svg images",
-      }),
-    );
-
-    expect(api.export).toHaveBeenCalledTimes(1);
-    const items = exported(requested());
-    expect(items).toMatchObject({
-      map: "svg/18test-map.svg",
-      market: "svg/18test-market.svg",
-      par: "svg/18test-par.svg",
-      revenue: "svg/18test-revenue.svg",
-      "tokens/0": "svg/18test-token-1-BLRR.svg",
-    });
-    expect(Object.values(items).every((name) => name.endsWith(".svg"))).toBe(
-      true,
-    );
-    expect(Object.keys(items)).not.toContain("background");
-    expect(Object.keys(items).some((page) => page.includes("paginated"))).toBe(
-      false,
-    );
-  });
-
-  it("exports every component of the game as pngs", async () => {
-    const { user } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as png images",
-      }),
-    );
-
-    expect(api.export).toHaveBeenCalledTimes(1);
-    const items = exported(requested());
-    expect(items).toMatchObject({
-      background: "png/18test-background.png",
-      revenue: "png/18test-revenue.png",
-      // One number card per player count, 18Test seats 1 to 6
-      "cards/number/1": "png/18test-card-number-1.png",
-      "cards/number/6": "png/18test-card-number-6.png",
-      "cards/private/0": "png/18test-card-private-1.png",
-      "cards/private/5": "png/18test-card-private-6.png",
-      "cards/train/1": "png/18test-card-train-2-3+1.png",
-      "cards/train/3": "png/18test-card-train-4-8E.png",
-      map: "png/18test-map.png",
-      market: "png/18test-market.png",
-      par: "png/18test-par.png",
-      "tile-manifest": "png/18test-tile-manifest.png",
-      "tiles/1": "png/18test-tile-1.png",
-      // Tile ids are escaped in the url and made safe in the filename
-      "tiles/26%7CT2": "png/18test-tile-26_T2.png",
-    });
-    expect(items).not.toHaveProperty("cards/number/7");
-    expect(items).not.toHaveProperty("cards/private/6");
-
-    // Shares, charters and tokens are numbered and named after the company
-    const shares = Object.keys(items).filter((k) =>
-      k.startsWith("cards/share/"),
-    );
-    expect(shares.length).toBeGreaterThan(0);
-    expect(items["cards/share/0"]).toMatch(
-      /^png\/18test-card-share-1-\w+\.png$/,
-    );
-    expect(items["charters/0"]).toMatch(/^png\/18test-charter-1-\w+\.png$/);
-    expect(items["tokens/0"]).toMatch(/^png\/18test-token-1-\w+\.png$/);
-  });
-
-  it("exports the Board18 box of the game", async () => {
-    const { user } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as a Board18 box",
-      }),
-    );
-
-    expect(api.export).toHaveBeenCalledTimes(1);
-    const { b18, jobs } = requested();
-    // The names that are data, a function could not be sent
-    expect(b18.names).toEqual({
-      folder: "board18-18test-1.0",
-      zip: "board18-18test-1.0.zip",
-      json: "board18-18test-1.0/18test-1.0.json",
-    });
-    expect(b18.json).toMatchObject({ bname: "18test", version: "1.0" });
-    expect(() => structuredClone(requested())).not.toThrow();
-    expect(jobs.map(({ path }) => path)).toEqual(
-      expect.arrayContaining([
-        "board18-18test-1.0/18test-1.0/Map.png",
-        "board18-18test-1.0/18test-1.0/Market.png",
-        "board18-18test-1.0/18test-1.0/Tokens.png",
-      ]),
-    );
-    expect(jobs.every(({ format }) => format === "b18")).toBe(true);
-    expect(
-      jobs.find(({ path }) => path.endsWith("/Map.png")).doc,
-    ).toMatchObject({
-      route: "/games/render:18Test/b18/map",
-      query: { print: "true" },
-      capture: { background: true },
-    });
-    expect(
-      jobs.find(({ path }) => path.endsWith("/Tokens.png")).doc.capture,
-    ).toMatchObject({ viewport: { w: 60 }, background: false });
   });
 });
 

@@ -5,7 +5,7 @@ export const brokenGame = () => ({
   info: { title: "Broken", subtitle: "s", designer: "d", publisher: "p" },
   meta: { id: "Broken", type: "bundled", slug: "Broken" },
   stock: { marekt: 10 },
-  exports: { paginated: true, png: { dpi: "300" }, layouts: "some" },
+  exports: { paginated: true, variation: "1", layouts: "some" },
   companies: [{ name: "No abbrev" }],
 });
 

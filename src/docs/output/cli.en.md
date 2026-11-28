@@ -1,7 +1,7 @@
 # Command Line
 
 18xx Maker has a command line program, `maker`, that validates game files and
-exports PDF, PNG, SVG and Board18 files without opening the app.
+exports PDF files without opening the app.
 
 ## Requirements
 
@@ -42,28 +42,25 @@ node ./bin/maker.js help
 
 ## Commands
 
-| Command                                   | Use                                               |
-| ----------------------------------------- | ------------------------------------------------- |
-| `export [options] [game]`                 | create PDF, PNG, SVG and Board18 files for a game |
-| `print [options] [game]`                  | the same as `export --format pdf`                 |
-| `b18 [options] <game> [version] [author]` | the same as `export --format b18`                 |
-| `validate <files...>`                     | validate any 18xx Maker JSON file or schema       |
-| `config`                                  | inspect or edit the options of the command line   |
-| `compile`                                 | compile the schemas (for developers)              |
-| `help [command]`                          | get help on any command                           |
+| Command                   | Use                                         |
+| ------------------------- | ------------------------------------------- |
+| `export [options] [game]` | create the PDF files of a game              |
+| `print [options] [game]`  | the same as `export`, for a bundled game    |
+| `validate <files...>`     | validate any 18xx Maker JSON file or schema |
+| `compile`                 | compile the schemas (for developers)        |
+| `help [command]`          | get help on any command                     |
 
 ### export
 
 ```shell
-pnpm maker export 1889 --format pdf,png,svg,b18
+pnpm maker export 1889
 pnpm maker export path/to/my-game.json
 pnpm maker export --all
 ```
 
 A game is the id of a bundled game or the path of a game file. A game file has
 to pass the game schema (the same check as `validate`). The files go in
-`render/<game>`: the pdf, png and svg files each in a folder of that name, and
-the Board18 box next to them. `--out` picks another folder.
+`render/<game>/pdf`. `--out` picks another folder.
 
 The options are the same as the `exports` field of a game file and the _Export
 options_ panel of the app. [Export options](/docs/games/exports) has the table of
@@ -87,11 +84,9 @@ Exports ignore the print scale of a config: they always have the real size.
 The `config` of a game file only applies when `allowGameConfig` is set in the
 `--config` file or in `src/config.json`.
 
-### print and b18
+### print
 
-`print` is `export --format pdf` and `b18` is `export --format b18`. `b18 <game>
-[version] [author]` takes the version and author from the game file, then from
-`maker config`. See [Board18 output](/docs/output/b18).
+`print` is `export` with the id of a bundled game.
 
 ### validate
 
@@ -103,23 +98,17 @@ Checks every file (globs work) against the schema that fits it (see [JSON
 schemas](/docs/games/schemas)) and prints each mistake with its place in the
 file.
 
-### config
-
-`maker config` lists the options of the command line, `maker config file` prints
-the file they are stored in, and `maker config get <key>` and `maker config set
-<key> [value]` read and write one. Leaving out the value removes the option.
-There is one option: `b18.author`, the author name of Board18 boxes.
-
 ### compile
 
 `maker compile` rebuilds the generated `tiles.defs.json` from the tile schema
-sources. It is a developer command: you only need it when you change the
-schemas, and then `make` also copies them to `public/schemas`.
+sources, and `maker compile publish` writes the schemas with their text to
+`public/schemas`. They are developer commands: you only need them when you
+change the schemas, and `make` runs both.
 
 ## Exit codes
 
-| Code | Meaning                                                                                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | everything worked                                                                                                                                                    |
-| `1`  | `export`: some files failed (the others are still written and the failed ones are listed), `validate`: a file is not valid                                           |
-| `2`  | the command was used wrong: a game that does not exist or is not valid, a value out of range such as a `--dpi` over 300, an unknown option, or the site is not built |
+| Code | Meaning                                                                                                                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | everything worked                                                                                                                                                                        |
+| `1`  | `export`: some files failed (the others are still written and the failed ones are listed), `validate`: a file is not valid                                                               |
+| `2`  | the command was used wrong: a game that does not exist or is not valid, a value out of range such as a `--variation` the game does not have, an unknown option, or the site is not built |

@@ -1,7 +1,17 @@
 {
   "exports": {
-    "png": { "dpi": 300 },
-    "b18": { "version": "1.0" }
+    "docs": [
+      "background",
+      "cards",
+      "charters",
+      "map",
+      "market",
+      "par",
+      "revenue",
+      "tile-manifest",
+      "tiles",
+      "tokens"
+    ]
   },
   "info": {
     "title": "18Test",

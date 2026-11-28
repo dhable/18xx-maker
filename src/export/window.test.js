@@ -67,31 +67,6 @@ describe("createWindowSlot", () => {
     ).rejects.toThrow("as a stream");
   });
 
-  it("works with the shared capture of a png", async () => {
-    const { window, cdp } = fakeWindow();
-    const png = Uint8Array.from(
-      atob(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==",
-      ),
-      (c) => c.charCodeAt(0),
-    );
-    cdp.sendCommand.mockImplementation(async (method) =>
-      method === "Page.captureScreenshot"
-        ? { data: btoa(String.fromCharCode(...png)) }
-        : {},
-    );
-    const slot = createWindowSlot(window, "file:///app/index.html");
-    slot.evaluate = async () => ({ x: 0, y: 0, width: 1, height: 1 });
-
-    const bytes = await capture(
-      slot,
-      { format: "png", doc: { capture: { selector: ".printElement" } } },
-      { dpi: 96 },
-    );
-
-    expect(bytes.length).toBeGreaterThan(png.length);
-  });
-
   it("loads a blank page first so that the state of the last document is gone", async () => {
     const { window, webContents } = fakeWindow();
     const slot = createWindowSlot(window, "file:///app/index.html");

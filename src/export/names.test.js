@@ -1,5 +1,4 @@
 import {
-  b18Names,
   docPath,
   exportJobs,
   fileName,
@@ -36,23 +35,6 @@ describe("fileName", () => {
     expect(fileName(game, { basename: "map-paginated" }, "pdf")).toBe(
       "shikoku-1889-map-paginated.pdf",
     );
-    expect(fileName(game, { basename: "tile-1" }, "png")).toBe(
-      "shikoku-1889-tile-1.png",
-    );
-  });
-});
-
-describe("b18Names", () => {
-  it("names the box after the game id and version", () => {
-    const names = b18Names("1889", "1.0");
-    expect(names).toMatchObject({
-      name: "1889-1.0",
-      folder: "board18-1889-1.0",
-      zip: "board18-1889-1.0.zip",
-      json: "board18-1889-1.0/1889-1.0.json",
-    });
-    expect(names.image("Map")).toBe("board18-1889-1.0/1889-1.0/Map.png");
-    expect(names.imgLoc("Map")).toBe("images/1889-1.0/Map.png");
   });
 });
 
@@ -81,39 +63,20 @@ describe("docPath", () => {
 
 describe("exportJobs", () => {
   const game = { info: { title: "Game" } };
-  const docs = [
-    { basename: "map", formats: ["pdf", "png"] },
-    { basename: "card-1", formats: ["png"] },
-    { basename: "Map", formats: ["b18"], path: "box/Map.png" },
-  ];
+  const docs = [{ basename: "map" }, { basename: "map-paginated" }];
 
-  it("makes a job for each document and format asked for", () => {
-    expect(exportJobs(game, docs, ["pdf"]).map((job) => job.path)).toEqual([
-      "game-map.pdf",
+  it("makes a pdf job for each document", () => {
+    expect(exportJobs(game, docs)).toEqual([
+      { doc: docs[0], format: "pdf", path: "game-map.pdf" },
+      { doc: docs[1], format: "pdf", path: "game-map-paginated.pdf" },
     ]);
-    expect(
-      exportJobs(game, docs, ["pdf", "png"]).map((job) => job.path),
-    ).toEqual(["game-map.pdf", "game-map.png", "game-card-1.png"]);
-  });
-
-  it("uses the path of a document that has one", () => {
-    const [job] = exportJobs(game, docs, ["b18"]);
-    expect(job).toEqual({ doc: docs[2], format: "b18", path: "box/Map.png" });
   });
 });
 
 describe("formatFolder", () => {
-  it("puts a file in the folder of its format and leaves a Board 18 box alone", () => {
-    expect(
-      formatFolder([
-        { format: "pdf", path: "a.pdf" },
-        { format: "svg", path: "a.svg" },
-        { format: "b18", path: "board18-x-1.0/x-1.0/Map.png" },
-      ]),
-    ).toEqual([
+  it("puts a file in the pdf folder", () => {
+    expect(formatFolder([{ format: "pdf", path: "a.pdf" }])).toEqual([
       { format: "pdf", path: "pdf/a.pdf" },
-      { format: "svg", path: "svg/a.svg" },
-      { format: "b18", path: "board18-x-1.0/x-1.0/Map.png" },
     ]);
   });
 });

@@ -12,7 +12,6 @@ import {
   route,
   trainsRoute,
 } from "@tests/support/editPanel.jsx";
-import { renderApp } from "@tests/support/helpers.jsx";
 
 registerEditPanelHooks();
 
@@ -150,15 +149,6 @@ describe("edit panel", () => {
     // e keeps going back to the info page
     await user.keyboard("e");
     await screen.findByTestId("game-internal:abc");
-  });
-
-  it("is not on the box maker page", async () => {
-    renderApp("/games/18Test/b18/map?edit=true");
-    await screen.findByTestId("game-18Test-b18-map");
-    expect(screen.queryByTestId("edit-panel")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Edit" }),
-    ).not.toBeInTheDocument();
   });
 
   it("excludes the config panel", async () => {

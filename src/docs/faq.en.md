@@ -25,13 +25,9 @@ right. See [JSON Schemas](/docs/games/schemas).
 ## How do I export or print?
 
 In the app, use the Export button at the top left of a game page, or the Export
-entry of the sidebar (or the `x` key) on any page: pdf, png, svg or
-Board18 for the whole game, or _Export options_ to choose. On the website the
-button opens your browser's print dialog. See [PDF Output](/docs/output/pdf),
-[PNG Output](/docs/output/png), [SVG Output](/docs/output/svg) (to edit the
-map, tiles or tokens in Inkscape or Illustrator) and [Board18
-Output](/docs/output/b18). The
-command line can export too, with `maker export`; its options are in the CLI
+entry of the sidebar (or the `x` key) on any page: pdf documents of the whole
+game, or _Export options_ to choose. On the website the button opens your
+browser's print dialog. See [PDF Output](/docs/output/pdf). The command line can export too, with `maker export`; its options are in the CLI
 readme and can be stored in the game file, see [Export
 Options](/docs/games/exports).
 
@@ -44,8 +40,7 @@ Maker](/docs).
 ## Will it print at the real size?
 
 Print output is made at physical sizes, so print with the scale at 100 percent
-and no "fit to page" option. PNG exports are made at 300 dpi by default and carry
-their resolution, so they open at their real size. See [PNG Output](/docs/output/png).
+and no "fit to page" option. See [PDF Output](/docs/output/pdf).
 
 ## Exports are always light, even in dark mode. Why?
 

@@ -2,7 +2,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { b18Names } from "#export/names";
 import { createPool } from "#export/pool";
 import { createExportService, validateRequest } from "#export/service";
 import { createFileSink } from "#export/sink";
@@ -22,21 +21,19 @@ const fakeSlot = ({ state = "ready", hang } = {}) => ({
     }
     return {};
   },
-  evaluate: async (expression) =>
-    expression.includes("serializeSvg") ? { text: "<svg/>" } : state,
+  evaluate: async () => state,
 });
 
 const job = (name, format = "pdf", route = "/games/render:18Test/map") => ({
   format,
   path: name,
-  doc: { route, query: {}, capture: null },
+  doc: { route, query: {} },
 });
 
 const request = (overrides = {}) => ({
   id: "18Test",
   game: { info: { title: "18Test" } },
   config: {},
-  dpi: 300,
   jobs: [job("a.pdf"), job("b.pdf")],
   ...overrides,
 });
@@ -56,7 +53,6 @@ const setup = ({ slot, ...overrides } = {}) => {
   const parts = {
     dialogs: {
       chooseFolder: vi.fn(async () => tmp),
-      saveFile: vi.fn(async () => ({ out: tmp, name: "chosen.pdf" })),
     },
     openPool: vi.fn((input) => {
       opened.push(input);
@@ -70,7 +66,6 @@ const setup = ({ slot, ...overrides } = {}) => {
       });
     }),
     createSink: createFileSink,
-    zip: vi.fn(async () => {}),
     show: vi.fn(),
     concurrency: 2,
     pageOptions: { pollMs: 1 },
@@ -150,62 +145,6 @@ describe("run", () => {
     expect(fs.readdirSync(tmp)).toEqual(["__evil"]);
   });
 
-  it("asks where to save a single file before capturing, and names it as chosen", async () => {
-    const order = [];
-    const { service, ui, dialogs, openPool } = setup();
-    dialogs.saveFile.mockImplementation(async (options) => {
-      order.push("dialog");
-      expect(options).toEqual({
-        title: "Save PDF",
-        name: "a.pdf",
-        format: "pdf",
-      });
-      return { out: tmp, name: "chosen.pdf" };
-    });
-    openPool.mockImplementation(() => {
-      order.push("capture");
-      return createPool({ size: 1, open: async () => fakeSlot() });
-    });
-
-    await service.run(1, request({ single: true, jobs: [job("a.pdf")] }), ui);
-
-    expect(order).toEqual(["dialog", "capture"]);
-    expect(fs.readdirSync(tmp)).toEqual(["chosen.pdf"]);
-  });
-
-  it("asks for an svg with its own title", async () => {
-    const { service, ui, dialogs } = setup();
-    dialogs.saveFile.mockResolvedValue({ out: tmp, name: "chosen.svg" });
-
-    await service.run(
-      1,
-      request({
-        single: true,
-        jobs: [
-          {
-            ...job("a.svg", "svg"),
-            doc: {
-              route: "/games/render:18Test/map",
-              query: {},
-              capture: { selector: ".printElement" },
-            },
-          },
-        ],
-      }),
-      ui,
-    );
-
-    expect(dialogs.saveFile).toHaveBeenCalledWith({
-      title: "Save SVG",
-      name: "a.svg",
-      format: "svg",
-    });
-    expect(fs.readdirSync(tmp)).toEqual(["chosen.svg"]);
-    expect(fs.readFileSync(path.join(tmp, "chosen.svg"), "utf-8")).toBe(
-      "<svg/>",
-    );
-  });
-
   it("captures nothing when the dialog is cancelled", async () => {
     const { service, ui, dialogs, openPool } = setup();
     dialogs.chooseFolder.mockResolvedValue(undefined);
@@ -218,34 +157,6 @@ describe("run", () => {
     // The export is over, the next one can start
     dialogs.chooseFolder.mockResolvedValue(tmp);
     expect((await service.run(1, request(), ui)).done).toBe(2);
-  });
-
-  it("writes the Board 18 json first and zips the box after the images", async () => {
-    const order = [];
-    const { service, ui, zip, show } = setup();
-    zip.mockImplementation(async () => order.push(files().join()));
-    const names = {
-      folder: "board18-x-1.0",
-      zip: "board18-x-1.0.zip",
-      json: "board18-x-1.0/x-1.0.json",
-    };
-
-    await service.run(
-      1,
-      request({
-        reveal: true,
-        jobs: [job("board18-x-1.0/x-1.0/Map.png", "b18")],
-        b18: { names, json: { bname: "x" } },
-      }),
-      ui,
-    );
-
-    expect(
-      JSON.parse(fs.readFileSync(path.join(gameDir(), names.json), "utf-8")),
-    ).toEqual({ bname: "x" });
-    expect(zip).toHaveBeenCalledWith(gameDir(), names);
-    expect(order).toEqual(["board18-x-1.0"]);
-    expect(show).toHaveBeenCalledWith(gameDir(), "board18-x-1.0.zip");
   });
 
   it("reports the files that fail and keeps the others", async () => {
@@ -320,17 +231,13 @@ describe("run", () => {
     const started = (slots, count) =>
       vi.waitFor(() => expect(slots.length).toBeGreaterThanOrEqual(count));
 
-    it("stops an export in progress, closes its windows and does not zip", async () => {
-      const { service, ui, slots, zip, show } = hung();
+    it("stops an export in progress and closes its windows", async () => {
+      const { service, ui, slots, show } = hung();
       const running = service.run(
         7,
         request({
           reveal: true,
-          jobs: [job("a.png", "b18"), job("b.png", "b18"), job("c.png", "b18")],
-          b18: {
-            names: { folder: "f", zip: "f.zip", json: "f/f.json" },
-            json: {},
-          },
+          jobs: [job("a.pdf"), job("b.pdf"), job("c.pdf")],
         }),
         ui,
       );
@@ -344,7 +251,6 @@ describe("run", () => {
       expect(slots.every(({ close }) => close.mock.calls.length === 1)).toBe(
         true,
       );
-      expect(zip).not.toHaveBeenCalled();
       expect(show).not.toHaveBeenCalled();
       expect(ui.alert).toHaveBeenCalledWith(
         "Export Cancelled",
@@ -399,33 +305,6 @@ describe("run", () => {
     );
     service.cancel(1);
     await running;
-    expect(service.isRunning(1)).toBe(false);
-  });
-
-  it("fails when the Board 18 json can not be written, and closes the windows", async () => {
-    const { service, ui, slots } = setup({
-      createSink: () => ({
-        write: () => {
-          throw new Error("disk full");
-        },
-      }),
-    });
-
-    await expect(
-      service.run(
-        1,
-        request({
-          b18: {
-            names: { folder: "f", zip: "f.zip", json: "f.json" },
-            json: {},
-          },
-        }),
-        ui,
-      ),
-    ).rejects.toThrow("disk full");
-    expect(slots.every(({ close }) => close.mock.calls.length === 1)).toBe(
-      true,
-    );
     expect(service.isRunning(1)).toBe(false);
   });
 });
@@ -523,29 +402,10 @@ describe("validateRequest", () => {
     bad({ jobs: "x" }, "no files");
   });
 
-  it("takes a background of transparent or white", () => {
-    expect(() => validateRequest(request())).not.toThrow();
-    expect(() =>
-      validateRequest(request({ background: "white" })),
-    ).not.toThrow();
-    bad({ background: "black" }, "transparent or white");
-  });
-
-  it("refuses a resolution over the highest", () => {
-    bad({ dpi: 301 }, "1 to 300 dpi");
-    bad({ dpi: 0 }, "1 to 300 dpi");
-    expect(() => validateRequest(request({ dpi: 1 }))).not.toThrow();
-  });
-
-  it("takes an svg", () => {
-    expect(() =>
-      validateRequest(request({ jobs: [job("a.svg", "svg")] })),
-    ).not.toThrow();
-  });
-
   it("refuses a file that is not valid", () => {
     expect.hasAssertions();
     bad({ jobs: [job("a.pdf", "gif")] }, "a file is not valid");
+    bad({ jobs: [job("a.png", "png")] }, "a file is not valid");
     bad({ jobs: [job("a.pdf", "pdf", "https://example.com/")] }, "not valid");
     bad({ jobs: [{ ...job("a.pdf"), path: 4 }] }, "not valid");
   });
@@ -571,31 +431,5 @@ describe("validateRequest", () => {
         validateRequest(request({ jobs: [job(name)] })),
       ).not.toThrow();
     }
-  });
-
-  it("wants one file for a single export and a whole Board 18 box", () => {
-    expect.hasAssertions();
-    bad({ single: true }, "one file expected");
-    bad({ b18: { names: {} } }, "no Board 18 box");
-  });
-
-  it("only takes plain relative names for the Board 18 box", () => {
-    expect.hasAssertions();
-    const names = b18Names("18Test", "1.0");
-    const box = (changes, json = { bname: "x" }) => ({
-      b18: { names: { ...names, ...changes }, json },
-    });
-
-    expect(() => validateRequest(request(box({})))).not.toThrow();
-    bad(box({ zip: "../evil.zip" }), "no Board 18 box");
-    bad(box({ zip: "/tmp/evil.zip" }), "no Board 18 box");
-    bad(box({ zip: "C:\\evil.zip" }), "no Board 18 box");
-    bad(box({ folder: "a/../../b" }), "no Board 18 box");
-    bad(box({ folder: "..\\b" }), "no Board 18 box");
-    bad(box({ json: "/etc/passwd" }), "no Board 18 box");
-    bad(box({ json: "x/../../y.json" }), "no Board 18 box");
-    bad(box({ json: 5 }), "no Board 18 box");
-    bad(box({}, "text"), "no Board 18 box");
-    bad(box({}, ["x"]), "no Board 18 box");
   });
 });

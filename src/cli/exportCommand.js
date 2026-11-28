@@ -1,12 +1,10 @@
 import { existsSync, readdirSync } from "node:fs";
-import { userInfo } from "node:os";
 import path from "node:path";
 
 import { mergeDeepRight } from "ramda";
 
 import {
   createCapture,
-  createFileSink,
   exportGame,
   loadExportData,
   loadGameConfig,
@@ -22,25 +20,15 @@ import {
   startServer,
 } from "#cli/util";
 import { loadAssetsFrom } from "#export/assets";
-import { b18Spec } from "#export/b18";
-import { MAX_DPI } from "#export/capture";
 import { documents } from "#export/documents";
 import { exportJobs, formatFolder } from "#export/names";
-import {
-  BACKGROUNDS,
-  MAX_CARD_BLEED,
-  layoutsOfConfig,
-  resolveExportOptions,
-} from "#export/options";
+import { layoutsOfConfig, resolveExportOptions } from "#export/options";
 import { renderGame, renderSlug } from "#export/render";
 import { DOCS, selectDocs } from "#export/select";
 import { gameFolder } from "#export/sink";
-import { writeZip } from "#export/zip";
 import { assetsFolder } from "#util/assetNames";
 
 export { DOCS, selectDocs };
-
-export const FORMATS = ["pdf", "png", "svg", "b18"];
 
 const list = (value, valid, what) => {
   const items = String(value)
@@ -54,36 +42,6 @@ const list = (value, valid, what) => {
     );
   }
   return items;
-};
-
-// The bleed of --card-bleed: 0 to MAX_CARD_BLEED units
-export const parseCardBleed = (value) => {
-  const bleed = Number(value);
-  if (
-    String(value).trim() === "" ||
-    !Number.isFinite(bleed) ||
-    bleed < 0 ||
-    bleed > MAX_CARD_BLEED
-  ) {
-    throw new UsageError(
-      `--card-bleed must be a number from 0 to ${MAX_CARD_BLEED}`,
-    );
-  }
-  return bleed;
-};
-
-// The resolution of --dpi: 1 to 300
-export const parseDpi = (value) => {
-  const dpi = Number(value);
-  if (!Number.isInteger(dpi) || dpi < 1) {
-    throw new UsageError(`--dpi must be a whole number from 1 to ${MAX_DPI}`);
-  }
-  if (dpi > MAX_DPI) {
-    throw new UsageError(
-      `--dpi ${dpi} is too high, the highest resolution is ${MAX_DPI}`,
-    );
-  }
-  return dpi;
 };
 
 const parseCount = (value, name, fallback) => {
@@ -169,20 +127,12 @@ export const loadConfigFile = (file) => {
 // so it does not hide the `exports` of the game.
 const flagOptions = (opts) => {
   const user = {};
-  if (opts.format !== undefined)
-    user.formats = list(opts.format, FORMATS, "format");
   if (opts.docs !== undefined) user.docs = list(opts.docs, DOCS, "page");
   if (opts.layouts !== undefined) {
     if (!["all", "current"].includes(opts.layouts)) {
       throw new UsageError(`--layouts must be all or current`);
     }
     user.layouts = opts.layouts;
-  }
-  if (opts.background !== undefined) {
-    if (!BACKGROUNDS.includes(opts.background)) {
-      throw new UsageError("--background must be transparent or white");
-    }
-    user.background = opts.background;
   }
   if (opts.variation === "all") {
     user.variation = null;
@@ -193,32 +143,21 @@ const flagOptions = (opts) => {
     }
     user.variation = variation;
   }
-  if (opts.dpi !== undefined) user.png = { dpi: parseDpi(opts.dpi) };
-  if (opts.cardBleed !== undefined) {
-    user.cards = { bleed: parseCardBleed(opts.cardBleed) };
-  }
-  if (opts.b18Version || opts.b18Author) {
-    user.b18 = { version: opts.b18Version, author: opts.b18Author };
-  }
   return user;
 };
 
-// maker export: pdf, png, svg and Board 18 files of a game. Every option can also
-// be set in the game file (its `exports` field), what is given here wins.
-//   format      "pdf,png,svg,b18", pdf
+// maker export: the pdf files of a game. Every option can also be set in the
+// game file (its `exports` field), what is given here wins.
 //   docs        "map,cards": only these pages
 //   layouts     "all": a sheet for every layout
 //   variation   only this map variation, or all
 //   config      a config file
-//   dpi         of the pngs, 1 to 300 (an svg has none)
-//   cardBleed   the bleed of the single card pngs, in units
-//   out         the folder the folder of the game goes in, with a folder
-//               for each of pdf, png and svg in it
+//   out         the folder the folder of the game goes in, with a pdf folder
+//               in it
 //   jobs        how many files are captured at the same time
 //   assets      a folder of custom images (icons, logos and trains) instead
 //               of <game>.assets, false (--no-assets) to use none
 //   all         every bundled game
-//   b18Version, b18Author  1.0, the author of the user's config or their name
 //   debug       serve the site and wait
 const command = async (game, opts = {}) => {
   const user = flagOptions(opts);
@@ -268,7 +207,6 @@ const command = async (game, opts = {}) => {
     const found = await resolveGame(name);
     // The flags on top of the `exports` of the game
     const options = resolveExportOptions({
-      defaults: { b18: { author: userInfo().username } },
       game: found.game.exports,
       // The config of the user is between the game and the flags
       user: {
@@ -290,7 +228,7 @@ const command = async (game, opts = {}) => {
 
   await withBrowser(async ({ browser, baseUrl }) => {
     for (const { id, game: gameDef, options, assets } of resolved) {
-      const { formats, docs, variation } = options;
+      const { docs, variation } = options;
       let config = loadGameConfig(gameDef, userConfig);
       if (options.layouts) {
         config = mergeDeepRight(config, {
@@ -304,8 +242,6 @@ const command = async (game, opts = {}) => {
           capture: createCapture({
             browser,
             baseUrl,
-            dpi: options.png.dpi,
-            background: options.background,
             // The page is given the game and the config of the layers below
             // the game's own, like the sizes are planned with
             input: {
@@ -320,49 +256,23 @@ const command = async (game, opts = {}) => {
           concurrency: jobs,
         });
 
-      const files = formats.filter((format) => format !== "b18");
-      if (files.length > 0) {
-        // Every format has its own folder in the folder of the game
-        const list = formatFolder(
-          exportJobs(
-            gameDef,
-            selectDocs(
-              documents(gameDef, config, exportData, {
-                cardBleed: options.cards.bleed,
-              }),
-              { docs, variation },
-            ),
-            files,
-          ),
+      // The files go in a pdf folder in the folder of the game
+      const list = formatFolder(
+        exportJobs(
+          gameDef,
+          selectDocs(documents(gameDef, config, exportData), {
+            docs,
+            variation,
+          }),
+        ),
+      );
+      if (list.length === 0) {
+        console.error(
+          `Nothing to export for ${id}: the chosen documents have no files`,
         );
-        if (list.length === 0) {
-          console.error(
-            `Nothing to export for ${id}: the chosen documents have no ${files.join(", ")} files`,
-          );
-          process.exitCode = 1;
-        }
-        failed.push(...(await run(list)));
+        process.exitCode = 1;
       }
-
-      if (formats.includes("b18")) {
-        const spec = b18Spec(gameDef, config, exportData, {
-          id,
-          slug: renderSlug(id),
-          version: options.b18.version,
-          author: options.b18.author,
-          variation,
-        });
-
-        console.log(`Writing  ${id}/${spec.names.json}`);
-        createFileSink(out).write(
-          spec.names.json,
-          JSON.stringify(spec.json, null, 2),
-        );
-        failed.push(...(await run(exportJobs(gameDef, spec.images, ["b18"]))));
-
-        console.log(`Creating ${id}/${spec.names.zip}`);
-        await writeZip(out, spec.names);
-      }
+      failed.push(...(await run(list)));
     }
   });
 

@@ -60,7 +60,7 @@ docker run -it --rm -p 3000:3000 \
        --name 18xx-maker \
        -v 18xx-maker:/app \
        ghcr.io/18xx-maker/develop \
-       b18 1889 CGG01 "Christopher Giroir"
+       print 18Test
 ```
 
 ## Local Builds

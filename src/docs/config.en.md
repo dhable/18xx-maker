@@ -82,8 +82,7 @@ the section says so: the game wins.
   `italic` or `oblique`). Every setting is optional. A role starts from the
   `body` role, and a setting that is not set keeps the default of the text.
 - A `family` is a name from `families`, one of the built in `display`, `serif`
-  and `sans-serif`, or any CSS font family. System fonts are not embedded in
-  exports, see [SVG](/docs/output/svg).
+  and `sans-serif`, or any CSS font family.
 - Today the `title` role sets the names of cities, towns and off-board areas
   and the free-standing hex names, and the `card` role sets the family, weight and style of the text of the
   private company cards. The other roles are for the text that moves over to

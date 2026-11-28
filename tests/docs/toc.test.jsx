@@ -23,17 +23,25 @@ describe("docs on this page", () => {
   });
 
   it("marks the section being read", async () => {
-    renderApp("/docs/games/exports#checking");
+    renderApp("/docs/games/exports#which-value-wins");
     const toc = await screen.findByRole("navigation", {
       name: "On this page",
     });
 
-    await expect
-      .poll(() =>
-        within(toc)
-          .getByRole("link", { name: "Checking" })
-          .getAttribute("aria-current"),
-      )
-      .toBe("location");
+    // The section follows the scroll: an observer of the headings sets it,
+    // outside of any act, like in the browser
+    const act = globalThis.IS_REACT_ACT_ENVIRONMENT;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      await expect
+        .poll(() =>
+          within(toc)
+            .getByRole("link", { name: "Which value wins" })
+            .getAttribute("aria-current"),
+        )
+        .toBe("location");
+    } finally {
+      globalThis.IS_REACT_ACT_ENVIRONMENT = act;
+    }
   });
 });

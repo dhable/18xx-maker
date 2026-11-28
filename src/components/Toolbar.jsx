@@ -81,8 +81,8 @@ const Toolbar = () => {
   const match = useMatch("/games/:slug/:section/*");
   const item = find(propEq(match.params.section, "section"), gameNav);
 
-  // b18 pages are for the box maker and an unknown section has nothing to show
-  if (!item || match.params.section === "b18") {
+  // An unknown section has nothing to show
+  if (!item) {
     return null;
   }
 

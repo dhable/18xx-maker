@@ -52,13 +52,10 @@ Paginate switch):
 Its menu has these entries:
 
 - Export game as pdf documents
-- Export game as png images
-- Export game as a Board18 box
 - Export options
 
 The full game entries ask you to pick a folder on your file system and will
-write all files into it. With the _Open the folder after exporting_ setting on, the app opens the folder when it's done. The Board18
-entry puts a zip file and the files in it in the folder. To export one page,
+write all files into it. With the _Open the folder after exporting_ setting on, the app opens the folder when it's done. To export one page,
 use _Export options_ and choose the documents you want.
 
 A progress alert is shown while an export runs. A full export started from the
@@ -71,15 +68,11 @@ shows the first error.
 The _Export options_ entry opens a panel to choose exactly what a full export
 makes:
 
-- **Formats:** PDF documents, PNG images and a Board18 box, in any combination.
-- **Documents:** which pages to export (map, tiles, cards, tokens, ...), for PDF
-  and PNG files.
+- **Documents:** which pages to export (map, tiles, cards, tokens, ...).
 - **Every layout of a sheet:** a file for each layout of the cards, tiles and
   tokens, instead of only the layout of your config.
 - **Map variation:** one variation or every variation, for games with more than
   one map.
-- **PNG resolution:** from 1 to 300 dpi. 300 is the default and the maximum.
-- **Board18 version and author:** for the Board18 box.
 
 The panel starts from the `exports` field of the game file (see [Export
 options](/docs/games/exports)), so a game you share can export the way its
@@ -90,14 +83,6 @@ on the command line.
 Exports use the same config as the page you see (including a game's own
 config and your saved layout settings), but always render in the light theme,
 whatever theme the app is using. Files are named after the game's title.
-
-#### PNG images
-
-PNG images are made at 300 dpi by default, the resolution to print at, and carry
-that resolution, so a card opens at its real size (2.5 by 3.5 inches) in an image
-editor or print program. Choose a lower one in the panel or with `png.dpi` in the
-game file's `exports`. Images of a Board18 box are always one pixel for each
-unit, whatever the resolution.
 
 ## Creating a new game
 

@@ -122,12 +122,6 @@ describe("print scale", () => {
     expect(scaled.css).toContain("margin: 0.25in");
   });
 
-  it("does not zoom the Board18 pages", async () => {
-    renderApp("/games/18Test/b18/map?print=true&config.printScale=125");
-    await screen.findByTestId("game-18Test-b18-map");
-    expect(viewportChildren()).not.toHaveAttribute("data-print-scale");
-  });
-
   it("is not set by the config of a game", async () => {
     renderApp("/games/18Test/cards?print=true", {
       game: { ...games["18Test"], config: { printScale: 50 } },

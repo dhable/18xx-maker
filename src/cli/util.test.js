@@ -8,11 +8,9 @@ import {
   compileCompanyShares,
   compileCompanyTokens,
   defaultConfig,
-  loadCompanyOverrides,
   loadGame,
   loadJSON,
   loadSchema,
-  loadTiles,
   setup18xxGame,
   setup,
   setupB18,
@@ -183,21 +181,8 @@ describe("loading", () => {
     expect(() => loadGame("18Missing")).toThrow("Game 18Missing not found");
   });
 
-  it("loads the company override sets by name", () => {
-    const overrides = loadCompanyOverrides();
-    expect(overrides["1830"].companies[0]).toHaveProperty("name");
-    expect(Object.keys(overrides)).not.toContain("1830.json");
-  });
-
   it("loads schemas by filename", () => {
     expect(loadSchema("game.schema.json")).toHaveProperty("$id");
-  });
-
-  it("loads every tile color file in order", () => {
-    const tiles = loadTiles();
-    expect(tiles).toHaveLength(5);
-    expect(tiles[0]["1"].color).toBe("yellow");
-    expect(tiles[1]["14"].color).toBe("green");
   });
 
   it("loads the default config", () => {

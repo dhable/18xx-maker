@@ -1,14 +1,5 @@
 import { createPageCapture } from "#export/page";
-import { readPng } from "#export/png";
 import { createPool } from "#export/pool";
-
-// A 1 by 1 pixel png, what a screenshot is
-const PNG = Uint8Array.from(
-  atob(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==",
-  ),
-  (c) => c.charCodeAt(0),
-);
 
 // A slot of a pool whose page says what its render state is, after some polls
 const fakeSlot = ({ states = ["ready"], load } = {}) => {
@@ -25,15 +16,9 @@ const fakeSlot = ({ states = ["ready"], load } = {}) => {
       if (method === "IO.read") {
         return { data: btoa("%PDF"), base64Encoded: true, eof: true };
       }
-      if (method === "Page.captureScreenshot") {
-        return { data: btoa(String.fromCharCode(...PNG)) };
-      }
       return params && {};
     },
-    evaluate: async (expression) => {
-      if (!expression.includes("renderState")) {
-        return { x: 0, y: 0, width: 1, height: 1 };
-      }
+    evaluate: async () => {
       slot.polls++;
       return queue.length > 1 ? queue.shift() : queue[0];
     },
@@ -58,13 +43,9 @@ const setup = (slotOptions, pageOptions) => {
   };
 };
 
-const job = (format = "pdf") => ({
-  format,
-  doc: {
-    route: "/games/render:18Test/map",
-    query: { variation: 1 },
-    capture: { selector: ".printElement", viewport: null },
-  },
+const job = () => ({
+  format: "pdf",
+  doc: { route: "/games/render:18Test/map", query: { variation: 1 } },
 });
 
 describe("createPageCapture", () => {
@@ -78,14 +59,6 @@ describe("createPageCapture", () => {
     );
     expect(slots[0].calls).toContain("Page.printToPDF");
     expect(new TextDecoder().decode(bytes)).toBe("%PDF");
-  });
-
-  it("captures a png of the element at the resolution", async () => {
-    const { capture } = setup({}, { dpi: 150 });
-
-    expect(readPng(await capture(job("png")))).toMatchObject({
-      pixelsPerMeter: 5906,
-    });
   });
 
   it("reuses a window for the next document", async () => {

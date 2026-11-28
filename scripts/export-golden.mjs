@@ -1,13 +1,12 @@
-// Compares how the export is captured: Playwright's own calls (page.pdf,
-// setViewportSize and screenshot) against the shared Chrome DevTools Protocol
-// capture (src/export/capture.js), on one game of the built site.
+// Compares how the export is captured: Playwright's own page.pdf against the
+// shared Chrome DevTools Protocol capture (src/export/capture.js), on one game
+// of the built site.
 //
 //   pnpm build
 //   node scripts/export-golden.mjs [game=18Test] [--keep dir]
 //
-// b18 images must be identical pixel for pixel, pdfs must have the same page
-// count and page sizes (and, with pdftoppm installed, the same pages as
-// images). Run it on Linux: fonts and Chromium builds make pixels comparable
+// The pdfs must have the same page count and page sizes (and, with pdftoppm
+// installed, the same pages as images). Run it on Linux: fonts and Chromium builds make pixels comparable
 // on one OS only. Exits 1 on any difference.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -128,7 +127,7 @@ const data = loadExportData();
 const server = startServer(0);
 await new Promise((resolve) => server.once("listening", resolve));
 const base = `http://localhost:${server.address().port}`;
-const browser = await chromium.launch({ args: ["--force-color-profile=srgb"] });
+const browser = await chromium.launch();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "18xx-golden-"));
 const results = [];
 
@@ -136,7 +135,7 @@ const results = [];
 // render mode (the game is given to the page)
 const plain = documents(game, config, { ...data, slug: id });
 const injected = documents(game, config, { ...data, slug: renderSlug(id) });
-const jobsOf = (docs) => exportJobs(game, docs, ["pdf", "b18"]);
+const jobsOf = (docs) => exportJobs(game, docs);
 
 const newPage = async (inject) => {
   const page = await browser.newPage();
@@ -157,18 +156,8 @@ const open = async (page, doc, inject) => {
   }
 };
 
-// What the CLI does today
-const native = async (page, { doc, format }) => {
-  if (format === "pdf") {
-    return page.pdf({ scale: 1.0, preferCSSPageSize: true });
-  }
-  await page.emulateMedia({ media: "print" });
-  await page.setViewportSize({
-    width: doc.capture.viewport.w,
-    height: doc.capture.viewport.h,
-  });
-  return page.screenshot({ omitBackground: true });
-};
+// What Playwright does on its own
+const native = (page) => page.pdf({ scale: 1.0, preferCSSPageSize: true });
 
 const record = (name, ok, detail) => {
   results.push({ name, ok });
@@ -190,32 +179,13 @@ for (const inject of [false, true]) {
   for (const [i, job] of jobs.entries()) {
     const name = `${label} ${job.path}`;
     const old = baseline[i];
-    // Fresh page for the baseline every time: Playwright's viewport size
-    // sticks to the page
+    // Fresh page for the baseline every time
     await open(fresh, old.doc, false);
-    const before = await native(fresh, old);
+    const before = await native(fresh);
     await open(page, job.doc, inject);
     const after = await capture(adapter, job);
 
-    if (job.format === "b18") {
-      const diff = diffPixels(Buffer.from(before), Buffer.from(after));
-      record(
-        name,
-        diff === 0,
-        diff === null ? "size differs" : `${diff} pixels differ`,
-      );
-      if (keep && diff !== 0) {
-        fs.mkdirSync(keep, { recursive: true });
-        fs.writeFileSync(
-          path.join(keep, `before-${path.basename(job.path)}`),
-          before,
-        );
-        fs.writeFileSync(
-          path.join(keep, `after-${path.basename(job.path)}`),
-          after,
-        );
-      }
-    } else {
+    {
       const [a, b] = [pdfPages(before), pdfPages(after)];
       let ok = a.length > 0 && JSON.stringify(a) === JSON.stringify(b);
       let detail = `${a.length} pages`;

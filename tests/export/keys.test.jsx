@@ -119,16 +119,6 @@ describe("export keys", () => {
     ).toBeInTheDocument();
   });
 
-  it("x opens the menu on the b18 pages", async () => {
-    const { user } = renderApp("/games/18Test/b18");
-    await screen.findByRole("heading", { level: 1 }).catch(() => null);
-
-    await user.keyboard("x");
-    expect(
-      await screen.findByRole("menuitem", { name: "Export options" }),
-    ).toBeInTheDocument();
-  });
-
   it("the menu exports the loaded game from another page", async () => {
     const { user } = await renderOnSettings();
 
@@ -259,21 +249,16 @@ describe("export keys", () => {
     ).not.toBeInTheDocument();
   });
 
-  it.for([
-    ["p", "pdf"],
-    ["n", "png"],
-    ["s", "svg"],
-    ["b", "b18"],
-  ])("%s in the menu exports %s", async ([key, format]) => {
+  it("p in the menu exports pdf", async () => {
     const { user } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
 
     await user.keyboard("x");
     await screen.findByRole("menu");
-    await user.keyboard(key);
+    await user.keyboard("p");
 
     await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
-    expect(formatsOf()).toEqual([format]);
+    expect(formatsOf()).toEqual(["pdf"]);
     await waitFor(() =>
       expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
     );

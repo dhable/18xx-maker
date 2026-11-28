@@ -42,20 +42,20 @@ describe("docs previous and next", () => {
     );
   });
 
-  it("puts the svg output between png and Board18", async () => {
-    renderApp("/docs/output/svg");
+  it("has the pdf output last in its group", async () => {
+    renderApp("/docs/output/pdf");
     const nav = await pager();
 
     expect(within(nav).getByRole("link", { name: /Previous/ })).toHaveAttribute(
       "href",
-      "/docs/output/png",
+      "/docs/output/cli",
     );
     expect(within(nav).getByRole("link", { name: /Next/ })).toHaveAttribute(
       "href",
-      "/docs/output/b18",
+      "/docs/games/first-game",
     );
-    expect(await screen.findByTestId("docs-output/svg")).toHaveTextContent(
-      "SVG Output",
+    expect(await screen.findByTestId("docs-output/pdf")).toHaveTextContent(
+      "PDF Output",
     );
   });
 

@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { _electron as electron, expect, test } from "@playwright/test";
 
-import { readPng } from "../src/export/png.js";
+import { pages } from "./export-files.js";
 
 // Exports 18Test from the built Electron app (dist/main, run pnpm build:app
 // first) with its options panel, and checks the files like cli.spec.js does.
@@ -13,15 +13,6 @@ import { readPng } from "../src/export/png.js";
 test.skip(!process.env.E2E_ELECTRON, "set E2E_ELECTRON=1 to run the app");
 
 const main = path.resolve(import.meta.dirname, "../dist/main/index.cjs");
-
-const png = (file) => readPng(new Uint8Array(fs.readFileSync(file)));
-const pages = (file) =>
-  [
-    ...fs
-      .readFileSync(file)
-      .toString("latin1")
-      .matchAll(/\/Type\s*\/Page\b(?!s)/g),
-  ].length;
 
 // Every app gets its own user data, so the route it restores and the recents it
 // lists are never those of an earlier run (or of the app of whoever runs this)
@@ -70,7 +61,7 @@ test.describe("the app exports 18Test", () => {
 
   test.setTimeout(180_000);
 
-  test("writes pdf, png, svg and a Board 18 box from the options panel", async () => {
+  test("writes the pdfs from the options panel", async () => {
     app = await launch();
     // The folder is chosen without a dialog, and what is shown in the file
     // manager is recorded
@@ -89,10 +80,6 @@ test.describe("the app exports 18Test", () => {
     await window.getByRole("menuitem", { name: "Export options" }).click();
 
     const panel = window.getByRole("dialog");
-    await panel.getByRole("checkbox", { name: "PNG images" }).check();
-    await panel.getByRole("checkbox", { name: "SVG images" }).check();
-    await panel.getByRole("checkbox", { name: "Board18 box" }).check();
-
     // Only the background and the map
     const documents = panel.getByRole("group", { name: "Documents" });
     for (const box of await documents.getByRole("checkbox").all()) {
@@ -108,40 +95,16 @@ test.describe("the app exports 18Test", () => {
       timeout: 150_000,
     });
 
-    // Each format has its own folder in the folder of the game, like the CLI
+    // The pdf folder in the folder of the game, like the CLI
     const dir = path.join(out, "18Test");
-    expect(fs.readdirSync(dir).sort()).toEqual([
-      "board18-18test-1.0",
-      "board18-18test-1.0.zip",
-      "pdf",
-      "png",
-      "svg",
+    expect(fs.readdirSync(dir)).toEqual(["pdf"]);
+    expect(fs.readdirSync(path.join(dir, "pdf")).sort()).toEqual([
+      "18test-background.pdf",
+      "18test-map-paginated.pdf",
+      "18test-map.pdf",
     ]);
     expect(pages(path.join(dir, "pdf/18test-map.pdf"))).toBe(1);
     expect(pages(path.join(dir, "pdf/18test-map-paginated.pdf"))).toBe(2);
-    expect(png(path.join(dir, "png/18test-background.png"))).toEqual({
-      width: 2400,
-      height: 3150,
-      pixelsPerMeter: 11811,
-    });
-    expect(png(path.join(dir, "png/18test-map.png")).width).toBe(4275);
-    const svg = fs.readFileSync(path.join(dir, "svg/18test-map.svg"), "utf-8");
-    expect(svg.startsWith("<?xml")).toBe(true);
-    expect(svg).toMatch(/<svg [^>]*width="1320"/);
-    expect(fs.existsSync(path.join(dir, "svg/18test-background.svg"))).toBe(
-      false,
-    );
-
-    const box = path.join(dir, "board18-18test-1.0");
-    expect(png(path.join(box, "18test-1.0/Tokens.png"))).toEqual({
-      width: 60,
-      height: 1080,
-      pixelsPerMeter: null,
-    });
-    expect(
-      JSON.parse(fs.readFileSync(path.join(box, "18test-1.0.json"), "utf-8")),
-    ).toMatchObject({ bname: "18test", version: "1.0" });
-    expect(fs.existsSync(`${box}.zip`)).toBe(true);
 
     // The folder is not shown unless the setting is on
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -332,40 +295,6 @@ test.describe("the app exports 18Test", () => {
       error: "content",
     });
 
-    // An export uses the folder, whatever the page says: the crest is changed
-    // on disk, the page still has the one of the bundled game
-    const crest = fs.readFileSync(
-      path.join(assets, "logos/crest.svg"),
-      "utf-8",
-    );
-    fs.writeFileSync(
-      path.join(assets, "logos/crest.svg"),
-      crest.replace("M20 15h60v35", "M20 16h60v35"),
-    );
-    await window.getByRole("button", { name: "Export" }).click();
-    await window.getByRole("menuitem", { name: "Export options" }).click();
-    const panel = window.getByRole("dialog");
-    await panel.getByRole("checkbox", { name: "PDF documents" }).uncheck();
-    await panel.getByRole("checkbox", { name: "SVG images" }).check();
-    const documents = panel.getByRole("group", { name: "Documents" });
-    for (const box of await documents.getByRole("checkbox").all()) {
-      const label = await box.evaluate((el) => el.nextElementSibling.innerText);
-      if (label !== "Tokens") await box.uncheck();
-    }
-    await panel.getByRole("button", { name: "Choose folder" }).click();
-    await panel.getByRole("button", { name: "Export", exact: true }).click();
-    await expect(window.getByText(/^Exported \d+ files to /)).toBeVisible({
-      timeout: 150_000,
-    });
-
-    const [gameDir] = fs.readdirSync(exportTo);
-    const token = fs.readFileSync(
-      path.join(exportTo, gameDir, "svg/18test-token-2-LBRR.svg"),
-      "utf-8",
-    );
-    expect(token).toContain("M20 16h60v35c0 22-30 35-30 35S20 72 20 50z");
-    expect(token).not.toContain("M20 15h60v35");
-
     await window.evaluate((id) => window.api.deleteGame(id), summary.id);
   });
 
@@ -494,7 +423,7 @@ test.describe("the app exports 18Test", () => {
     const window = await show(app, "#/games/18Test/map");
     await window.getByRole("button", { name: "Export" }).click();
     await window
-      .getByRole("menuitem", { name: "Export game as png images" })
+      .getByRole("menuitem", { name: "Export game as pdf documents" })
       .click();
     await expect
       .poll(() => fs.readdirSync(out, { recursive: true }).length, {

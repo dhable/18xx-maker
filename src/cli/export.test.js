@@ -34,9 +34,6 @@ describe("loadExportData", () => {
   it("loads what the app gets from the bundler", () => {
     const data = loadExportData();
 
-    expect(Object.keys(data.tiles)).toContain("1");
-    expect(Object.keys(data.companyOverrides)).toContain("1830");
-    expect(data.companyOverrides["1830"].companies.length).toBeGreaterThan(0);
     expect(data.layouts.cards).toContain("miniEuroDie");
     expect(data.layouts.tiles).toContain("die");
     expect(data.layouts.tokens.length).toBeGreaterThan(1);
@@ -103,9 +100,7 @@ describe("withBrowser", () => {
 
     expect(result).toBe("http://localhost:1234");
     expect(util.startServer).toHaveBeenCalledWith(0);
-    expect(chromium.launch).toHaveBeenCalledWith({
-      args: ["--force-color-profile=srgb"],
-    });
+    expect(chromium.launch).toHaveBeenCalledWith();
     expect(fake.browser.close).toHaveBeenCalledOnce();
     expect(fake.server.close).toHaveBeenCalledOnce();
   });
@@ -132,7 +127,6 @@ describe("createCapture", () => {
     doc: {
       route: "/games/render:x/map",
       query: { paginated: "true" },
-      capture: { selector: ".printElement", viewport: { w: 5, h: 6 } },
       ...doc,
     },
   });
@@ -174,15 +168,6 @@ describe("createCapture", () => {
     expect(window.__RENDER_INPUT__).toBe(input);
   });
 
-  it("captures a png at the dpi", async () => {
-    await make({ dpi: 150 })(job("png"));
-
-    expect(fake.session.send).toHaveBeenCalledWith(
-      "Emulation.setDeviceMetricsOverride",
-      expect.objectContaining({ deviceScaleFactor: 150 / 96 }),
-    );
-  });
-
   it("fails when the page has nothing to show", async () => {
     fake.page.evaluate.mockResolvedValueOnce("empty");
 
@@ -220,12 +205,6 @@ describe("createCapture", () => {
       "Timed out after 0.02 seconds",
     );
     expect(fake.page.close).toHaveBeenCalledOnce();
-  });
-
-  it("fails an image over the pixel limit", async () => {
-    await expect(make({ maxPixels: 10 })(job("b18"))).rejects.toThrow(
-      "5 x 6 pixels is 0 megapixels",
-    );
   });
 
   it("opens a page for each job that runs at the same time", async () => {

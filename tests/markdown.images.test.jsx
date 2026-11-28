@@ -21,7 +21,7 @@ describe("markdown images", () => {
   });
 
   it("swap UI screenshots with their dark twin by theme", async () => {
-    renderApp("/docs/output/png");
+    renderApp("/docs/output/pdf");
     const pair = await screen.findAllByRole("img", { name: /export button/i });
 
     expect(pair).toHaveLength(2);

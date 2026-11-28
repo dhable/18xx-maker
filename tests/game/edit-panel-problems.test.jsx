@@ -55,7 +55,7 @@ const withoutProblems = () => ({
 
 const dpi = () =>
   screen.findByRole("link", {
-    name: "Open exports.png.dpi in the JSON editor",
+    name: "Open exports.variation in the JSON editor",
   });
 
 describe("edit panel problems tab", () => {
@@ -77,7 +77,7 @@ describe("edit panel problems tab", () => {
     expect(panel).toHaveTextContent("5 found in Broken");
     expect(panel).toHaveTextContent("stock.marekt");
     expect(panel).toHaveTextContent('Did you mean "market"?');
-    expect(panel).toHaveTextContent("exports.png.dpi");
+    expect(panel).toHaveTextContent("exports.variation");
     // No chips, no search: it is not a form
     expect(within(panel).queryByRole("tab")).not.toBeInTheDocument();
     expect(within(panel).queryByRole("searchbox")).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("edit panel problems tab", () => {
     const line =
       gameText(internal(game))
         .split("\n")
-        .findIndex((text) => text.includes('"dpi"')) + 1;
+        .findIndex((text) => text.includes('"variation"')) + 1;
     const link = await dpi();
     expect(link).toHaveAttribute(
       "href",

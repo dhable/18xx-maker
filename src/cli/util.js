@@ -4,8 +4,6 @@ import path from "node:path";
 
 import sirv from "sirv";
 
-import { map } from "ramda";
-
 // A mistake in how the command was used (unknown game, site not built). The
 // CLI exits with code 2 for these.
 export class UsageError extends Error {}
@@ -84,29 +82,8 @@ export const loadGame = (game) => {
   }
 };
 
-// The company override sets by name, like the app has them in src/data
-export const loadCompanyOverrides = () => {
-  const dir = path.join(import.meta.dirname, "../data/companies");
-  return Object.fromEntries(
-    fs
-      .readdirSync(dir)
-      .filter((name) => name.endsWith(".json"))
-      .map((name) => [
-        name.replace(/\.json$/, ""),
-        loadJSON(path.join(dir, name)),
-      ]),
-  );
-};
-
 export const loadSchema = (schema) =>
   loadJSON(path.join(import.meta.dirname, `../schemas/${schema}`));
-
-export const loadTiles = () =>
-  map(
-    (name) =>
-      loadJSON(path.join(import.meta.dirname, `../data/tiles/${name}.json`)),
-    ["yellow", "green", "brown", "gray", "other"],
-  );
 
 export const startServer = (
   port = 9000,

@@ -28,9 +28,6 @@ import TilePage from "@/components/pages/games/TilePage";
 import TilesPage from "@/components/pages/games/TilesPage";
 import TokenPage from "@/components/pages/games/TokenPage";
 import TokensPage from "@/components/pages/games/TokensPage";
-import B18MapPage from "@/components/pages/games/b18/B18MapPage";
-import B18TilesPage from "@/components/pages/games/b18/B18TilesPage";
-import B18TokensPage from "@/components/pages/games/b18/B18TokensPage";
 // Games Routes
 import LoadGamesPage from "@/components/pages/load/LoadGamesPage";
 
@@ -56,9 +53,6 @@ const elementsPages = {
 
 const gamePages = {
   "/games/:slug": <InfoPage />,
-  "/games/:slug/b18/map": <B18MapPage />,
-  "/games/:slug/b18/tiles/:color": <B18TilesPage />,
-  "/games/:slug/b18/tokens": <B18TokensPage />,
   "/games/:slug/background": <BackgroundPage />,
   "/games/:slug/cards": <CardsPage />,
   "/games/:slug/cards/:type/:index": <CardPage />,

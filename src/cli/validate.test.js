@@ -470,20 +470,12 @@ describe("validate", () => {
     it("accepts every option", () => {
       const { code } = run(
         withExports({
-          formats: ["pdf", "png", "svg", "b18"],
           docs: ["map", "tile-manifest"],
           layouts: "current",
           variation: 0,
-          png: { dpi: 300 },
-          cards: { bleed: 12.5 },
-          b18: { version: "2.0", author: "Me" },
         }),
       );
       expect(code).toBe(0);
-    });
-
-    it("accepts svg as the only format", () => {
-      expect(run(withExports({ formats: ["svg"] })).code).toBe(0);
     });
 
     it("accepts a game without them, and with none set", () => {
@@ -495,35 +487,12 @@ describe("validate", () => {
     });
 
     it.each([
-      [
-        { png: { dpi: 301 } },
-        "#/exports/png/dpi",
-        /is 301, but should be 300 at maximum/,
-      ],
-      [
-        { png: { dpi: 0 } },
-        "#/exports/png/dpi",
-        /is 0, but should be 1 at minimum/,
-      ],
-      [{ png: { dpi: 1.5 } }, "#/exports/png/dpi", /integer/i],
-      [
-        { cards: { bleed: 51 } },
-        "#/exports/cards/bleed",
-        /should be 50 at maximum/,
-      ],
-      [
-        { cards: { bleed: -1 } },
-        "#/exports/cards/bleed",
-        /should be 0 at minimum/,
-      ],
-      [{ cards: { color: "red" } }, "#/exports/cards", /color/i],
-      [{ formats: ["gif"] }, "#/exports/formats/0", /one of/i],
-      [{ formats: [] }, "#/exports/formats", /at least 1/i],
+      [{ formats: ["pdf"] }, "#/exports", /formats/i],
+      [{ png: { dpi: 300 } }, "#/exports", /png/i],
+      [{ b18: { version: "1.0" } }, "#/exports", /b18/i],
       [{ docs: ["nothing"] }, "#/exports/docs/0", /one of/i],
       [{ layouts: "some" }, "#/exports/layouts", /one of/i],
       [{ variation: -1 }, "#/exports/variation", /should be 0 at minimum/],
-      [{ b18: { version: "" } }, "#/exports/b18/version", /length/i],
-      [{ b18: { color: "red" } }, "#/exports/b18", /color/i],
       [{ pdf: {} }, "#/exports", /pdf/i],
       [{ paginated: "yes" }, "#/exports/paginated", /boolean/i],
     ])("rejects %j", (exports, pointer, message) => {

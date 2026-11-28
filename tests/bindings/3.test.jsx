@@ -189,14 +189,6 @@ describe("bindings", () => {
       expect(print).not.toHaveBeenCalled();
     });
 
-    it("p does not print on b18", async () => {
-      const { user } = renderApp("/games/18Test/b18/map");
-      await screen.findByTestId("game-18Test-b18-map");
-
-      await user.keyboard("p");
-      expect(print).not.toHaveBeenCalled();
-    });
-
     it("p outside a game still opens positioning", async () => {
       const { user, router } = renderApp("/");
       await screen.findByTestId("home");

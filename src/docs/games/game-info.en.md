@@ -148,7 +148,7 @@ Types](/docs/games/types#the-presidents-share):
 | `info.publisher`, `links`                 | Info page, game list                      |
 | `info.currency`                           | Every price and revenue                   |
 | `info.background`, `numberCards`          | Number cards, background page             |
-| `info.marketTokens`, `extraStationTokens` | Tokens page, Board18 box                  |
+| `info.marketTokens`, `extraStationTokens` | Tokens page                               |
 | `players`                                 | Info page (player range), privates, map   |
 | `bank`, `capital`, `certLimit`            | Players table on the map                  |
 | `turns`                                   | Charters                                  |

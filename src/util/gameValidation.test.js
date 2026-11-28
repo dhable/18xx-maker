@@ -11,7 +11,6 @@ import {
   readablePointer,
   removedPointers,
   shorten,
-  tileColorIssues,
   trainReferenceIssues,
   validateGame,
 } from "@/util/gameValidation";
@@ -126,8 +125,8 @@ describe("gameValidation", () => {
       {
         severity: "error",
         code: "type",
-        pointer: "exports.png.dpi",
-        params: { expected: "integer", found: "string", value: '"300"' },
+        pointer: "exports.variation",
+        params: { expected: "integer", found: "string", value: '"1"' },
       },
       {
         severity: "error",
@@ -619,38 +618,6 @@ describe("gameValidation", () => {
         "custom/star",
       ]);
       expect(await validateGame(games["18Test"])).toEqual([]);
-    });
-  });
-
-  describe("tile colors", () => {
-    it("warns about a tile color the Board18 export uses for its images", () => {
-      expect(
-        tileColorIssues({
-          tiles: {
-            E: { color: "map" },
-            F: { color: "Market" },
-            G: { color: "yellow" },
-            57: 1,
-          },
-        }),
-      ).toEqual([
-        {
-          severity: "warning",
-          code: "reserved-tile-color",
-          pointer: "tiles.E.color",
-          params: { tile: "E", color: "map" },
-        },
-        {
-          severity: "warning",
-          code: "reserved-tile-color",
-          pointer: "tiles.F.color",
-          params: { tile: "F", color: "Market" },
-        },
-      ]);
-    });
-
-    it("finds nothing without tiles", () => {
-      expect(tileColorIssues({})).toEqual([]);
     });
   });
 

@@ -315,12 +315,11 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-  # The eight real export paths, {CLI, app} x {pdf, png, svg, b18}, on the built site
-  # and the built app with no mocks. To require them, require the three
-  # "Export Linux", "Export Mac" and "Export Windows" checks. They are split in
-  # two shards by spec file: export.spec.js compares the app with the CLI, so
-  # it has to stay in one run, cli.spec.js is the other half of the time and
-  # cli.2.spec.js (the rest of the CLI tests) evens the two out.
+  # The real export paths, CLI and app (pdf only), on the built site and the
+  # built app with no mocks. To require them, require the three "Export Linux",
+  # "Export Mac" and "Export Windows" checks. They are split in two shards by
+  # spec file: export.spec.js runs the app and the CLI, so it has to stay in one
+  # run, and cli.spec.js is the other half of the time.
   export-linux:
     name: Export Linux Shard ${{ matrix.export.name }}
     needs: pr-body
@@ -332,7 +331,7 @@ jobs:
           - name: 1
             files: cli.spec.js
           - name: 2
-            files: cli.2.spec.js electron.spec.js export.spec.js
+            files: electron.spec.js export.spec.js
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -405,7 +404,7 @@ jobs:
           - name: 1
             files: cli.spec.js
           - name: 2
-            files: cli.2.spec.js electron.spec.js export.spec.js
+            files: electron.spec.js export.spec.js
     steps:
       - name: Checkout
         uses: actions/checkout@v7

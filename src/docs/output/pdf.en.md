@@ -15,9 +15,8 @@ click on the export button:
 ![Toolbar of a game page in a web browser with the print button circled](/images/print-button-light.png "In a web browser the same spot shows the print button.")
 
 This will expose a menu with export options: export the full game as PDF
-documents, as PNG images, as SVG images or as a Board18 box. Exporting this way
-_will_ respect any config options you have set in the app. The _Export options_
-entry opens a panel where you choose the formats (PDF, PNG, SVG and Board18), the
+documents. Exporting this way _will_ respect any config options you have set in
+the app. The _Export options_ entry opens a panel where you choose the
 documents, if every layout of a sheet is exported and the folder, then exports them all at once. The panel starts with
 the options of the game's `exports` field if it has one (see [Export
 options](/docs/games/exports)), and what you change there wins. Press _Cancel export_ in
@@ -26,7 +25,7 @@ the panel to stop an export that is running; the files that are done stay.
 If you choose to export a full game you are asked to pick a folder, and the app
 remembers it: the next export opens in the same folder (or in the default one if
 it no longer exists). The files go in a folder named after the game id, with a
-folder for each of `pdf`, `png` and `svg` in it, the same as the command line.
+`pdf` folder in it, the same as the command line.
 When the export is complete the app will open the resulting folder if the
 _Open the folder after exporting_ setting is on.
 
@@ -40,7 +39,7 @@ _Open the folder after exporting_ setting is on.
 You can output straight to PDF files by running:
 
 ```bash
-pnpm build && pnpm maker export <game> --format pdf
+pnpm build && pnpm maker export <game>
 ```
 
 where `<game>` is the id of a bundled game, or the path to a game file (it is
@@ -48,7 +47,7 @@ checked against the game schema first, and the folder is named after the file).
 For example, here is me printing 1889:
 
 ```bash
-pnpm build && pnpm maker export 1889 --format pdf
+pnpm build && pnpm maker export 1889
 ```
 
 The map, market, par and revenue pdfs also come as a paginated pdf (`-paginated`)
@@ -76,7 +75,7 @@ the [config](?config=true) panel and use "Download config.json" (or copy the jso
 found at the bottom) into a file, then pass it with `--config`:
 
 ```bash
-pnpm maker export 1889 --format pdf --config my-config.json
+pnpm maker export 1889 --config my-config.json
 ```
 
 A config in `src/config.json` is used too, with `--config` on top of it.
@@ -103,8 +102,7 @@ render
         └── shikoku-1889-tokens.pdf
 ```
 
-Each format has its own folder in the game folder: PDFs are in `pdf`, PNGs
-in `png` and SVGs in `svg`. The files are named after the game's title (the same names the app uses), the
+The PDFs are in the `pdf` folder of the game folder. The files are named after the game's title (the same names the app uses), the
 folder after the game id you typed. PDFs are printed with their backgrounds,
 like the app does. The command exits with code 1 if some
 documents could not be printed (the others are still written) and with code 2
@@ -113,7 +111,7 @@ if it was used wrong, a game does not exist or the site has not been built.
 If you want to build all games at once you can run:
 
 ```bash
-pnpm build && pnpm maker export --all --format pdf
+pnpm build && pnpm maker export --all
 ```
 
 ## Print Scale
@@ -124,9 +122,8 @@ percentage from 50 to 200. 100 is the real size, 95 prints everything 5% smaller
 and 105 prints everything 5% bigger, in both directions. The paper size and
 margins stay the same, so the sheets are laid out again: at a smaller scale more
 tiles, tokens or cards fit on a page, at a bigger scale fewer do. It scales what
-you see in the app and in your browser's print menu. Exports (PDF, PNG, SVG and
-Board18, from the app or the command line) always use the real size and ignore
-it, and so do the Board18 pages. It is a setting of your printer, so a game file
+you see in the app and in your browser's print menu. Exports (from the app or
+the command line) always use the real size and ignore it. It is a setting of your printer, so a game file
 cannot set it.
 
 A few things have a fixed width of 8 inches and do not follow the scale when it
@@ -153,4 +150,4 @@ a printer that moves the page between sides is not corrected.
 Duplex needs the free cards layout, the die layouts ignore it, and `long` prints
 on portrait pages. The pins of a page of backs are on the other side. It is a setting of
 your printer, so a game file cannot set it, and the PDF export of the cards
-follows it too. The PNG export of cards stays fronts only.
+follows it too.

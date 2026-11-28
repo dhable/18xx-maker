@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
-import { basename, dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { app, dialog, ipcMain, shell } from "electron";
 
@@ -10,7 +10,6 @@ import { createExportIpc, fromMainWindow } from "#export/ipc";
 import { createPool } from "#export/pool";
 import { createExportService } from "#export/service";
 import { createFileSink } from "#export/sink";
-import { writeZip } from "#export/zip";
 import { exportOf, openCaptureWindow } from "./capture.js";
 import {
   clearExportFolder,
@@ -47,12 +46,6 @@ const openPool = (input) => {
   };
 };
 
-const SAVE_FILTERS = {
-  pdf: { name: "PDF Document", extensions: ["pdf"] },
-  png: { name: "PNG Image", extensions: ["png"] },
-  svg: { name: "SVG Image", extensions: ["svg"] },
-};
-
 const isDirectory = (folder) => {
   try {
     return fs.statSync(folder).isDirectory();
@@ -62,20 +55,6 @@ const isDirectory = (folder) => {
 };
 
 const dialogs = {
-  saveFile: async ({ title, name, format }) => {
-    const { filePath, canceled } = await dialog.showSaveDialog(
-      getMainWindow(),
-      {
-        title,
-        defaultPath: name,
-        filters: [SAVE_FILTERS[format] || SAVE_FILTERS.png],
-      },
-    );
-    return canceled || !filePath
-      ? undefined
-      : { out: dirname(filePath), name: basename(filePath) };
-  },
-
   chooseFolder: async (title = "Select directory") => {
     // The folder of the last export, unless it is gone
     const saved = getExportFolder();
@@ -96,7 +75,6 @@ const service = createExportService({
   dialogs,
   openPool,
   createSink: createFileSink,
-  zip: writeZip,
   // The images of a game file come from its folder, never from the page
   assetsOf: folderAssets.ofRequest,
   // Only when the user turned on the setting: the file manager reuses an open

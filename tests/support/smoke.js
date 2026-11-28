@@ -40,17 +40,6 @@ export const parts = [
   page("tokens", "-tokens", (g) => !!g.companies || !!g.tokens),
 ];
 
-// B18 tiles and tokens do not redirect, so are only tested with data
-export const b18 = [
-  page("b18/map", "-b18-map", (g) => !!g.map),
-  ...["yellow", "green", "brown"].map((color) =>
-    page(`b18/tiles/${color}`, "-b18-tiles", (g) => !!g.tiles, {
-      redirects: false,
-    }),
-  ),
-  page("b18/tokens", "-b18-tokens", always, { redirects: false }),
-];
-
 // Single element pages. The card page throws for a card that does not exist,
 // so only the card types a game has are tested (index 0 is the first of each)
 const card = (type, has) =>
@@ -73,7 +62,7 @@ export const single = [
   page("history", "-history", always, { redirects: false }),
 ];
 
-export const groups = { b18, parts, single };
+export const groups = { parts, single };
 
 export const findGame = (slug) =>
   Object.values(games).find((g) => g.meta.slug === slug);
@@ -98,7 +87,6 @@ const knownConsole = {
       return [
         slug,
         {
-          "b18/map": patterns,
           info: patterns,
           map: patterns,
           "map?paginated=true": patterns,

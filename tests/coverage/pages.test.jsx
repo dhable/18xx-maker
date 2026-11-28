@@ -5,7 +5,6 @@ import RoundTracker from "@/components/RoundTracker";
 import Charters from "@/components/pages/games/ChartersPage";
 import TileManifest from "@/components/pages/games/TileManifestPage";
 import TileSheet from "@/components/pages/games/TilesPage";
-import B18Tiles from "@/components/pages/games/b18/B18TilesPage";
 
 import { games } from "@/data";
 import defaults from "@/defaults.json";
@@ -278,47 +277,6 @@ describe("round tracker", () => {
     // Small rounds are a third of the size instead of half
     const outlines = all(svg, "circle[fill='none']");
     expect(outlines.map((c) => c.getAttribute("r"))).toEqual(["30", "20"]);
-  });
-});
-
-describe("b18 tiles", () => {
-  const renderB18 = (info = {}) =>
-    mountElement(<B18Tiles />, {
-      game: {
-        ...withTiles({
-          1: { color: "yellow", rotations: [0, 120] },
-          2: { color: "yellow", rotations: 2 },
-          3: { color: "green" },
-        }),
-        info: { ...games["18Test"].info, ...info },
-      },
-      path: "/games/:slug/b18/tiles/:color",
-      url: "/games/test/b18/tiles/yellow",
-    });
-
-  it("draws the listed or counted rotations of each tile in a color", async () => {
-    const { root } = await renderB18();
-    const tiles = all(root, ".tile");
-    expect(tiles.map((t) => t.className)).toEqual([
-      "tile tile-1",
-      "tile tile-2",
-    ]);
-    // Vertical maps turn every rotation by 30
-    expect(
-      tiles.map((t) => attr(t, "svg > g[transform^='rotate']", "transform")),
-    ).toEqual([
-      ["rotate(30)", "rotate(150)"],
-      ["rotate(30)", "rotate(90)"],
-    ]);
-    expect(one(root, ".b18")).toHaveStyle({ width: "300px" });
-  });
-
-  it("keeps rotations and widens tiles on horizontal maps", async () => {
-    const { root } = await renderB18({ orientation: "horizontal" });
-    const svg = one(root, ".tile svg");
-    expect(svg).toHaveStyle({ width: "116px" });
-    expect(svg).toHaveAttribute("viewBox", "-87.6025 -76 175.205 152");
-    expect(one(svg, "g")).toHaveAttribute("transform", "rotate(0)");
   });
 });
 
