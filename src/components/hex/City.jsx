@@ -1,4 +1,4 @@
-import { useColor } from "@/components/Color";
+import { isColor, useColor } from "@/components/Color";
 import ArcText, { CAP_HEIGHT } from "@/components/hex/ArcText";
 import { useHexFonts } from "@/components/hex/fonts";
 
@@ -67,11 +67,12 @@ const Half = ({ label, name, colors, fonts }) => (
 // the name on both sides of the circle. The light scheme has a white border
 // and cream label boxes, the dark scheme dark ones.
 const City = ({ city, name }) => {
-  const { c, t } = useColor();
+  const { colors: theme, c, t } = useColor();
   const fonts = useHexFonts();
   const dark = city.scheme === "dark";
 
-  const goods = c(city.color) ?? c("ink");
+  // A goods color that is no color is drawn in ink
+  const goods = isColor(theme, city.color) ? c(city.color) : c("ink");
   const cream = c("cream");
   const ink = c("ink");
   const white = c("white");

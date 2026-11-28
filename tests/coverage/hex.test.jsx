@@ -162,6 +162,11 @@ describe("hex cities", () => {
     expect(all(svg, "rect")).toHaveLength(0);
   });
 
+  it("draws a goods color that is no color in ink", async () => {
+    const svg = await drawHex({ city: { color: "plaid" } });
+    expect(polygons(svg)[2]).toHaveAttribute("fill", aos.ink);
+  });
+
   it("covers the terrain glyph", async () => {
     const svg = await drawHex({
       terrain: "mountain",

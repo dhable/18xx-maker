@@ -140,6 +140,24 @@ describe("map hexsides", () => {
   });
 });
 
+describe("a map with mistakes", () => {
+  it("draws the rest of the map", async () => {
+    const svg = await drawSvg(<MapView />, {
+      game: withMap({
+        hexes: [...hexes, { hexes: "A5" }],
+        hexsides: [{ hex: 5, sides: [1] }, { hex: "A1", sides: 1 }, null],
+      }),
+    });
+    expect(all(svg, "polygon").length).toBeGreaterThan(0);
+  });
+
+  it("draws a copy of a map that is not there as its own hexes", async () => {
+    const game = withMap([{ copy: 3, hexes }]);
+    const svg = await drawSvg(<MapView variation={0} />, { game });
+    expect(all(svg, "polygon").length).toBeGreaterThan(0);
+  });
+});
+
 describe("map layers", () => {
   it("draws all fills under all outlines under the rivers and the cities", async () => {
     const svg = await drawSvg(<MapView />);

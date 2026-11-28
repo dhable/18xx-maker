@@ -12,14 +12,16 @@ export const HEXSIDE_WIDTH = 0.024;
 const Hexsides = ({ data }) => {
   const { c } = useColor();
 
-  return (data.hexsides || []).flatMap((hexside, i) => {
-    const coords = toCoords(hexside.hex ?? "");
+  const hexsides = Array.isArray(data.hexsides) ? data.hexsides : [];
+  return hexsides.flatMap((hexside, i) => {
+    const coords =
+      typeof hexside?.hex === "string" ? toCoords(hexside.hex) : null;
     if (!coords) return [];
     const [x, y] = coords;
     const cx = data.hexX(x, y);
     const cy = data.hexY(x, y);
     const at = ([px, py]) => `${cx + px * data.scale} ${cy + py * data.scale}`;
-    const d = (hexside.sides || [])
+    const d = (Array.isArray(hexside.sides) ? hexside.sides : [])
       .filter(isSide)
       .map((side) => {
         const [a, b] = sideCorners(side);

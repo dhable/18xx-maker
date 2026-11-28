@@ -46,21 +46,23 @@ const Map = ({ name, game, config, variation }) => {
 
   // Every hex on the map, once per coordinate
   const placed = data.hexes.flatMap((hex, h) =>
-    (hex.hexes || []).map(toCoords).flatMap((xy, i) => {
-      if (!xy) return [];
-      const [x, y] = xy;
-      const coord = `${toAlpha(y)}${x}`;
-      const halves = data.trimHalves(x, y);
-      return [
-        {
-          hex,
-          coord,
-          key: `${name}-${hex.variation}-${h}-${i}-${coord}`,
-          transform: `translate(${data.hexX(x, y)} ${data.hexY(x, y)}) scale(${data.scale})`,
-          clip: halves.length > 0 ? halvesPolygon(halves) : undefined,
-        },
-      ];
-    }),
+    (Array.isArray(hex.hexes) ? hex.hexes : [])
+      .map(toCoords)
+      .flatMap((xy, i) => {
+        if (!xy) return [];
+        const [x, y] = xy;
+        const coord = `${toAlpha(y)}${x}`;
+        const halves = data.trimHalves(x, y);
+        return [
+          {
+            hex,
+            coord,
+            key: `${name}-${hex.variation}-${h}-${i}-${coord}`,
+            transform: `translate(${data.hexX(x, y)} ${data.hexY(x, y)}) scale(${data.scale})`,
+            clip: halves.length > 0 ? halvesPolygon(halves) : undefined,
+          },
+        ];
+      }),
   );
 
   const clipped = placed.filter((p) => p.clip);

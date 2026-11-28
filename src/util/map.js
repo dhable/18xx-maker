@@ -196,7 +196,10 @@ export const getMapHexes = (game, variation) => {
           reject((coord) => (gameMap.remove || []).includes(coord), hex.hexes),
           hex,
         ),
-      map(assoc("variation", gameMap.copy), game.map[gameMap.copy].hexes),
+      map(
+        assoc("variation", gameMap.copy),
+        game.map[gameMap.copy]?.hexes || [],
+      ),
     );
     hexes = concat(copied, hexes);
   }
@@ -216,7 +219,7 @@ export const getMapHexsides = (game, variation) => {
   if (!gameMap) return [];
   const own = gameMap.hexsides || [];
   return gameMap.copy !== undefined
-    ? concat(game.map[gameMap.copy].hexsides || [], own)
+    ? concat(game.map[gameMap.copy]?.hexsides || [], own)
     : own;
 };
 
@@ -230,7 +233,7 @@ export const FRAME = { sheet: 0.15, title: 0.45, pad: 0.25 };
 const hasFrame = (game, gameMap) => {
   const frame =
     gameMap.frame ??
-    (gameMap.copy !== undefined ? game.map[gameMap.copy].frame : undefined);
+    (gameMap.copy !== undefined ? game.map[gameMap.copy]?.frame : undefined);
   return frame !== false;
 };
 
@@ -262,7 +265,7 @@ export const getMapData = (game, coords, hexWidth, variation) => {
   // A copied map keeps the trimmed edges of the map it copies, any of them can
   // be set again (to false to put the half back)
   const trimmed = {
-    ...(gameMap.copy !== undefined ? game.map[gameMap.copy].trim : {}),
+    ...(gameMap.copy !== undefined ? game.map[gameMap.copy]?.trim : {}),
     ...gameMap.trim,
   };
   const trim = {
