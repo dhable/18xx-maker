@@ -15,7 +15,7 @@
 //   --vs <dir>        also render this site (a build of main, for example) and
 //                     write a before/after image with both side by side
 //
-// The page is <game>/<page>, e.g. `pnpm shot 18Test tokens --sel "g:has(> circle)"`.
+// The page is <game>/<page>, e.g. `pnpm shot 18Test map --sel "g:has(> circle)"`.
 // Print output is rendered with the en-US locale and the same fonts as the
 // docs images, so shots are comparable on one machine, not across machines.
 import { spawn } from "node:child_process";

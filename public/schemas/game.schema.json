@@ -244,7 +244,7 @@
         },
         "publisher": {
           "type": "string",
-          "description": "Id of the publisher (see src/data/publishers), shown on the game info page and in the game list",
+          "description": "The publisher of the game, shown as text on the game info page and in the game list",
           "x-widget": "publisher"
         },
         "extraTotalHeight": {

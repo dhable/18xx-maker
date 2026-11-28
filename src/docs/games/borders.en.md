@@ -1,10 +1,9 @@
 # Map Borders and Lines
 
-On maps defining borders in each hex was very inefficient and time consuming. I
-also didn't like the way it looked, so a new method for borders is available on
-maps. The old method should still be used for tiles that needed borders. This
-also allows you to draw any arbitrary width lines over your map. This can be
-used for rivers and other things.
+Borders and lines are drawn over the whole map instead of inside one hex, so a
+river or a mountain range can follow hex edges and corners across many hexes.
+They can have any width. The `borders` of a single hex are described at the
+end of this page.
 
 ## Coords
 
@@ -26,7 +25,7 @@ mixed in a single border:
 
 ## Example
 
-Here are two of the rivers from the 1867 map (the full map has more):
+Here are two rivers along the edges of a few hexes:
 
 ![Two blue river borders drawn along the edges of beige map hexes](/images/borders-example.png "Borders follow hex edges and corners instead of belonging to a single hex.")
 
@@ -90,11 +89,11 @@ you can set an `offset` that helps you position the dashes to be pretty, and
 `dashArray` to set the dash length. `dashArray` only works on `borders`, not on
 `lines`.
 
-## Tile borders
+## Hex borders
 
-The `borders` of a tile draw a colored line along one `side` of the hex. Set
+The `borders` of a hex draw a colored line along one `side` of the hex. Set
 `strokeWidth` for the thickness of the line (the default is 10). The `width` of
-a tile border is only the dash length of a `dashed` border, so keep the dashes
+a hex border is only the dash length of a `dashed` border, so keep the dashes
 longer than the thickness.
 
 ```json

@@ -2,7 +2,7 @@
   "schema.game.map.borderTexts.items.circle": "Radius of a circle behind the text.",
   "schema.game.map.borders.items.border": "false draws no border.",
   "schema.game.mapCoord": "A place on the map: a hex and a point (A1p1), a side (A1s1), an angle and percent (A1a30p0.5), or an offset from the middle (A1x10y-5).",
-  "schema.game.info.publisher": "Id of the publisher (see src/data/publishers), shown on the game info page and in the game list",
+  "schema.game.info.publisher": "The publisher of the game, shown as text on the game info page and in the game list",
   "schema.game.info.currency": "The currency format string must contain a # character",
   "schema.game.info.valueFontFamily": "Font family of the values on the map.",
   "schema.game.info.valueFontWeight": "Font weight of the values on the map.",

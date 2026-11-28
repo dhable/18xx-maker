@@ -1,62 +1,10 @@
 # Tiles and Hexes
 
-A game file draws hexes in two places: `tiles` are the tiles players lay and
-`map` is the board they are laid on. Both use the same hex definition, so
-everything on this page about the content of a hex (`color`, `track`, `cities`,
-...) works in both. The fields are in the
-[game schema](https://18xx-maker.com/schemas/game.schema.json) and in the
-[tiles schema](https://18xx-maker.com/schemas/tiles.schema.json). The edit
-panel can draw and edit hexes and tiles for you, see the
-Hex Editor.
-
-## Tiles
-
-`tiles` is an object. Each key is a tile id and the value says how many there
-are and, when the tile is not one that 18xx Maker already knows, what it looks
-like. Ids can be numbers or letters (`57`, `T1`, `DB801`). There are four forms:
-
-```json
-{
-  "tiles": {
-    "1": 1,
-    "2": { "tile": "57", "quantity": 2 },
-    "26|T2": 1,
-    "63": { "quantity": 2, "print": 3, "rotations": 3 },
-    "T1": {
-      "quantity": 1,
-      "color": "offboard",
-      "track": [{ "type": "offboard", "side": 1 }]
-    }
-  }
-}
-```
-
-- **A number** is the quantity of a generic tile. The tile comes from the
-  generic tiles listed on Elements > Tiles.
-- **`tile`** makes the id an alias of another tile. Here `2` is drawn like `57`
-  and there are two of them.
-- **`id|extra`** is a second copy of the generic tile `id` with a label. The
-  part after the `|` is printed small beside the tile number, so `26|T2` is tile
-  26 marked T2. The tile is still looked up by the part before the `|`.
-- **An object with a `color`** is a full definition of a tile of your own. It
-  takes the same fields as a hex, so a tile can have track, cities, towns,
-  values, labels and everything in the [element table](#elements) below.
-- **An object without a `color`** starts from the generic tile with that id
-  and changes or adds fields, for example `quantity`, `print` or `rotations`.
-
-The fields that are about printing a tile rather than drawing it:
-
-| Field            | What it does                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `quantity`       | How many of the tile exist, and how many are printed on the tile sheets and listed on the tile manifest.                          |
-| `print`          | When set and not 0 it is used instead of `quantity` for the sheets, the manifest and the statistics, for example to print spares. |
-| `group`          | Sheets group tiles by color and gauge. `group` sets a name of your own, and `individual` keeps the tile apart from the others.    |
-| `clipPath`       | `false` prints the tile without the bleed outline, for tiles with fancy borders or other bleed issues.                            |
-| `stripeRotation` | The angle of the stripes of a striped color such as `yellow/blue`.                                                                |
-
-The tiles are printed on the tile sheets (see the `tiles` options on the config
-page for the layout, the width and the gaps) and listed, with their quantities,
-on the tile manifest.
+The `map` of a game file is a board of hexes. This page is about what a hex
+holds (`color`, `track`, `cities`, ...) and how the map is put together. The
+fields are in the [game schema](https://18xx-maker.com/schemas/game.schema.json),
+and the hex definition it uses is in
+[tiles.defs.json](https://18xx-maker.com/schemas/tiles.defs.json).
 
 ## Hexes of the Map
 
@@ -79,10 +27,12 @@ applies to, so one definition can paint many hexes:
 }
 ```
 
-Besides `hexes` the map takes the settings of the things drawn over it:
-`borders`, `borderTexts` and `lines` (see [Borders and Lines](/docs/games/borders)),
-`roundTracker`, `movement`, `market` and `players`. These are the parts of the
-map that are not hexes, see the schema for each.
+Besides `hexes` the map takes the things drawn over it: `borders`,
+`borderTexts` and `lines`, see [Borders and Lines](/docs/games/borders).
+
+A hex definition can also set `stripeRotation`, the angle of the stripes of a
+striped color such as `yellow/blue`, and `rotation`, which turns everything on
+the hex.
 
 ### Half Hexes and Trimmed Maps
 
@@ -92,7 +42,7 @@ cut itself gets none). The directions are those of the page. On a map with
 pointy hexes `top` and `bottom` cut through the middle of two sides, `left` and
 `right` from corner to corner; on a map with `"orientation": "horizontal"` it
 is the other way round. Only the hex is cut: things drawn past its edge, like
-its id, a name or a route bonus, are not. Tiles ignore `half`.
+its id, a name or a route bonus, are not.
 
 `trim` on the map cuts half a row or column off the edges of the map, for a map
 that goes on on another board. It takes `top`, `bottom`, `left` and `right`,
@@ -157,13 +107,12 @@ These fields of a hex draw something on it. Every one takes a list. They can be
 [positioned](/docs/games/positioning) the same way (with `angle`, `percent`,
 `mid`, `side` and so on), and by default 18xx Maker places them for you. Borders
 at the edges of hexes and the borders of the map are in
-[Borders and Lines](/docs/games/borders). The
-Atoms page draws an example of every one.
+[Borders and Lines](/docs/games/borders).
 
 | Element                                 | What it draws                                                                                     |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `track`                                 | Track between sides of the hex: `sharp`, `gentle`, `straight` and others, in the gauge you choose |
-| `cities`                                | Cities, with their size, and the companies whose home they are                                    |
+| `cities`                                | Cities, with their size, and the companies whose home they are (a white token with the name)      |
 | `towns`                                 | Towns (the small dits)                                                                            |
 | `centerTowns`                           | A town in the middle of a piece of track                                                          |
 | `mediumCities`                          | A city between a town and a city in size                                                          |
@@ -191,8 +140,6 @@ field has a description there.
 
 ## Examples
 
-`src/data/games/18Test.json` is the fixture game and has an example of every
-form of `tiles` and of the elements above. The generic tiles are in
-`src/data/tiles`, and are good models for a tile of your own.
-[Your First Game](/docs/games/first-game) shows a small game with a map and
-tiles.
+`src/data/games/18Test.json` is the fixture game and has an example of the
+elements above. [Your First Game](/docs/games/first-game) shows a small game
+with a map.

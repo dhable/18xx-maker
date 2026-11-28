@@ -28,7 +28,7 @@ node ./bin/maker.js help
 | ------------------------- | ------------------------------------------- |
 | `compile`                 | compile JSON files                          |
 | `validate <files...>`     | validate any 18xx Maker JSON file or schema |
-| `export [options] [game]` | create the PDF files of a game              |
+| `export [options] [game]` | create the PDF files of the map of a game   |
 | `print [options] [game]`  | alias of `export` for a bundled game        |
 | `help [command]`          | get help on any command                     |
 
@@ -40,7 +40,7 @@ pnpm maker help
 
 # Individual command help
 pnpm maker help compile
-pnpm maker help compile schemas
+pnpm maker help compile publish
 pnpm maker help export
 
 # ... etc
@@ -48,25 +48,27 @@ pnpm maker help export
 
 ## Export
 
-`export` builds the PDF files of a game. It needs the built site (`pnpm build`)
-and puts the files in `render/<game>/pdf`.
+`export` builds the PDF files of the map of a game. It needs the built site
+(`pnpm build`) and puts the files in `render/<game>/pdf`.
 
 ```shell
 pnpm maker export <game|path.json>
 ```
 
-| Option                | Use                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `--docs <pages>`      | only these pages: `map,tiles,cards`                                                                                      |
-| `--layouts <layouts>` | `all`: a sheet for every layout of the cards, tiles and tokens, or `current`                                             |
-| `--variation <n>`     | only this map variation, `all` for every one                                                                             |
-| `--config <file>`     | a config file on top of `src/config.json` (the settings to change)                                                       |
-| `--assets <folder>`   | the folder with the custom images (`icons`, `logos` and `trains` folders), default `<game>.assets` next to the game file |
-| `--no-assets`         | do not use custom images                                                                                                 |
-| `-o, --out <folder>`  | the folder that holds the game folders, default `render`                                                                 |
-| `-j, --jobs <n>`      | files captured at the same time, default 1                                                                               |
-| `-a, --all`           | every bundled game                                                                                                       |
-| `-d, --debug`         | serve the site on port 9000 and wait, to look at pages                                                                   |
+| Option               | Use                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `--variation <n>`    | only this map variation, `all` for every one                                                                             |
+| `--config <file>`    | a config file on top of `src/config.json` (the settings to change)                                                       |
+| `--assets <folder>`  | the folder with the custom images (`icons`, `logos` and `trains` folders), default `<game>.assets` next to the game file |
+| `--no-assets`        | do not use custom images                                                                                                 |
+| `-o, --out <folder>` | the folder that holds the game folders, default `render`                                                                 |
+| `-j, --jobs <n>`     | files captured at the same time, default 1                                                                               |
+| `-a, --all`          | every bundled game                                                                                                       |
+| `-d, --debug`        | serve the site on port 9000 and wait, to look at pages                                                                   |
+
+The map is one pdf per map variation, and a paginated one (`-paginated`) when it
+does not fit on one page of the paper. For 18Test that is
+`render/18Test/pdf/18test-map.pdf`.
 
 Custom images (SVG icons and logos, PNG train images) used in a game as
 `custom/<name>` are read from the folder `<game>.assets` next to the game file
@@ -84,37 +86,28 @@ applies when `allowGameConfig` is set in the `--config` file or `src/config.json
 
 ### Options in the game file
 
-Every option of the table but `--config`, `--out`, `--jobs`, `--all` and
-`--debug` can be set in the game file, in its optional top level `exports`
+`--variation` can be set in the game file, in its optional top level `exports`
 field. The game schema checks it (`pnpm validate`, `maker validate`, and
 `export` before it exports a game file).
 
 ```json
 {
   "exports": {
-    "docs": ["map", "cards"],
-    "layouts": "all",
     "variation": 1
   }
 }
 ```
 
-| `exports`   | Flag          | Values                                         |
-| ----------- | ------------- | ---------------------------------------------- |
-| `docs`      | `--docs`      | a list of pages (`map`, `tiles`, `cards`, ...) |
-| `layouts`   | `--layouts`   | `all` or `current`                             |
-| `variation` | `--variation` | a map variation, 0 or more                     |
+| `exports`   | Flag          | Values                     |
+| ----------- | ------------- | -------------------------- |
+| `variation` | `--variation` | a map variation, 0 or more |
 
-The value of an option, lowest to highest: the built in default, the `exports`
-of the game file, then your own choice: the flag and the `export.allLayouts` of
-the config you give with `--config` (for `layouts`). They are merged option by
-option, so `--layouts all` does not drop the `docs` of the game. A flag has no
-default of its own: a flag you leave out is the value of the game file. To go
-against the game file, give the flag with another value: `--layouts current`
-for `"layouts": "all"`, `--variation all` for a `variation`, `--docs` with the
-pages you want. An `exports` that does not pass the schema (an unknown page) is
-an error with exit code `2`. See the in-app page Export Options
-(`src/docs/games/exports.en.md`) for more.
+The value, lowest to highest: the built in default (every variation), the
+`exports` of the game file, then the flag. A flag has no default of its own: a
+flag you leave out is the value of the game file. To go against the game file,
+give the flag with another value: `--variation all` for a `variation`. An
+`exports` that does not pass the schema is an error with exit code `2`. See the
+in-app page Export Options (`src/docs/games/exports.en.md`) for more.
 
 A game is the id of a bundled game or the path of a game file. A file must pass
 the game schema (the same check as `validate`) and its name is its id. The game

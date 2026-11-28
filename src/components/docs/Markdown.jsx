@@ -20,7 +20,7 @@ import rehypeHeadingIds from "@/util/headingIds";
 const clean = dissoc("node");
 
 // Images sit inline and left aligned (Tailwind would make them blocks). A page
-// can float them with its own className (see Home). An image with a title
+// can float them with its own className. An image with a title
 // becomes a figure: the title is its caption and the alt text stays the alt.
 // A screenshot of the UI named `<name>-light.png` has a `<name>-dark.png`
 // twin, and the one matching the current theme is shown.

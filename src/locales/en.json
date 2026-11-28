@@ -159,10 +159,6 @@
         "title": "Your First Game",
         "description": "A tour of a game file"
       },
-      "pages": {
-        "title": "Game Pages",
-        "description": "Which pages a game makes and how to set them up"
-      },
       "schemas": {
         "title": "JSON Schemas",
         "description": "Validation of game files"
@@ -272,10 +268,6 @@
   "discord": {
     "title": "Discord",
     "description": "We have a <discord>discord for 18xx-Maker</discord>. Please use it for any development chat or support!"
-  },
-  "gtg": {
-    "title": "Partnership with Grand Trunk Games",
-    "description": "<gtg>Grand Trunk Games</gtg> is a great publisher and a big supporter of print and play. They have decided to make all of their games available on 18xx Maker as the official print and play provider! If you are able to we highly recommend supporting this publisher by purchasing their excellent productions of 1861/67, Shikoku 1889, and upcoming The Old Prince 1871!"
   },
   "credits": {
     "title": "Credits",

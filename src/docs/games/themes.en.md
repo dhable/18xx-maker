@@ -1,12 +1,12 @@
 # Color Themes
 
-Every color on a map, tile, token and charter comes from a theme. There are two
+Every color on a map comes from a theme. There are two
 kinds, and you pick each one on the config page (`theme` and `companiesTheme`):
 
-- **Map themes** (`src/data/themes/maps`) color hexes, tiles, track, towns and
+- **Map themes** (`src/data/themes/maps`) color hexes, track, towns and
   everything else drawn on the map.
-- **Company themes** (`src/data/themes/companies`) color the companies: tokens,
-  charters, stock markers and company hexes.
+- **Company themes** (`src/data/themes/companies`) color the tokens drawn on
+  the map.
 
 To create a new one add a json file to the matching folder. It is picked up
 automatically (`src/data/index.js` globs `themes/**/*.json`) and the file name
@@ -67,7 +67,7 @@ Look at a map theme such as `src/data/themes/maps/moon.json` for a full example.
 
 ## Company themes
 
-Company themes are a flat list of named colors, which a company in a game file
+Company themes are a flat list of named colors, which a token on the map
 refers to with its `color` field:
 
 ```json
@@ -87,9 +87,6 @@ merged over it, so a company theme only needs the colors it changes. These names
 accepted as aliases: `cyan` (`lightBlue`), `grey` (`gray`), `lightGreen`
 (`brightGreen`), `navy` (`navyBlue`) and `purple` (`violet`).
 
-What a charter prints as the name of a company is a separate setting, see
-company aliases.
-
 ## Colors in a game file
 
 A game can add its own colors with the `colors` field. They are merged over the
@@ -105,9 +102,9 @@ selected themes, so a game can both add new names and change existing ones:
 }
 ```
 
-A company can then use `"color": "PGER_orange"`. Game colors can use the same
-groups and phases as a theme. To change a company color put it in a `companies`
-group:
+A hex can then use `"color": "water"` and a token `"color": "PGER_orange"`.
+Game colors can use the same groups and phases as a theme. To change a color of
+the company theme put it in a `companies` group:
 
 ```json
 { "colors": { "companies": { "red": "#aa0000" } } }

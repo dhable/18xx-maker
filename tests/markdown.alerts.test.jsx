@@ -11,6 +11,12 @@ describe("markdown alerts", () => {
     expect(title).toHaveClass("markdown-alert-title");
     expect(title).toContainHTML("<svg");
     expect(screen.queryByText("TIP")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Note")[0]).toHaveClass("markdown-alert-title");
+  });
+
+  it("show the title of a note", async () => {
+    renderApp("/docs/output/pdf");
+    expect((await screen.findAllByText("Note"))[0]).toHaveClass(
+      "markdown-alert-title",
+    );
   });
 });

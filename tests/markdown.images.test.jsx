@@ -31,14 +31,4 @@ describe("markdown images", () => {
     expect(pair[1]).toHaveClass("hidden", "dark:inline");
     expect(pair[1]).toHaveAttribute("alt", pair[0].getAttribute("alt"));
   });
-
-  it("are floated right on the home page", async () => {
-    renderApp("/");
-    const page = await screen.findByTestId("home");
-    const image = await screen.findByRole("img", { name: /Grand Trunk/ });
-
-    expect(page).toContainElement(image);
-    // eslint-disable-next-line testing-library/no-node-access
-    expect(image.closest("div[class*='float-right']")).not.toBeNull();
-  });
 });

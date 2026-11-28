@@ -1,7 +1,7 @@
 # Command Line
 
 18xx Maker has a command line program, `maker`, that validates game files and
-exports PDF files without opening the app.
+exports PDF files of their maps without opening the app.
 
 ## Requirements
 
@@ -44,7 +44,7 @@ node ./bin/maker.js help
 
 | Command                   | Use                                         |
 | ------------------------- | ------------------------------------------- |
-| `export [options] [game]` | create the PDF files of a game              |
+| `export [options] [game]` | create the PDF files of the map of a game   |
 | `print [options] [game]`  | the same as `export`, for a bundled game    |
 | `validate <files...>`     | validate any 18xx Maker JSON file or schema |
 | `compile`                 | compile the schemas (for developers)        |
@@ -53,7 +53,7 @@ node ./bin/maker.js help
 ### export
 
 ```shell
-pnpm maker export 1889
+pnpm maker export 18Test
 pnpm maker export path/to/my-game.json
 pnpm maker export --all
 ```
@@ -62,16 +62,15 @@ A game is the id of a bundled game or the path of a game file. A game file has
 to pass the game schema (the same check as `validate`). The files go in
 `render/<game>/pdf`. `--out` picks another folder.
 
-The options are the same as the `exports` field of a game file and the _Export
-options_ panel of the app. [Export options](/docs/games/exports) has the table of
-options and flags, and explains which value wins when the built in default, the
-game file and your flags disagree. A flag you leave out keeps the value of the
-game file, so to go against it give the flag another value, for example
-`--layouts current`. The flags that are only about how the command runs are
-`--config <file>` (a config file, see the [Config Panel](/docs/config)),
-`--out <folder>`, `--jobs <n>` (files captured at the same time),
-`--all` (every bundled game) and `--debug` (serve the site on port 9000 and
-wait, to look at the pages).
+The `--variation` option is the same as the `exports` field of a game file and
+the _Export options_ panel of the app. [Export options](/docs/games/exports)
+explains which value wins when the built in default, the game file and your flag
+disagree. A flag you leave out keeps the value of the game file, so to go
+against it give the flag another value, for example `--variation all`. The
+flags that are only about how the command runs are `--config <file>` (a config
+file, see the [Config Panel](/docs/config)), `--out <folder>`, `--jobs <n>`
+(files captured at the same time), `--all` (every bundled game) and `--debug`
+(serve the site on port 9000 and wait, to look at the pages).
 
 Custom images used in a game as `custom/<name>` are read from the folder
 `<game>.assets` next to the game file. `--assets <folder>` reads them from
@@ -86,7 +85,7 @@ The `config` of a game file only applies when `allowGameConfig` is set in the
 
 ### print
 
-`print` is `export` with the id of a bundled game.
+`print` is `export` with the id of a bundled game (`18Test` when you give none).
 
 ### validate
 

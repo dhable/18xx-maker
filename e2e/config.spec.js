@@ -3,43 +3,31 @@ import { expect, test } from "@playwright/test";
 test("config changes persist across a reload and show on the page", async ({
   page,
 }) => {
-  await page.goto("/games/18Test/charters?config=true&section=charters");
-  await expect(page.getByTestId("game-18Test-charters")).toBeVisible();
+  const url = "/games/18Test/map?config=true&section=maps";
+  const map = page.getByTestId("game-18Test-map").locator("svg").first();
+  await page.goto(url);
+  await expect(map).toBeVisible();
+  // The coordinates outside the map make it larger
+  const outside = await map.getAttribute("viewBox");
 
-  const layout = page.getByRole("combobox", { name: /Charter Layout/ });
-  await layout.click();
-  await page.getByRole("option", { name: "3x1", exact: true }).click();
-  await expect(layout).toHaveText("3x1");
-  await expect(page.getByTestId("game-18Test-charters")).toHaveAttribute(
-    "data-layout",
-    "3x1",
-  );
-  // 3x1 puts three charters on a page, the default layout two
-  await expect(page.getByTestId("game-18Test-charters")).toHaveAttribute(
-    "data-per-page",
-    "3",
-  );
+  const coords = page.getByRole("combobox", { name: /Coordinate Type/ });
+  await coords.click();
+  await page.getByRole("option", { name: "none", exact: true }).click();
+  await expect(coords).toHaveText("none");
+  await expect(map).not.toHaveAttribute("viewBox", outside);
+  const none = await map.getAttribute("viewBox");
 
   // Only the difference from the defaults is stored
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("config"))))
-    .toEqual({ charters: { layout: "3x1" } });
+    .toEqual({ coords: "none" });
 
   // A fresh load with no config in the url still uses the stored config
-  await page.goto("/games/18Test/charters?config=true&section=charters");
-  await expect(page.getByTestId("game-18Test-charters")).toBeVisible();
+  await page.goto(url);
   await expect(
-    page.getByRole("combobox", { name: /Charter Layout/ }),
-  ).toHaveText("3x1");
-  await expect(page.getByTestId("game-18Test-charters")).toHaveAttribute(
-    "data-layout",
-    "3x1",
-  );
-  // 3x1 puts three charters on a page, the default layout two
-  await expect(page.getByTestId("game-18Test-charters")).toHaveAttribute(
-    "data-per-page",
-    "3",
-  );
+    page.getByRole("combobox", { name: /Coordinate Type/ }),
+  ).toHaveText("none");
+  await expect(map).toHaveAttribute("viewBox", none);
 
   // And the reset in the drawer's data section clears it again
   await page.getByRole("combobox", { name: "Config Section" }).click();
@@ -48,10 +36,7 @@ test("config changes persist across a reload and show on the page", async ({
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("config"))))
     .toEqual({});
-  await expect(page.getByTestId("game-18Test-charters")).toHaveAttribute(
-    "data-per-page",
-    "2",
-  );
+  await expect(map).toHaveAttribute("viewBox", outside);
 });
 
 test("the config drawer opens and closes, reflected in the url", async ({

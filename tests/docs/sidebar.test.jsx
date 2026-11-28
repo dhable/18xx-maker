@@ -21,7 +21,6 @@ describe("docs sidebar", () => {
       ],
       Output: ["Command Line", "PDF Output"],
       "Game files": [
-        "Game Pages",
         "JSON Schemas",
         "Tiles and Hexes",
         "Game Info and Rules",

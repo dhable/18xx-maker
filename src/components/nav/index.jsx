@@ -9,7 +9,6 @@ import {
   House,
   ImagePlus,
   Info,
-  LayoutDashboard,
   MonitorDown,
   Palette,
   ScrollText,
@@ -96,11 +95,6 @@ export const mainMenu = [
         icon: FilePlus,
         label: "docs.games.firstGame.title",
         to: "/docs/games/first-game",
-      },
-      {
-        icon: LayoutDashboard,
-        label: "docs.games.pages.title",
-        to: "/docs/games/pages",
       },
       {
         icon: SwatchBook,

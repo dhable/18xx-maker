@@ -2,14 +2,15 @@
 
 ## Where are my games saved?
 
-A bundled game is part of 18xx Maker; "Save as..." in the game menu saves a copy of it as a game of your own. A game you open is not copied anywhere
-else: the app and supporting browsers remember where the file is, other
+A bundled game is part of 18xx Maker; _Download_ on its game page saves a copy of
+the file to start your own game from. 18xx Maker never writes your game files.
+A game you open is not copied anywhere else: the app and supporting browsers remember where the file is, other
 browsers keep a private copy. Removing a game from the [Load Games](/games)
 page never deletes your file. See [Files](/docs/files).
 
-## My edits don't show up
+## My changes don't show up
 
-The app watches the file. On the website press Refresh in the game menu (or
+Games are edited in your own text editor. The app watches the file. On the website press Refresh in the game menu (or
 `r`) for a file opened from your computer; a browser without file access needs
 the file opened again. See [Files](/docs/files).
 
@@ -18,15 +19,15 @@ the file opened again. See [Files](/docs/files).
 Run `pnpm maker validate <file>` (see the [CLI
 readme](https://github.com/18xx-maker/18xx-maker/blob/main/src/cli/README.md)).
 It lists each problem with its path in the file, for example
-`#/trains/0/quantity`, and exits with a non zero code when a file is invalid.
+`#/map/hexes/0/hexes`, and exits with a non zero code when a file is invalid.
 The game schema is not complete, so a file can validate and still not look
 right. See [JSON Schemas](/docs/games/schemas).
 
 ## How do I export or print?
 
-In the app, use the Export button at the top left of a game page, or the Export
-entry of the sidebar (or the `x` key) on any page: pdf documents of the whole
-game, or _Export options_ to choose. On the website the button opens your
+In the app, use the Export button at the top left of the map page, or the Export
+entry of the sidebar (or the `x` key) on any page: pdf documents of the map, or
+_Export options_ to choose the map variation and the folder. On the website the button opens your
 browser's print dialog. See [PDF Output](/docs/output/pdf). The command line can export too, with `maker export`; its options are in the CLI
 readme and can be stored in the game file, see [Export
 Options](/docs/games/exports).
@@ -45,4 +46,4 @@ and no "fit to page" option. See [PDF Output](/docs/output/pdf).
 ## Exports are always light, even in dark mode. Why?
 
 Exports always render in the light theme, whatever theme your system uses, so
-images are white (or transparent, if you choose that) and ready to print.
+the pdf files are white and ready to print.

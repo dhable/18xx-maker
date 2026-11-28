@@ -89,10 +89,14 @@ test("the map prints on one page without the toolbar padding", async ({
   expect(pages(file)).toBe(1);
 });
 
-test("a paginated plain page prints without the toolbar padding", async ({
+test("the paginated map prints without the toolbar padding", async ({
   page,
 }) => {
   expect(
-    await printLayout(page, "/games/18Test/tiles", "game-18Test-tiles"),
+    await printLayout(
+      page,
+      "/games/18Test/map?paginated=true",
+      "game-18Test-map-paginated",
+    ),
   ).toEqual({ paddingTop: "0px", display: "block" });
 });

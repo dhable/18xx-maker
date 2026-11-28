@@ -105,8 +105,8 @@ test("loads a game through the file picker (system flow), lists it, reopens it a
 });
 
 test("bundled games cannot be forgotten", async ({ page }) => {
-  await page.goto("/games/1889");
-  await expect(page.getByTestId("game-1889")).toBeVisible();
+  await page.goto("/games/18Test");
+  await expect(page.getByTestId("game-18Test")).toBeVisible();
   await expect(page.getByRole("button", { name: "Forget" })).toHaveCount(0);
 });
 
@@ -140,13 +140,14 @@ test("creates a new game, opens it on the map, lists it and forgets it (input fl
 
   await expect(page).toHaveURL(/\/games\/internal:[^/]+\/map$/);
   const url = page.url();
-  await page.goto(`${url}?edit=true`);
-  // The 4 by 4 block of hexes of the template
+  // The 4 by 4 block of hexes of the template, with the coordinates inside
+  await page.goto(`${url}?config.coords=inside`);
+  const map = page.getByTestId(/-map$/);
   for (const row of "ABCD") {
     const first = "AC".includes(row) ? 1 : 2;
     for (const column of [0, 2, 4, 6].map((n) => n + first)) {
       await expect(
-        page.locator(`[data-coord="${row}${column}"]`),
+        map.getByText(`${row}${column}`, { exact: true }),
       ).toBeVisible();
     }
   }

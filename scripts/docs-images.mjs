@@ -14,7 +14,8 @@ const light = { colorScheme: "light", locale: "en-US" };
 
 // file: name in public/images, route: page to open, selector: element to wait
 // for, clip: part of the page to capture (default: the element), scale: device
-// scale
+// scale. borders-example.png was captured from the 1867 map, which is no
+// longer bundled, so it is not generated here any more.
 const images = [
   {
     file: "export-button.png",
@@ -22,25 +23,6 @@ const images = [
     selector: "div.fixed.top-4.left-4",
     // the export button only exists in the app: fake its agent and its api
     app: true,
-    scale: 2,
-  },
-  {
-    file: "borders-example.png",
-    route: "/games/1867/map?print=true",
-    selector: "[data-testid=game-1867-map]",
-    clip: { x: 280, y: 670, width: 360, height: 330 },
-  },
-  {
-    file: "tokens-example.png",
-    route: "/games/18Test/tokens?print=true",
-    selector: "[data-testid=game-18Test-tokens]",
-    clip: { x: 316, y: 6, width: 307, height: 108 },
-    // the labels are drawn over the page, x is the center of each token
-    labels: [
-      { text: "Market", x: 354 },
-      { text: "Back", x: 411 },
-      { text: "Station", x: 469 },
-    ],
     scale: 2,
   },
 ];

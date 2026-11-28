@@ -1,8 +1,8 @@
 # Using 18xx Maker
 
 Howdy! This is the documentation section for 18xx Maker. Hopefully we can get
-you up and creating game prototypes in no time. This page talks about two common
-use cases. For more information please explore the other docs available from the
+you up and creating game prototypes in no time. 18xx Maker draws the map of an 18xx game from a
+JSON game file and prints it. This page talks about two common use cases. For more information please explore the other docs available from the
 site menu on the left.
 
 New to this? Follow the [first game tutorial](/docs/games/first-game), and see
@@ -17,23 +17,23 @@ docs.
 > [DEVELOPMENT.md](https://github.com/18xx-maker/18xx-maker/blob/main/DEVELOPMENT.md)
 > in the code repository.
 
-## Printing a game
+## Printing a map
 
-The easiest way to print a game is by browsing to the component you want to
-print on the website and then printing the page right from the browser. The page
-will print with all current config settings and options.
+The easiest way to print a map is by browsing to the map of the game on the
+website and then printing the page right from the browser. The page will print
+with all current config settings and options.
 
-For example, if you want to print a paginated map for [Shikoku
-1889](/games/1889), you should browse to the [map page](/games/1889/map), and
-then turn on the Paginate switch in the toolbar at the top left (or open the
-[paginated map](/games/1889/map?paginated=true) directly). Then you can select
-"Print" from your browser's menu.
+For example, if you want to print a paginated map for [18Test](/games/18Test),
+you should browse to the [map page](/games/18Test/map), and then turn on the
+Paginate switch in the toolbar at the top left (or open the [paginated
+map](/games/18Test/map?paginated=true) directly). Then you can select "Print"
+from your browser's menu.
 
 The game will print without any UI elements from the page. You can use your
 systems ability to print directly to a PDF file as well. The defaults for the
 site are using US Letter sized paper for paginated items. You can change this in
 the site's config (these settings are global, not per game). If you want to
-print a non-paginated component you'll need to set the paper size in your
+print a non-paginated map you'll need to set the paper size in your
 system's print dialog properly to fit. Otherwise this printing will be paginated
 by your operating system (with bad results).
 
@@ -44,19 +44,19 @@ by your operating system (with bad results).
 ### Exporting from the 18xx Maker app
 
 When using the [app](https://github.com/18xx-maker/18xx-maker/releases) there is
-a button in the toolbar at the top left of every game page (the one next to the
+a button in the toolbar at the top left of the map page (the one next to the
 Paginate switch):
 
-![Toolbar of a game page with the back, config, page, export and paginate controls labeled](/images/export-button-light.png "The toolbar at the top left of every game page in the app. The export button is circled.")
+![Toolbar of a game page with the back, config, page, export and paginate controls labeled](/images/export-button-light.png "The toolbar at the top left of the map page in the app. The export button is circled.")
 
 Its menu has these entries:
 
 - Export game as pdf documents
 - Export options
 
-The full game entries ask you to pick a folder on your file system and will
-write all files into it. With the _Open the folder after exporting_ setting on, the app opens the folder when it's done. To export one page,
-use _Export options_ and choose the documents you want.
+The full game entry asks you to pick a folder on your file system and writes
+the pdf files of the map into it. With the _Open the folder after exporting_
+setting on, the app opens the folder when it's done.
 
 A progress alert is shown while an export runs. A full export started from the
 _Export options_ panel can be cancelled there; files that were already written
@@ -65,14 +65,11 @@ shows the first error.
 
 #### Export options
 
-The _Export options_ entry opens a panel to choose exactly what a full export
-makes:
+The _Export options_ entry opens a panel to choose what a full export makes:
 
-- **Documents:** which pages to export (map, tiles, cards, tokens, ...).
-- **Every layout of a sheet:** a file for each layout of the cards, tiles and
-  tokens, instead of only the layout of your config.
 - **Map variation:** one variation or every variation, for games with more than
   one map.
+- **Destination:** the folder to write into, or ask for one when you export.
 
 The panel starts from the `exports` field of the game file (see [Export
 options](/docs/games/exports)), so a game you share can export the way its
@@ -86,13 +83,10 @@ whatever theme the app is using. Files are named after the game's title.
 
 ## Creating a new game
 
-> [!NOTE]
-> Currently 18xx Maker doesn't allow you to edit a game file on the website or
-> in the app. We are working on this functionality.
-
-The quickest way to create a new game is to start with a [game
-file](https://github.com/18xx-maker/18xx-maker/tree/main/src/data/games) that is
-similar to one you would like to make.
+Games are written as JSON files in your own editor; 18xx Maker does not edit
+them. The quickest way to create a new game is to start from the [18Test game
+file](https://github.com/18xx-maker/18xx-maker/tree/main/src/data/games/18Test.json),
+which has an example of every map feature.
 
 Once you have a game file you can drag it into the browser window (or hit the
 `o` key from anywhere on the site) to load this game file into your
@@ -105,9 +99,10 @@ every time you edit the JSON file for you.
 To check a game file for mistakes before loading it, run `pnpm maker validate
 my-game.json` (see [Files](/docs/files)).
 
-Learning what is available in the JSON file is a tricky process. Please make use
-of the elements page to see most things that can be done on a tile
-or map hex. The second best resource right now is asking in the
+Learning what is available in the JSON file is a tricky process. The [game
+file docs](/docs/games/game-info) and the [tile docs](/docs/games/tiles) list
+what a map hex can hold, and an editor that reads the JSON schema completes the
+fields for you. The second best resource right now is asking in the
 [discord](https://discord.gg/gcYvAjYYfw).
 
 ## Keybindings

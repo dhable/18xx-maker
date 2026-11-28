@@ -1,9 +1,8 @@
 # Positioning
 
-Every element on a tile (cities, towns, values, labels, icons, terrain, ...) is
+Every element on a hex (cities, towns, values, labels, icons, terrain, ...) is
 placed with the same small set of fields. This page explains them in the order
-you need them. Every step is drawn live, with its JSON, on the
-Positioning examples page.
+you need them.
 
 1. [Coordinates](#coordinates): where 0 is and which way things go.
 2. [Placing](#placing): `angle`, `percent`, `x` and `y`.
@@ -18,7 +17,7 @@ element, see [Turning It Off](#turning-it-off).
 
 ## Which Elements Can Be Positioned
 
-These tile elements take the fields on this page: `track`, `cities`, `towns`,
+These hex elements take the fields on this page: `track`, `cities`, `towns`,
 `centerTowns`, `boomtowns`, `mediumCities`, `labels`, `icons`, `names`, `shapes`,
 `terrain`, `bridges`, `tunnels`, `tunnelEntrances`, `divides`, `values`,
 `goods`, `companies`, `tokens`, `routeBonuses`, `industries` and
@@ -29,8 +28,7 @@ These tile elements take the fields on this page: `track`, `cities`, `towns`,
 
 The origin is the center of the hex. Every position is measured from it, in
 units where the middle of an edge is 75 away from the center (a hex is 150 units
-from flat edge to flat edge). The first
-example marks angle 0, 90, 180 and 270.
+from flat edge to flat edge).
 
 - `angle` is a direction in degrees, **clockwise on the screen**: 0 is straight
   down, 90 is left, 180 is up and 270 is right.
@@ -38,8 +36,8 @@ example marks angle 0, 90, 180 and 270.
   center and 1 is 75 units out.
 - `x` and `y` are plain screen units: `x` goes right and `y` goes down.
 
-Angles are directions on the screen, not directions of the hex. On a tile and on
-a `horizontal` map the middle of an edge is at angle 0, 60, 120 and so on, so
+Angles are directions on the screen, not directions of the hex. On a
+`horizontal` map the middle of an edge is at angle 0, 60, 120 and so on, so
 `percent` 1 is exactly on an edge. On the default `vertical` map the hex is
 turned by 90 degrees: angle 0 points at a corner (about 86.6 units away) and the
 middles of the edges are at angle 30, 90, 150 and so on. Only `mid` (see
@@ -57,8 +55,6 @@ middles of the edges are at angle 30, 90, 150 and so on. Only `mid` (see
   "labels": [{ "label": "B", "angle": 90, "percent": 0.6, "x": 5 }]
 }
 ```
-
-(examples)
 
 A `percent` above 1 goes past the edge of the hex. Most elements are cut off at
 the edge of the hex, so you only see the part inside. Elements that are drawn
@@ -82,8 +78,6 @@ and `routeBonuses`.
   "towns": [{ "rotation": 45 }]
 }
 ```
-
-(examples)
 
 Not everything turns the same way, because text should stay readable:
 
@@ -136,8 +130,6 @@ The point is for track that starts on side 1, move it to another side with
 }
 ```
 
-(examples)
-
 ## Hiding
 
 `hidden` (`true`) does not draw the element. The other elements keep their
@@ -150,8 +142,6 @@ label.
   "labels": [{ "label": "B", "hidden": true }, { "label": "NY" }]
 }
 ```
-
-(examples)
 
 ## Auto Positioning
 
@@ -175,8 +165,6 @@ is the second and goes to 270. Other values and labels are not moved. Several
 icons (or several terrain) are all moved to the same spot and overlap, so give
 all but one of them a position.
 
-(examples)
-
 ### Turning It Off
 
 To keep an element out of auto positioning, give it one placement field. For
@@ -191,14 +179,12 @@ the hex are still positioned.
 }
 ```
 
-(examples)
-
 ## Draw Order
 
 Position only says where an element sits. Which element is drawn on top of which
 follows a fixed order by type (cities, then values, labels, tokens, terrain and
 icons, and so on). To change it, give an element an `order`. It is drawn after
-all the elements of its tile that have none, lowest `order` first, and its
+all the elements of its hex that have none, lowest `order` first, and its
 position does not change. For example, to draw a city over a value:
 
 ```json
@@ -208,15 +194,13 @@ position does not change. For example, to draw a city over a value:
 }
 ```
 
-(examples)
-
 - A negative number draws the element before all the others, `true` draws it
   last, and `0` draws it after the elements without an `order`.
 - Elements with the same `order` keep the usual order by type.
-- An element stays on its side of the tile border and ID: a hex's inner
+- An element stays on its side of the hex border and ID: a hex's inner
   elements cannot go over the border, and elements drawn outside (like outside
   cities or names) cannot go under it.
 - It can cover track.
 - Track, divides and borders do not have an `order`.
 
-The tile elements themselves are described in [Tiles and Hexes](/docs/games/tiles#elements).
+The hex elements themselves are described in [Tiles and Hexes](/docs/games/tiles#elements).

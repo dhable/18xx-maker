@@ -1,7 +1,7 @@
 # 18xx Maker
 
-Prototyper for 18xx board games. The real product is SVG that people print at
-exact physical sizes (tiles, maps, market charts, tokens, cards). Setup, scripts
+Prototyper for 18xx maps. The real product is SVG that people print at exact
+physical sizes: the map of a game, exported as PDF. Setup, scripts
 and test details are in `DEVELOPMENT.md`.
 
 ## Testing
@@ -36,11 +36,11 @@ pnpm build:app && pnpm build:sb                      # Electron and Storybook mu
 Also run `E2E_ELECTRON=1 pnpm test:export` (after `pnpm build && pnpm build:app`)
 when touching `electron/`, the preload, render mode, `src/export` or `src/cli`
 (`pnpm test:e2e` does not run the CLI specs). This is required before pushing,
-not optional: unit tests do not catch a changed export (a PNG border changed
-image sizes that `e2e/export-files.js`, `e2e/cli.spec.js`, `e2e/cli.2.spec.js`
-and `e2e/electron.spec.js` assert, and only CI noticed). An export change that
-alters file sizes or contents updates those expected values in the same
-commit. In the PR description, list which of these suites you ran. CI runs
+not optional: unit tests do not catch a changed export (a changed export once
+changed file sizes that the export specs assert, and only CI noticed). An
+export change that alters the files (`expected` in `e2e/export-files.js`, the
+checks of `e2e/cli.spec.js` and `e2e/electron.spec.js`) updates those expected
+values in the same commit. In the PR description, list which of these suites you ran. CI runs
 the vitest suite in 3 shards on Linux (reports merged for the coverage check);
 macOS and Windows run only the unit project on PRs.
 
@@ -62,8 +62,8 @@ Layout (projects are defined in `test.projects` in `vitest.config.js`):
 
 Conventions:
 
-- Print output is the contract. `tests/snapshots.test.jsx` snapshots every print
-  page for a few games into `tests/__snapshots__/<game>/` (ids renumbered,
+- Print output is the contract. `tests/snapshots.test.jsx` snapshots the map
+  pages of 18Test into `tests/__snapshots__/18Test/` (ids renumbered,
   decimals rounded to 3 places, `getBBox` stubbed, locale `en-US`). A React,
   Redux or UI change should change zero bytes there. Only run `-u` when an
   output change is intended, and review the snapshot diff. To cover another
@@ -71,8 +71,8 @@ Conventions:
 - `src/data/games/18Test.json` is the fixture game. Page roots expose
   `data-testid` hooks like `game-18Test-map`; add one when adding a page.
 - **Always add an example of every new feature to `18Test.json`** (a new
-  option, tile element, charter/market/token field, ...), so it renders in the
-  print pages and the snapshots cover it. Extend an existing entry where one
+  option, tile element, hex or map field, ...), so it renders on the map and
+  the snapshots cover it. Extend an existing entry where one
   fits; add a new one only when the feature needs it.
 - `src/data/games/18Broken.json` is invalid on purpose (schema errors and
   removed fields) so the Problems page has something to show. It is exempt
@@ -80,6 +80,10 @@ Conventions:
   fix it or add it to the snapshots. `e2e/fixtures/e2e-game.json` is the same
   for the CLI: it keeps removed fields (`pools`, `discount`) so exports of
   games that still have them are covered; `pnpm validate` does not read it.
+- The bundled games are only `18Test` and `18Broken`. The fields of the 18xx
+  parts that were removed (companies, trains, stock, ...) are in `REMOVED` in
+  `src/util/gameValidation.js`: a game that has them still loads, draws its map
+  and lists them as deprecated on the Problems page.
 - Every route in `routePatterns` (`src/routes.jsx`, made from what `AppRoutes` renders) needs a smoke test entry (`tests/support/routes.js`,
   `tests/support/smoke.js`).
 - CI enforces a 95% statement floor on `src/state/**`. The state layer is
@@ -87,7 +91,7 @@ Conventions:
   persisted localStorage fixture); a change to stored shape needs a migration
   test.
 - Test the rendered output, not the implementation. Chrome (nav, config drawer,
-  home, docs) may change in a UI overhaul; print pages may not.
+  home, docs) may change in a UI overhaul; the map print page may not.
 - Lefthook's pre-commit test step excludes `tests/**`; run `pnpm test:run`
   yourself before pushing.
 
@@ -103,9 +107,9 @@ shown at once.
 
    ```shell
    pnpm build
-   pnpm shot 18Test tokens --clip 316,6,200,108      # a region, 4x
-   pnpm shot 18Test tokens --sel "g:has(> circle)"   # one element
-   pnpm shot 18Test tokens --vs /path/to/main/dist/site   # side by side
+   pnpm shot 18Test map --clip 316,6,200,108      # a region, 4x
+   pnpm shot 18Test map --sel "g:has(> circle)"   # one element
+   pnpm shot 18Test map --vs /path/to/main/dist/site   # side by side
    ```
 
    `--vs` takes a build of `main` (build it once in another worktree) and
@@ -123,7 +127,7 @@ shown at once.
    reference (a screenshot, a sketch, an item to match), ask for one before
    starting.
 
-Design checklist for tokens and icons:
+Design checklist for map tokens and icons:
 
 - Icons (`src/data/icons`): a 25 x 25 `viewBox="-12.5 -12.5 25 25"` centered on
   0, black `stroke="#000"` at the default width of 1 with round caps and
@@ -136,13 +140,18 @@ Design checklist for tokens and icons:
   color rules.
 - Check the longest and the shortest value in `18Test.json`, on a light and a
   dark background color, in every position the feature supports.
+- Company tokens on the map (`MapCompanyToken`) are plain white with the
+  company abbreviation, unless the hex gives a color or a logo (a
+  `custom/<name>` logo).
 - A new field also goes in the schema (see "JSON schemas"); `pnpm validate`
   fails in CI otherwise.
 
 ## Upgrade notes
 
 - The UI is shadcn/Radix + Tailwind 4 (`src/components/ui`, theme tokens in
-  `src/styles/ui.css`); MUI is gone. Print pages (`#viewport-children`) must
+  `src/styles/ui.css`); MUI is gone. The app is English only and has no
+  in-app editors: games are authored as JSON files (the pages are home, load,
+  settings, docs and, per game, info, map and problems). Print pages (`#viewport-children`) must
   not be touched by Tailwind's preflight: the print stylesheets are
   deliberately unlayered (like the runtime `<style>` blocks of the print
   pages), so they beat every Tailwind layer, and only four element rules
@@ -154,12 +163,9 @@ Design checklist for tokens and icons:
   order is load bearing (`ui.css` first, it declares the layer order; later
   unlayered rules win at equal specificity), so never reorder it. It
   imports `ui.css`, `fonts.css`, `markdown.css`, then the print pages in
-  order: `shell.css` (html, body, root), `page-elements.css` (tokens, map,
-  tile sheets), `charter.css`, `market.css`, `cutlines.css`, `footer.css`,
-  `print-pages.css` (print media, paginated pages, the preflight undo, print
-  scale), `charter-traincards.css`, then `b18.css`, `tile-manifest.css`,
-  `card.css`, `private.css`, `share.css`, `train.css`, `number.css`. Tests
-  that need the print layout import the slices (`?raw` to inject them).
+  order: `shell.css` (html, body, root), `page-elements.css` (tokens, map),
+  `cutlines.css`, `footer.css` and `print-pages.css` (print media, paginated
+  pages, the preflight undo, print scale). Tests that need the print layout import the slices (`?raw` to inject them).
 - Held back on purpose: `vite` 7 (electron-vite 5 caps at 7),
   `svgo` 3 (4 rewrites every data SVG), `playwright` pinned (the pinned
   Chromium must be installed).
@@ -173,7 +179,8 @@ Design checklist for tokens and icons:
   (`src/state/helpers.js`). A move to `createSlice` must keep the root state
   contract test and persisted fixture passing.
 - Persisted data: `src/state/storage.js` mirrors `config`, `loadedGame` and
-  `settings` (theme, sidebarOpen, language; all optional) to localStorage; loaded games
+  `settings` (theme, sidebarOpen; all optional) to localStorage (old stored
+  keys, `settings.language` and `editorKeys`, still load and are ignored); loaded games
   live in IndexedDB/OPFS (`src/util/storage/idb.js`, `src/util/storage/opfs.js`). Stored user data must survive every release.
 - The component tests fail on React `console.error` warnings, which is the
   early warning for React deprecations.
@@ -182,23 +189,24 @@ Design checklist for tokens and icons:
 
 ## Exporting (CLI and app)
 
-PNG, PDF and Board18 export share one code path in `src/export` (plain ES
-modules: no React, DOM, `fs` or Vite aliases, imported as `#export/*`). The
-CLI (`src/cli/export*.js`, Playwright) and the app (`electron/main`,
-`webContents.debugger`) only drive a browser page. Do not put planning, naming,
-sizing or packaging logic in either surface.
+Every export is a PDF of the map (one per map variation, plus a paginated one
+when the map does not fit on a page). It has one code path in `src/export`
+(plain ES modules: no React, DOM, `fs` or Vite aliases, imported as
+`#export/*`). The CLI (`src/cli/export*.js`, Playwright) and the app
+(`electron/main`, `webContents.debugger`) only drive a browser page. Do not put
+planning, naming, sizing or packaging logic in either surface.
 
 - **Adding or changing an export option** touches all of these in one change:
-  the `exports` field in `src/schemas/game.schema.json` (copy it to
-  `public/schemas`, give it a description, keep `additionalProperties: false`),
-  `resolveExportOptions` in `src/export/options.js`, a CLI flag, a control in
-  `ExportOptions.jsx` (strings in `src/locales/en.json`), the docs
-  (`src/docs/games/exports.en.md`, `src/docs/output/*.en.md`,
-  `src/cli/README.md`, `DEVELOPMENT.md`) and tests.
+  the `exports` field in `src/schemas/game.schema.json` (give it a description
+  key, keep `additionalProperties: false`, run `make`), `resolveExportOptions`
+  in `src/export/options.js`, a CLI flag, a control in `ExportOptions.jsx`
+  (strings in `src/locales/en.json`), the docs (`src/docs/games/exports.en.md`,
+  `src/docs/output/*.en.md`, `src/cli/README.md`, `DEVELOPMENT.md`) and tests.
+  The one option is `variation` (`paginated` is deprecated).
 - **Precedence is built-in defaults, then the game file's `exports`, then the
   user's choice** (CLI flag, user config, options panel). Never give a commander
-  option a default that hides the game file, and give every boolean a way to turn
-  it off (`--layouts current`, `--variation all`).
+  option a default that hides the game file, and give every option a way to turn
+  it off (`--variation all`).
 - **Render mode** (`getRenderInput()`, `window.__RENDER_INPUT__`) must never
   write localStorage, add recents, send analytics or call app APIs. Games are
   injected as `render:<id>`.
@@ -210,34 +218,21 @@ sizing or packaging logic in either surface.
 - Electron's debugger has no `Page.printToPDF`; `src/export/window.js` answers
   it with `webContents.printToPDF`. Hidden windows need
   `backgroundThrottling: false`. Capture windows are `offscreen` (a device
-  pixel ratio of 1 like the headless CLI): a window on a retina screen paints
-  on its own pixel grid, and its PNGs differ from the CLI's.
-- A PNG is the device pixels its element covers whole (`devicePixels` in
-  `src/export/capture.js`): Chromium paints boxes on the page's pixel grid and
-  then scales by the emulated device scale, so a card of 255.11 CSS pixels is
-  painted to 796.875 device pixels at 300 dpi. A clip is whole CSS pixels, so
-  the screenshot is cut to size with `cropPng`.
-- An SVG is not a screenshot: `serializeSvg` (`src/export/svg.js`) runs in the
-  page (one `adapter.evaluate`, print media), copies the svg inside
-  `capture.selector` and writes the computed presentation properties on it as
-  attributes (the page's classes and style elements do not exist in the file),
-  maps font aliases (`display`) to real families and fails on `foreignObject`.
-  It is opt-in, has no dpi or background, and is only on the map, market, par,
-  revenue, tiles and tokens.
-- File names are the slugged title (`titleToFilename`), and so is the b18 box
-  (the game id when the title slugs to no letters or digits); CLI output
-  folders keep the game id.
+  pixel ratio of 1 like the headless CLI).
+- `capture` (`src/export/capture.js`) only knows `pdf` and throws on any other
+  format.
+- File names are the slugged title (`titleToFilename`); CLI output folders keep
+  the game id, with the files in its `pdf` folder.
 
 ### Verifying export changes
 
 - Print output stays the contract: snapshots must not change.
 - `node scripts/export-golden.mjs 18Test` compares raw CDP capture against
-  `setViewportSize`/`page.pdf` (b18 pixel-identical, PDF page counts and sizes).
+  `page.pdf` (PDF page counts and sizes).
   Per-page PDF images need `pdftoppm` (Linux).
-- The eight real export paths, {CLI, app} x {pdf, png, svg, b18}, are
-  `e2e/export.spec.js` (`export › cli › pdf` ... `export › app › b18`), run
-  with `e2e/cli.spec.js`, `e2e/cli.2.spec.js` and `e2e/electron.spec.js` by
-  `pnpm test:export`. CI
+- The real export paths, {CLI, app} x pdf, are `e2e/export.spec.js`
+  (`export › cli › pdf`, `export › app › pdf`), run with `e2e/cli.spec.js` and
+  `e2e/electron.spec.js` by `pnpm test:export`. CI
   runs them on Linux, macOS and Windows (the "Export" job, no mocks). Locally:
   `pnpm build && pnpm build:app && E2E_ELECTRON=1 pnpm test:export`. Run after
   any change to `electron/`, the preload, render mode or export code; compiling
@@ -251,30 +246,27 @@ sizing or packaging logic in either surface.
 Schemas live in `src/schemas/` (draft-07, validated with `json-schema-library`
 by `src/cli/validate.js`). `tiles.defs.json` is **generated**; never edit it.
 
-- **Hand-edited:** `companies`, `config`, `game`, `publishers`, `theme`,
-  `tiles` (`*.schema.json`), `fields.schema.json` (shared field definitions:
+- **Hand-edited:** `config`, `game`, `theme` (`*.schema.json`),
+  `fields.schema.json` (shared field definitions:
   `position`, `font`, `text`, `svg`, `revenue`) and `tiles.src.json` (the tile
   definitions, `$id` `.../tiles.defs.json`).
 - **Generated:** `src/schemas/tiles.defs.json` = `tiles.src.json` plus the
   `fields.schema.json` properties merged into the tile elements listed in the
   `elements` map in `src/cli/compile-schemas.js` (`pnpm maker compile`,
-  or `make`). `game.schema.json` and `tiles.schema.json` reference it via
-  `tiles.defs.json#/definitions/hex`.
-- **Published copies:** `make` (`maker compile locales`) writes every
-  `src/schemas/{companies,config,game,publishers,theme,tiles}.schema.json` and
-  `tiles.defs.json` to `public/schemas/` (what `$schema` URLs and editors use)
-  with the text of the schema in English, and to `public/schemas/de/` and
-  `public/schemas/zh/` in German and Chinese (their `$id` points into the
-  folder, the relative `$ref`s follow). Both the generated file and the
-  `public/schemas` copies are committed; the pre-commit hook runs
-  `make && pnpm validate:schemas` and restages them.
+  or `make`). `game.schema.json` references it via
+  `tiles.defs.json#/definitions/hex` (the hexes of the map).
+- **Published copies:** `make` (`maker compile publish`) writes
+  `src/schemas/{config,game,theme}.schema.json` and `tiles.defs.json`
+  (`PUBLISHED` in `src/cli/compile-schemas.js`) to `public/schemas/` (what
+  `$schema` URLs and editors use) with the text of the schema put in. Both the
+  generated file and the `public/schemas` copies are committed; the pre-commit
+  hook runs `make && pnpm validate:schemas` and restages them.
 - **Schema text is keys:** every `description` (and `deprecationMessage`) in a
-  source schema is a key like `schema.game.exports.layouts`, never text. The
-  text lives in `src/locales/schema.{en,de,zh}.json` (flat files of key to
-  text). The keys of `en` are the source; `de` and `zh` keep the same keys and
-  placeholders. `compile` fails on a key without text. The UI looks the text up
-  by language (`useSchemaText`); `resolveSchemaKeys`
-  (`src/util/schemaKeys.js`) puts it back.
+  source schema is a key like `schema.game.exports.variation`, never text. The
+  text lives in `src/locales/schema.en.json` (a flat file of key to text).
+  `compile` fails on a key without text. The UI looks the text up
+  (`useSchemaText`); `resolveSchemaKeys` (`src/util/schemaKeys.js`) puts it
+  back.
 - `validate.js` registers each schema by `$id`; a new schema file must be
   added to `schemas` in `validate.js`, `determineSchema` (how a data file is
   matched to it) and `PUBLISHED` in `src/cli/compile-schemas.js`.
@@ -287,11 +279,9 @@ Adding to a schema:
    `compile-schemas.js` if it is a new element type). Keep
    `additionalProperties: false` and give every property a `description`
    that is a key (`schema.<file>.<path>`, like its neighbours), with its text
-   in `schema.en.json`, `schema.de.json` and `schema.zh.json` (the same key in
-   all three; a deprecated field also has a `deprecationMessage` key ending in
-   `.deprecated`). Identical text shares one key.
-2. Run `make` (compiles `tiles.defs.json`, writes `public/schemas` and its
-   `de` and `zh` folders). Do not hand-edit or skip it: `compile-schemas.test.js`
+   in `schema.en.json` (a deprecated field also has a `deprecationMessage` key
+   ending in `.deprecated`). Identical text shares one key.
+2. Run `make` (compiles `tiles.defs.json`, writes `public/schemas`). Do not hand-edit or skip it: `compile-schemas.test.js`
    fails if `tiles.defs.json` or a published copy differs from a fresh compile.
 3. Run `pnpm prettier --write src/schemas public/schemas src/locales` if `make` output
    needs formatting (`pnpm pretty` checks it).
@@ -309,7 +299,7 @@ pnpm exec vitest run --project unit src/cli   # compile-schemas + validate tests
 git status public/schemas src/schemas   # generated files show up in the diff
 ```
 
-Runtime consumers of a schema change (UI forms, docs, export options) are
+Runtime consumers of a schema change (docs, export options, problems) are
 listed under "Exporting" and "Translations" when the field is user facing.
 
 ### Renaming a field
@@ -321,29 +311,25 @@ camelCase), then:
 1. In `game.schema.json` add the new property with a full description and keep
    the old one with `"deprecated": true`, a description that starts with
    "Deprecated, use X." and a `deprecationMessage`. The text is in
-   `src/locales/schema.<lang>.json` (the schema holds keys). Run `make`.
+   `src/locales/schema.en.json` (the schema holds keys). Run `make`.
 2. Read it inline as `new ?? old ?? default`, or `new ?? (old || default)`
    when the old reader used `||` (the old name keeps its old meaning for 0 and
    empty, the new name takes 0 and false as values, and the new name wins when
    a game has both). Match the previous default of each site.
-3. Add `problems.deprecations.<key>` ("still works, rename X to Y") to `en`,
-   `de` and `zh`. The key is what `SchemaField` derives and what
-   `deprecatedIssues` returns: the keys of the old path joined by `_`, list
-   items dropped (`info_titleSize`, `phases_events_close_companies`). The
+3. Add `problems.deprecations.<key>` ("still works, rename X to Y") to
+   `en.json`. The key is what `deprecatedIssues` returns: the keys of the old
+   path joined by `_`, list items dropped (`info_titleSize`,
+   `exports_paginated`). The
    locale test fails for a missing key.
 4. Put the old name in `src/data/games/18Broken.json` and in `renames` of
    `tests/support/deprecatedGame.js` (not in `tests/support/brokenGame.js`,
    its counts are hardcoded), use the new name in `18Test.json` and migrate the
-   other bundled games, stories and tests. Add a render test that the old name
+   stories and tests. Add a render test that the old name
    draws the same as the new one, that the new one wins and that 0 is a value
    (`tests/coverage/renamed-fields.test.jsx`).
-5. A new top level key goes next to the old one in the key list of its form
-   (`ROUND_KEYS` etc. in `resolve.js`), with the `kindOf` expectations in
-   `resolve.test.js` and the matching sentence in `DEVELOPMENT.md`; migrate
-   `e2e/fixtures/e2e-game.json` to the new name. The form hides a deprecated
-   field that is unset (`isUnsetDeprecated`) and shows it while a game has it.
+5. Migrate `e2e/fixtures/e2e-game.json` to the new name.
 6. Update the docs (the renamed fields table in `game-info`, and the page of
-   the field) in all three languages. Snapshots must not change.
+   the field). Snapshots must not change.
 
 Known limit: `deprecatedPaths` follows `$ref`, `items` and `allOf` of the game
 schema only, so `deprecated` on a field of a tile or hex (`tiles.defs.json`
@@ -351,28 +337,20 @@ refs) is ignored until it follows those refs.
 
 ## Translations
 
-UI strings live in `src/locales/<lang>.json` (`en` is the source) and the docs
-are `src/docs/**/<slug>.<lang>.md` plus `src/home/home.<lang>.md`. German (`de`)
-and Simplified Chinese (`zh`) are AI-generated and kept in step with English.
+The app is English only: UI strings are in `src/locales/en.json`, the docs are
+`src/docs/**/<slug>.en.md` plus `src/home/home.en.md`, and the schema text is
+`src/locales/schema.en.json`.
 
-- **Any change to a doc page or `home.en.md` must update `.de.md` and `.zh.md`
-  in the same change** (new page: add all three plus its `docs.*` title and
-  description keys in every locale; removed page: delete all three). Re-translate
-  only what changed, keep the structure identical, leave code blocks untouched,
-  and fix `#anchor` links to match the translated headings.
-- **Any new or changed UI string goes in `en.json`, `de.json` and `zh.json`**
-  with the same keys and `{{vars}}`/`<tags>` (`src/locales/locales.test.js`
-  enforces it). Never hardcode user-visible text in the app chrome; print output
-  is not translated.
+- **Any new or changed UI string goes in `en.json`** (`src/locales/locales.test.js`
+  checks the keys). Never hardcode user-visible text in the app chrome; print
+  output is not translated.
+- A new doc page also gets its `docs.*` title and description keys and an entry
+  in the docs nav (`src/components/nav/index.jsx`); a removed page loses all
+  three.
 - **Schema text** (the descriptions of the JSON schemas) is in
-  `src/locales/schema.{en,de,zh}.json`, flat key to text files with the same
-  keys in all three (see "JSON schemas"); `locales.test.js` checks them like
-  the UI strings and fails on a key no schema uses.
-- Reuse the terminology already in `de.json`/`zh.json` (tile, token, charter,
-  par, ...) so docs match the UI. Write new docs in the repo's neutral voice;
-  German uses informal "du".
-- The translation notice in `translation.<lang>.md` must keep saying these are
-  machine translations and that fixes are welcome.
+  `src/locales/schema.en.json` (see "JSON schemas"); `locales.test.js` fails on
+  a key no schema uses.
+- Write docs in the repo's neutral voice.
 
 ## Docs screenshots
 
