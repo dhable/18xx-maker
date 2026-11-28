@@ -328,8 +328,8 @@ describe("City", () => {
     expect(svg).toHaveTextContent("BLRR");
     expect(svg).toHaveTextContent("BRR");
     expect(svg).toHaveTextContent("Testville");
-    // Slot fills use the company colors
-    expect(attr(svg, "circle", "fill")).toContain(rob.black);
+    // The tokens are plain white ones with the name of the company
+    expect(attr(svg, "circle", "fill")).toContain(rob.white);
   });
 
   it("writes city names straight when configured", async () => {

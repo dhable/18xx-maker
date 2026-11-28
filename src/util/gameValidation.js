@@ -146,29 +146,51 @@ const TILE_FIELDS = [
   "groups",
 ];
 
-export const REMOVED = [
-  [[], ["pools", "floatPercent", "upgrades"]],
-  [["info"], ["capitalization", "mustSellInBlocks"]],
-  [["companies", "*"], ["subName"]],
-  [["trains", "*"], ["discount"]],
-  [
-    ["privates", "*"],
-    ["sym", "debt", "abilities", "image"],
-  ],
-  ...["tiles", "map"].flatMap((section) => [
-    [[section, "**"], TILE_FIELDS],
-    [
-      [section, "**", "tokens", "*"],
-      ["text", "textColor"],
-    ],
-  ]),
+// The 18xx parts of a game file that the map editor does not draw: a game
+// that still has them loads, they are ignored
+const GAME_PARTS = [
+  "bank",
+  "capital",
+  "certLimit",
+  "companies",
+  "groups",
+  "numberCards",
+  "number_cards",
+  "phases",
+  "players",
+  "privates",
+  "revenue",
+  "rounds",
+  "shareTypes",
+  "stock",
+  "tiles",
+  "tokenTypes",
+  "tokens",
+  "trains",
+  "turns",
 ];
+const MAP_PARTS = ["market", "movement", "players", "roundTracker"];
 
-// The same for a file of tiles, whose tiles are at the top
-export const TILES_REMOVED = [
-  [["**"], TILE_FIELDS],
+export const REMOVED = [
+  [[], ["pools", "floatPercent", "upgrades", ...GAME_PARTS]],
   [
-    ["**", "tokens", "*"],
+    ["info"],
+    [
+      "capitalization",
+      "mustSellInBlocks",
+      "marketTokens",
+      "extraStationTokens",
+      "companyFontFamily",
+      "companyFontSize",
+      "companyFontStyle",
+      "companyFontWeight",
+    ],
+  ],
+  [["map"], MAP_PARTS],
+  [["map", "*"], MAP_PARTS],
+  [["map", "**"], TILE_FIELDS],
+  [
+    ["map", "**", "tokens", "*"],
     ["text", "textColor"],
   ],
 ];
@@ -384,8 +406,9 @@ const configErrors = (validator, config) => {
 const isString = (value) => typeof value === "string";
 
 // The custom images ("custom/<name>") a game uses, as { kind, id, pointer }:
-// the logo and icon of tokens, the type of icon and terrain elements, the
-// icons of cities and the image of trains
+// the logo and icon of tokens, the type of icon and terrain elements and the
+// icons of cities. The removed 18xx parts of a game are not drawn, so their
+// images are not looked at.
 export const customReferences = (data) => {
   const found = [];
   const add = (kind, id, path) => {
@@ -419,9 +442,7 @@ export const customReferences = (data) => {
       const here = [...path, key];
       if (key === "logo" && isString(value)) add("logos", value, here);
       else if (key === "icon" && isString(value)) add("icons", value, here);
-      else if (key === "image" && isString(value) && path[0] === "trains") {
-        add("trains", value, here);
-      } else if (key === "icons" && isObject(value)) {
+      else if (key === "icons" && isObject(value)) {
         for (const [num, id] of Object.entries(value)) {
           if (isString(id)) add("icons", id, [...here, num]);
         }
@@ -431,7 +452,7 @@ export const customReferences = (data) => {
       visit(value, here);
     }
   };
-  visit(data, []);
+  visit(isObject(data) ? omit(GAME_PARTS, data) : data, []);
   return found;
 };
 
@@ -444,115 +465,6 @@ export const assetIssues = (data, assets) =>
     .map(({ kind, id, pointer }) =>
       issue("missing-asset", pointer, { id, kind }, WARNING),
     );
-
-// A warning for each train that rusts, phases or obsoletes on a train name the
-// game does not have. Intentionally a superset of the matching in
-// cards/Train.jsx: names compare as strings (a number 3 names the train "3"),
-// the name of a train back also counts, and every item of a list is checked.
-// Names declared by the trains of a company also count, and the full train
-// objects of a company are checked like the game's `trains` (an index is
-// compared with the game's `trains` only, so a name found only in a company
-// never warns about its index).
-// The object form `{ on, index }` also warns when `index` is above the number
-// of trains of that name (the sum of their `quantity`, a missing one counts 1,
-// "∞" never warns, and an unrecognised quantity skips the check).
-const TRAIN_EVENTS = ["rust", "phased", "obsolete"];
-
-export const trainReferenceIssues = (data) => {
-  const trains = Array.isArray(data?.trains) ? data.trains : [];
-  const known = new Set();
-  const counts = new Map();
-  for (const train of trains) {
-    if (!isObject(train)) continue;
-    known.add(String(train.name));
-    if (train.name !== undefined && train.name !== null) {
-      const key = String(train.name);
-      const quantity = train.quantity ?? 1;
-      const n = quantity === "∞" ? Infinity : quantity;
-      counts.set(
-        key,
-        Number.isFinite(n) || n === Infinity ? (counts.get(key) ?? 0) + n : NaN,
-      );
-    }
-    if (isObject(train.back)) known.add(String(train.back.name));
-  }
-  if (Array.isArray(data?.companies)) {
-    const add = (name) => {
-      if (name !== undefined && name !== null) known.add(String(name));
-    };
-    for (const company of data.companies) {
-      if (!isObject(company) || !Array.isArray(company.trains)) continue;
-      for (const item of company.trains) {
-        if (typeof item === "string") known.add(item);
-        else if (isObject(item)) {
-          add(item.name);
-          if (isObject(item.back)) add(item.back.name);
-        }
-      }
-    }
-  }
-
-  const found = [];
-  const check = (train, base, owner) => {
-    for (const event of TRAIN_EVENTS) {
-      const value = train[event];
-      const list = Array.isArray(value) ? value : [value];
-      list.forEach((item, at) => {
-        const object = isObject(item);
-        const name = object ? item.on : item;
-        if (typeof name !== "string" && typeof name !== "number") return;
-        const where = `${base}/${event}${Array.isArray(value) ? `/${at}` : ""}`;
-        if (known.has(String(name))) {
-          const count = counts.get(String(name));
-          if (object && Number.isInteger(item.index) && item.index > count) {
-            found.push(
-              issue(
-                "bad-train-index",
-                `${where}/index`,
-                {
-                  train: String(owner),
-                  event,
-                  name: String(name),
-                  index: item.index,
-                  count,
-                },
-                WARNING,
-              ),
-            );
-          }
-          return;
-        }
-        found.push(
-          issue(
-            "missing-train",
-            `${where}${object ? "/on" : ""}`,
-            { train: String(owner), event, name: String(name) },
-            WARNING,
-          ),
-        );
-      });
-    }
-  };
-  trains.forEach((train, index) => {
-    if (!isObject(train)) return;
-    check(train, `#/trains/${index}`, train.name ?? `#${index + 1}`);
-  });
-  if (Array.isArray(data?.companies)) {
-    data.companies.forEach((company, i) => {
-      if (!isObject(company) || !Array.isArray(company.trains)) return;
-      const label = company.name ?? company.abbr ?? `#${i + 1}`;
-      company.trains.forEach((train, j) => {
-        if (!isObject(train)) return;
-        check(
-          train,
-          `#/companies/${i}/trains/${j}`,
-          train.name ?? `#${j + 1} of ${label}`,
-        );
-      });
-    });
-  }
-  return found;
-};
 
 // Every problem of a game: schema errors first, then removed and deprecated
 // fields. `assets` (the custom images of the game, see util/assets) is
@@ -591,6 +503,5 @@ export const validateGame = async (game, assets) => {
     ...removed,
     ...deprecatedIssues(deprecated, data),
     ...(assets === undefined ? [] : assetIssues(data, assets)),
-    ...trainReferenceIssues(data),
   ];
 };

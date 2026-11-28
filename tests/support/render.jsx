@@ -17,7 +17,7 @@ import {
 // Renders print elements on a game route (so useGame returns `game`) with
 // the real store and config hooks. `search` drives config through the url
 // like the print pages do (e.g. "?config.tiles.id=left"). `path` and `url`
-// give the element route params.
+// give the element route params, `assets` the custom images of the game.
 export const mountElement = async (
   element,
   {
@@ -26,6 +26,7 @@ export const mountElement = async (
     search = "",
     path = "/games/*",
     url = "/games/test",
+    assets,
   } = {},
 ) => {
   const store = configureStore({
@@ -35,7 +36,12 @@ export const mountElement = async (
         immutableCheck: false,
         serializableCheck: false,
       }),
-    preloadedState: { ...initialState, config, game },
+    preloadedState: {
+      ...initialState,
+      config,
+      game,
+      assets: assets ? { [game.meta.slug]: assets } : {},
+    },
   });
   const router = createMemoryRouter([`${url}${search}`]);
   const result = render(

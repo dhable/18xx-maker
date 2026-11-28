@@ -3,10 +3,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { findGame, parts } from "@tests/support/smoke.js";
 import { printMarkup } from "@tests/support/snapshot.js";
 
-// Games whose print output is locked down:
-// 18Test every feature, 1889 classic, 1867 market ledges and many charters,
-// 1858 large map
-const slugs = ["18Test", "1889", "1867", "1858"];
+// Games whose print output is locked down: 18Test has every feature
+const slugs = ["18Test"];
 
 // The print page (the map), not the info page or the paginated screen variant
 const pages = parts.filter(

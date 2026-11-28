@@ -62,13 +62,13 @@ afterEach(() => {
 
 describe("loadGame", () => {
   it("loads a bundled game", async () => {
-    const result = await loadGame("bundled:1889")(dispatch, getState);
-    expect(result).toBe(games["1889"]);
+    const result = await loadGame("bundled:18Broken")(dispatch, getState);
+    expect(result).toBe(games["18Broken"]);
     expect(types()).toEqual([
-      createSetGame(games["1889"]),
+      createSetGame(games["18Broken"]),
       createAlert(
         "Game Loaded",
-        `Bundled game ${games["1889"].info.title} loaded`,
+        `Bundled game ${games["18Broken"].info.title} loaded`,
         "success",
       ),
     ]);
@@ -76,20 +76,20 @@ describe("loadGame", () => {
 
   it("a quiet load sets the game without alerts", async () => {
     state = {};
-    await loadGame("bundled:1889", true)(dispatch, getState);
-    expect(types()).toEqual([createSetGame(games["1889"])]);
+    await loadGame("bundled:18Broken", true)(dispatch, getState);
+    expect(types()).toEqual([createSetGame(games["18Broken"])]);
   });
 
   it("a quiet load keeps a game that was opened meanwhile", async () => {
-    state = { game: games["1889"] };
-    await loadGame("bundled:1889", true)(dispatch, getState);
+    state = { game: games["18Broken"] };
+    await loadGame("bundled:18Broken", true)(dispatch, getState);
     expect(types()).toEqual([]);
   });
 
   it("a quiet load keeps a game opened while its images were read", async () => {
     // Reading the images dispatches them; the user opens a game meanwhile
     dispatch.mockImplementation(() => {
-      state = { game: games["1889"], assets: {} };
+      state = { game: games["18Broken"], assets: {} };
     });
     await loadGame("bundled:18Test", true)(dispatch, getState);
     expect(types().map((action) => action.type)).toEqual(["SET_ASSETS"]);

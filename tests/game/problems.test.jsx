@@ -30,10 +30,10 @@ describe("problems of a game", () => {
     expect(
       within(page).getByRole("heading", { name: "Problems with this game" }),
     ).toBeInTheDocument();
-    expect(page).toHaveTextContent("stock.marekt");
-    expect(page).toHaveTextContent('Did you mean "market"?');
+    expect(page).toHaveTextContent("map.trimm");
+    expect(page).toHaveTextContent('Did you mean "trim"?');
     expect(page).toHaveTextContent("exports.variation");
-    expect(page).toHaveTextContent('Missing the required field "abbrev".');
+    expect(page).toHaveTextContent('Missing the required field "coords".');
     expect(page).toHaveTextContent("exports.paginated");
     expect(page).toHaveTextContent("5 found in Broken");
 
@@ -62,7 +62,7 @@ describe("problems of a game", () => {
     expect(page).toHaveTextContent("3 found in");
     expect(page).toHaveTextContent("pools");
     expect(page).toHaveTextContent("floatPercent");
-    expect(page).toHaveTextContent("companies[0].subName");
+    expect(page).toHaveTextContent("companies");
     expect(within(page).getAllByText("Deprecated")).toHaveLength(3);
     expect(
       within(page).getAllByText(/This field was removed and is ignored/),

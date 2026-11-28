@@ -39,29 +39,7 @@ export const findGame = (slug) =>
 // Console output that is known and expected, by game slug and page id. These
 // are real data bugs. The test fails if the output stops, so fix the data
 // and remove the entry.
-// TODO: map hexes defined twice (duplicate React key) in 1871BC, 18NC and
-// 18TraXX2020 (D26, E23, J8, F4)
-const sameKey = (key) => new RegExp(`same key[\\s\\S]*\\b${key}\\b`);
-const mapKeys = {
-  "1871BC": ["F10"],
-  "18NC": ["C14"],
-  "18TraXX2020": ["D26", "E23", "J8", "F4"],
-};
-const knownConsole = {
-  ...Object.fromEntries(
-    Object.entries(mapKeys).map(([slug, keys]) => {
-      const patterns = keys.map(sameKey);
-      return [
-        slug,
-        {
-          info: patterns,
-          map: patterns,
-          "map?paginated=true": patterns,
-        },
-      ];
-    }),
-  ),
-};
+const knownConsole = {};
 
 const shardOf = (shard, count) =>
   gameSlugs.filter((_, index) => index % count === shard);

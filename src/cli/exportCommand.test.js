@@ -312,14 +312,10 @@ describe("game files", () => {
 
   it("exports a game that still has removed fields, with a warning", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const base = JSON.parse(
-      fs.readFileSync(path.join(cwd, "src/data/games/18Test.json"), "utf-8"),
-    );
+    // The 18xx parts of a game are removed fields too
     const file = gameFile("old.json", {
       pools: [{ name: "Bank" }],
-      trains: base.trains.map((train, i) =>
-        i === 0 ? { ...train, discount: { 4: 300 } } : train,
-      ),
+      trains: [{ name: "2", price: 80, discount: { 4: 300 } }],
     });
 
     await exportCommand(file, {});
@@ -330,7 +326,7 @@ describe("game files", () => {
     ]);
     expect(warn.mock.calls.map(([line]) => line)).toEqual([
       `${file}: #/pools is a removed field, it is ignored`,
-      `${file}: #/trains/0/discount is a removed field, it is ignored`,
+      `${file}: #/trains is a removed field, it is ignored`,
     ]);
   });
 

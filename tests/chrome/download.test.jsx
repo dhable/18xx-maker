@@ -63,7 +63,7 @@ describe("download", () => {
 
     await user.click(trigger());
     const panel = await screen.findByRole("dialog", { name: "Sidebar" });
-    const edit = within(panel).getByRole("link", { name: "Edit Game" });
+    const edit = within(panel).getByRole("link", { name: "Open Map" });
     const download = within(panel).getByRole("button", { name: "Download" });
     expect(
       edit.compareDocumentPosition(download) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -75,11 +75,11 @@ describe("download", () => {
     expect(saved[0].name).toBe("18test.json");
   });
 
-  it("the game page underlines the keys of Edit Game and Download", async () => {
+  it("the game page underlines the keys of Open Map and Download", async () => {
     renderApp("/games/18Test");
     const page = await screen.findByTestId("game-18Test");
-    const edit = within(page).getByRole("link", { name: "Edit Game" });
-    expect(edit.querySelector("u")).toHaveTextContent("E");
+    const edit = within(page).getByRole("link", { name: "Open Map" });
+    expect(edit.querySelector("u")).toHaveTextContent("e");
     const download = await within(page).findByRole("link", {
       name: "Download 18test.json",
     });

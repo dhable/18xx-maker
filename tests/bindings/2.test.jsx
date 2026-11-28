@@ -6,14 +6,14 @@ import { renderApp } from "@tests/support/helpers.jsx";
 
 describe("bindings", () => {
   it("pressing h and g brings to home and back to the game page", async () => {
-    const { user } = renderApp("/games/1889/map");
-    expect(await screen.findByTestId("game-1889-map")).toBeInTheDocument();
+    const { user } = renderApp("/games/18Test/map");
+    expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
 
     await user.keyboard("h");
     expect(await screen.findByTestId("home")).toBeInTheDocument();
 
     await user.keyboard("g");
-    expect(await screen.findByTestId("game-1889")).toBeInTheDocument();
+    expect(await screen.findByTestId("game-18Test")).toBeInTheDocument();
   });
 });
 

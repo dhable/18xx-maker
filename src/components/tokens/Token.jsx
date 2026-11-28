@@ -254,31 +254,16 @@ const Token = ({
           let Component = LogoComponent;
           let size = defaultTo(width * 2, logoWidth * scaling);
           let start = (-1 / 2) * size;
-          if (logo.includes("countries") && !isCustomId(logo)) {
-            shapes.push(
-              <Component
-                key="logo"
-                className={`color-main-${color} color-reserved`}
-                x={start}
-                y={start}
-                preserveAspectRatio="xMidYMid slice"
-                style={{ overflow: "hidden" }}
-                height={size}
-                width={size}
-              />,
-            );
-          } else {
-            shapes.push(
-              <Component
-                key="logo"
-                className={`color-main-${color} color-reserved`}
-                x={start}
-                y={start}
-                height={size}
-                width={size}
-              />,
-            );
-          }
+          shapes.push(
+            <Component
+              key="logo"
+              className={`color-main-${color} color-reserved`}
+              x={start}
+              y={start}
+              height={size}
+              width={size}
+            />,
+          );
           textStroke = "none";
           textFill = "none";
         } else if (inverse) {
@@ -291,31 +276,16 @@ const Token = ({
           let Component = LogoComponent;
           let size = defaultTo(width * 2, logoWidth * scaling);
           let start = (-1 / 2) * size;
-          if (logo.includes("countries") && !isCustomId(logo)) {
-            shapes.push(
-              <Component
-                key="logo"
-                className={`color-main-${color}${reserved ? " color-reserved" : ""}`}
-                x={start}
-                y={start}
-                preserveAspectRatio="xMidYMid slice"
-                style={{ overflow: "hidden" }}
-                height={size}
-                width={size}
-              />,
-            );
-          } else {
-            shapes.push(
-              <Component
-                key="logo"
-                className={`color-main-${color}${reserved ? " color-reserved" : ""}`}
-                x={start}
-                y={start}
-                height={size}
-                width={size}
-              />,
-            );
-          }
+          shapes.push(
+            <Component
+              key="logo"
+              className={`color-main-${color}${reserved ? " color-reserved" : ""}`}
+              x={start}
+              y={start}
+              height={size}
+              width={size}
+            />,
+          );
           textStroke = "none";
           textFill = "none";
         } else {

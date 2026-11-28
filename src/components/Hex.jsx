@@ -28,7 +28,7 @@ import Tunnel from "@/components/atoms/Tunnel";
 import TunnelEntrance from "@/components/atoms/TunnelEntrance";
 import Value from "@/components/atoms/Value";
 import Shape from "@/components/atoms/shapes/Shape";
-import GameMapCompanyToken from "@/components/tokens/GameMapCompanyToken";
+import MapCompanyToken from "@/components/tokens/MapCompanyToken";
 import Token from "@/components/tokens/Token";
 
 import ColorContext from "@/context/ColorContext";
@@ -347,7 +347,7 @@ const HexTile = ({
     (t) => (
       <ColorContext.Provider value="companies">
         {t.company ? (
-          <GameMapCompanyToken {...t} abbrev={t.company} />
+          <MapCompanyToken {...t} abbrev={t.company} />
         ) : (
           <Token {...t} />
         )}

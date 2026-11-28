@@ -46,11 +46,11 @@ describe("loadGameConfig", () => {
 
   it("has the defaults and the config of the game when allowed", () => {
     expect(loadGameConfig({}).paper).toBeDefined();
-    const game = { config: { cards: { layout: "dtgDie" } } };
-    expect(loadGameConfig(game, { allowGameConfig: true }).cards.layout).toBe(
-      "dtgDie",
+    const game = { config: { coords: "inside" } };
+    expect(loadGameConfig(game, { allowGameConfig: true }).coords).toBe(
+      "inside",
     );
-    expect(loadGameConfig(game).cards.layout).not.toBe("dtgDie");
+    expect(loadGameConfig(game).coords).not.toBe("inside");
   });
 });
 

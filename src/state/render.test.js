@@ -150,9 +150,9 @@ describe("render input", () => {
       loadGame("render:other")(store.dispatch, store.getState),
     ).rejects.toThrow("Unknown game type render");
     await expect(
-      loadGame("1889")(store.dispatch, store.getState),
+      loadGame("18Broken")(store.dispatch, store.getState),
     ).resolves.toMatchObject({
-      meta: { id: "1889" },
+      meta: { id: "18Broken" },
     });
   });
 

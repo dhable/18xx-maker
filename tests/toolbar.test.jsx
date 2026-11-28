@@ -77,14 +77,14 @@ describe("edit link", () => {
   it("starts at the map when the game has one", async () => {
     renderApp("/games/18Test");
     const page = await screen.findByTestId("game-18Test");
-    const link = within(page).getByRole("link", { name: "Edit Game" });
+    const link = within(page).getByRole("link", { name: "Open Map" });
     expect(link).toHaveAttribute("href", "/games/18Test/map");
   });
 
   it("starts at the map when the game has none too", async () => {
     renderApp("/games/Bare");
     const page = await screen.findByTestId("game-Bare");
-    const link = within(page).getByRole("link", { name: "Edit Game" });
+    const link = within(page).getByRole("link", { name: "Open Map" });
     expect(link).toHaveAttribute("href", "/games/Bare/map");
   });
 });

@@ -8,19 +8,17 @@ vi.mock("@/data/games", async (importOriginal) => {
 });
 
 describe("game info stats", () => {
-  it("shows tile, map, company and train counts", async () => {
+  it("shows the map counts", async () => {
     renderApp("/games/18Test/");
     const stats = within(await screen.findByTestId("game-stats"));
     expect(stats.getByText("Statistics")).toBeInTheDocument();
-    expect(stats.getByText("Yellow")).toBeInTheDocument();
     expect(stats.getByText("Map variations")).toBeInTheDocument();
-    expect(stats.getByText("Privates")).toBeInTheDocument();
-    expect(stats.getByText("Trains")).toBeInTheDocument();
+    expect(stats.queryByText("Trains")).not.toBeInTheDocument();
   });
 
-  it("omits the map rows for a game without a map", async () => {
+  it("has no statistics for a game without a map", async () => {
     renderApp("/games/Bare/");
-    const stats = within(await screen.findByTestId("game-stats"));
-    expect(stats.queryByText("Map variations")).not.toBeInTheDocument();
+    await screen.findByTestId("game-Bare");
+    expect(screen.queryByTestId("game-stats")).not.toBeInTheDocument();
   });
 });

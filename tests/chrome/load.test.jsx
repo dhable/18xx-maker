@@ -61,7 +61,7 @@ describe("load games page", () => {
   it("lists bundled and saved games from loaded summaries", async () => {
     const { store } = renderApp("/games/");
     expect(await screen.findByText("Saved Game")).toBeInTheDocument();
-    expect(screen.getByText("Shikoku 1889")).toBeInTheDocument();
+    expect(screen.getByText("18Test")).toBeInTheDocument();
 
     expect(opfs.loadSummaries).toHaveBeenCalledTimes(1);
     // idb is not used without the file system access api
@@ -119,7 +119,7 @@ describe("load games page", () => {
       meta: { id: "xyz", type: "system", slug: "system:xyz" },
     });
     const { user, router, store } = renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
 
     await user.click(screen.getByRole("button", { name: "Open File" }));
     await waitFor(() =>
@@ -155,7 +155,7 @@ describe("load games page", () => {
       meta: { id: "xyz", type: "system", slug: "system:xyz" },
     });
     const { user, router } = renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
 
     await user.click(screen.getByRole("button", { name: "New Game" }));
 
@@ -174,7 +174,7 @@ describe("load games page", () => {
     opfs.saveGameFile.mockResolvedValue("internal:abc");
     opfs.loadGame.mockResolvedValue(internalGame);
     const { user, router } = renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
 
     await user.click(screen.getByRole("button", { name: "New Game" }));
 
@@ -189,7 +189,7 @@ describe("load games page", () => {
     caps.apis.save_file_picker = true;
     idb.createGameFile.mockResolvedValue(undefined);
     const { user, router } = renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
 
     await user.click(screen.getByRole("button", { name: "New Game" }));
 
@@ -211,7 +211,7 @@ describe("load games page", () => {
   it("hides the new game button without any storage", async () => {
     caps.internal = false;
     renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
     expect(
       screen.queryByRole("button", { name: "New Game" }),
     ).not.toBeInTheDocument();
@@ -242,7 +242,7 @@ describe("load games page", () => {
         }),
       };
       const { user, router } = renderApp("/games/");
-      await screen.findByText("Shikoku 1889");
+      await screen.findByText("18Test");
 
       await user.click(screen.getByRole("button", { name: "New Game" }));
 
@@ -337,9 +337,9 @@ describe("load games page", () => {
     renderApp("/games/");
     const saved = await screen.findByRole("link", { name: "Saved Game" });
     expect(saved).toHaveAttribute("href", "/games/internal:abc");
-    expect(screen.getByRole("link", { name: "Shikoku 1889" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "18Test" })).toHaveAttribute(
       "href",
-      "/games/1889",
+      "/games/18Test",
     );
     // Only the saved game is badged as loaded from the computer
     expect(screen.getAllByText("Bundled").length).toBeGreaterThan(0);
@@ -382,9 +382,9 @@ describe("load games filters", () => {
     renderApp("/games/");
     await screen.findByText("Saved Game");
     const headings = screen.getAllByRole("heading", { level: 2 });
+    // The bundled games are the test games
     expect(headings.map((h) => h.textContent)).toEqual([
       "Your games",
-      "Bundled games",
       "Test games",
     ]);
     const titles = screen
@@ -395,16 +395,14 @@ describe("load games filters", () => {
           "Bare Game",
           "Other Game",
           "Saved Game",
-          "Shikoku 1889",
-          "18Broken",
           "18Test",
+          "18Broken",
         ].includes(x),
       );
     expect(titles).toEqual([
       "Bare Game",
       "Other Game",
       "Saved Game",
-      "Shikoku 1889",
       "18Broken",
       "18Test",
     ]);
@@ -415,10 +413,10 @@ describe("load games filters", () => {
     await screen.findByText("Saved Game");
     await pick(user, "Type", "Bundled");
     expect(screen.queryByText("Saved Game")).not.toBeInTheDocument();
-    expect(screen.getByText("Shikoku 1889")).toBeInTheDocument();
+    expect(screen.getByText("18Test")).toBeInTheDocument();
     await pick(user, "Type", "Loaded");
     expect(screen.getByText("Saved Game")).toBeInTheDocument();
-    expect(screen.queryByText("Shikoku 1889")).not.toBeInTheDocument();
+    expect(screen.queryByText("18Test")).not.toBeInTheDocument();
   });
 
   it("splits designers and never offers a missing one", async () => {
@@ -445,7 +443,7 @@ describe("load games filters", () => {
   it("combines filters and shows a message when nothing matches", async () => {
     const { user } = renderApp("/games/");
     await screen.findByText("Saved Game");
-    await pick(user, "Publisher", "GMT Games");
+    await pick(user, "Publisher", "gmt");
     expect(screen.getByText("Other Game")).toBeInTheDocument();
     expect(screen.queryByText("Saved Game")).not.toBeInTheDocument();
     await pick(user, "Type", "Bundled");
@@ -458,7 +456,7 @@ describe("load games filters", () => {
     opfs.loadSummaries.mockResolvedValue({});
     idb.loadSummaries.mockResolvedValue({});
     renderApp("/games/");
-    await screen.findByText("Shikoku 1889");
+    await screen.findByText("18Test");
     expect(
       screen.queryByRole("combobox", { name: "Type" }),
     ).not.toBeInTheDocument();
@@ -531,8 +529,8 @@ describe("game info page", () => {
   });
 
   it("does not offer forgetting bundled games", async () => {
-    renderApp("/games/1889");
-    await screen.findByTestId("game-1889");
+    renderApp("/games/18Test");
+    await screen.findByTestId("game-18Test");
     expect(
       screen.queryByRole("button", { name: "Forget" }),
     ).not.toBeInTheDocument();

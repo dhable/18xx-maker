@@ -1,4 +1,3 @@
-import { getTile, tileColors } from "@/util";
 import { getMapHexes, maxMapX, maxMapY } from "@/util/map";
 
 const addGauges = (counts, track, count) => {
@@ -8,31 +7,10 @@ const addGauges = (counts, track, count) => {
   });
 };
 
-const colorOrder = (color) => {
-  const i = tileColors.indexOf(color);
-  return i === -1 ? tileColors.length : i;
-};
-
-// Counts shown on the game info page: tiles by color, track gauges (tiles and
-// map combined), map variations and size, companies, privates and extras.
-const gameStats = (game, tileDefs) => {
+// Counts shown on the game info page: map variations and size, and the track
+// gauges of the map
+const gameStats = (game) => {
   const gauges = {};
-  const byColor = {};
-  let tileTotal = 0;
-
-  Object.keys(game.tiles || {}).forEach((id) => {
-    const tile = getTile(tileDefs, game.tiles, id);
-    if (!tile || !tile.color) return;
-    const entry = (byColor[tile.color] ||= {
-      color: tile.color,
-      types: 0,
-      total: 0,
-    });
-    entry.types += 1;
-    entry.total += tile.quantity;
-    tileTotal += tile.quantity;
-    addGauges(gauges, tile.track, tile.quantity);
-  });
 
   const variations = game.map
     ? Array.isArray(game.map)
@@ -55,37 +33,17 @@ const gameStats = (game, tileDefs) => {
     }
   }
   // Gauges count the hexes of the largest variation once
-  getMapHexes(game, largest).forEach((hex) =>
-    addGauges(gauges, hex.track, hex.hexes.length),
-  );
-
-  const companies = game.companies || [];
-  const minors = companies.filter((c) => c.minor).length;
-  const trains = game.trains || [];
+  if (variations) {
+    getMapHexes(game, largest).forEach((hex) =>
+      addGauges(gauges, hex.track, hex.hexes.length),
+    );
+  }
 
   return {
-    tiles: {
-      total: tileTotal,
-      colors: Object.values(byColor).sort(
-        (a, b) => colorOrder(a.color) - colorOrder(b.color),
-      ),
-    },
     gauges: Object.keys(gauges).some((g) => g !== "normal")
       ? Object.entries(gauges).map(([gauge, count]) => ({ gauge, count }))
       : [],
     map: { variations, hexes: mapHexes, sizes: sizes.filter(Boolean) },
-    companies: {
-      total: companies.length,
-      major: companies.length - minors,
-      minor: minors,
-    },
-    privates: (game.privates || []).length,
-    trains: {
-      types: trains.length,
-      total: trains.reduce((n, t) => n + (t.quantity || 1), 0),
-    },
-    phases: (game.phases || []).length,
-    rounds: (game.rounds || []).length,
   };
 };
 

@@ -135,9 +135,10 @@ describe("app sidebar", () => {
       "href",
       "/games/system:x",
     );
-    expect(
-      within(nav).getByRole("link", { name: "Edit Game" }),
-    ).toHaveAttribute("href", "/games/system:x/map");
+    expect(within(nav).getByRole("link", { name: "Open Map" })).toHaveAttribute(
+      "href",
+      "/games/system:x/map",
+    );
     expect(router.state.location.pathname).toBe("/");
   });
 
@@ -149,7 +150,7 @@ describe("app sidebar", () => {
     const nav = await sidebar();
     await waitFor(() =>
       expect(
-        within(nav).getByRole("link", { name: "Edit Game" }),
+        within(nav).getByRole("link", { name: "Open Map" }),
       ).toHaveAttribute("href", "/games/Bare/map"),
     );
   });
@@ -162,7 +163,7 @@ describe("app sidebar", () => {
     const nav = await sidebar();
     await waitFor(() =>
       expect(
-        within(nav).getByRole("link", { name: "Edit Game" }),
+        within(nav).getByRole("link", { name: "Open Map" }),
       ).toHaveAttribute("href", "/games/18Test/map"),
     );
   });
@@ -171,7 +172,7 @@ describe("app sidebar", () => {
     const { user } = renderApp("/");
     await user.click(trigger());
     expect(
-      within(await sidebar()).queryByRole("link", { name: "Edit Game" }),
+      within(await sidebar()).queryByRole("link", { name: "Open Map" }),
     ).not.toBeInTheDocument();
   });
 

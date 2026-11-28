@@ -17,11 +17,7 @@ import {
 } from "ramda";
 
 import { loadJSON, loadSchema } from "#cli/util";
-import {
-  TILES_REMOVED,
-  leaves,
-  removedPointers,
-} from "../util/gameValidation.js";
+import { leaves, removedPointers } from "../util/gameValidation.js";
 import { UNVALIDATED_GAMES } from "../util/testGames.js";
 
 // Load Defs
@@ -29,27 +25,16 @@ const tileDefs = loadSchema("tiles.defs.json");
 
 // Load Schemas
 const draftSchema = loadSchema("draft07.schema.json");
-const companiesSchema = loadSchema("companies.schema.json");
 const configSchema = loadSchema("config.schema.json");
 const gameSchema = loadSchema("game.schema.json");
-const publishersSchema = loadSchema("publishers.schema.json");
 const themeSchema = loadSchema("theme.schema.json");
-const tilesSchema = loadSchema("tiles.schema.json");
 
 const schemas = {};
 forEach(
   (schema) => {
     schemas[schema["$id"]] = schema;
   },
-  [
-    draftSchema,
-    companiesSchema,
-    configSchema,
-    gameSchema,
-    publishersSchema,
-    themeSchema,
-    tilesSchema,
-  ],
+  [draftSchema, configSchema, gameSchema, themeSchema],
 );
 
 const determineSchema = (json) => {
@@ -68,23 +53,8 @@ const determineSchema = (json) => {
     return themeSchema.$id;
   }
 
-  // Config files have a theme setting
-  if (json.theme) {
-    return configSchema.$id;
-  }
-
-  // Company files have a "companies" field
-  if (json.companies) {
-    return companiesSchema.$id;
-  }
-
-  // Publishers file will have self published
-  if (json.self && json.self.name && json.self.name === "Self Published") {
-    return publishersSchema.$id;
-  }
-
-  // Tiles are just collections of tiles so they are the default
-  return tilesSchema.$id;
+  // Config files are the default
+  return configSchema.$id;
 };
 
 // Compile each schema once, they all share the tile definitions
@@ -105,12 +75,7 @@ let validate = (json, file, schemaId) => {
   const { errors } = compiledSchema(id).validate(json);
 
   // A game that still has a removed field is valid, the field is a warning
-  const removed =
-    id === gameSchema.$id
-      ? removedPointers(json)
-      : id === tilesSchema.$id
-        ? removedPointers(json, TILES_REMOVED)
-        : [];
+  const removed = id === gameSchema.$id ? removedPointers(json) : [];
   const gone = new Set(removed);
   const isRemoved = (e) =>
     e.code === "no-additional-properties-error" && gone.has(e.data.pointer);

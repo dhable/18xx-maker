@@ -153,9 +153,9 @@ describe("game selectors", () => {
     expect(selectGame({ game: null }, true)).toBeNull();
   });
 
-  it("selectGame falls back to the bundled 1889 elsewhere", () => {
-    expect(selectGame({ game: loaded }, false)).toBe(games["1889"]);
-    expect(selectGame({ game: null }, false)).toBe(games["1889"]);
+  it("selectGame falls back to the bundled 18Test elsewhere", () => {
+    expect(selectGame({ game: loaded }, false)).toBe(games["18Test"]);
+    expect(selectGame({ game: null }, false)).toBe(games["18Test"]);
   });
 
   it("selectGameForSlug only returns the game when slugs agree", () => {

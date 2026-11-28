@@ -367,8 +367,12 @@ describe("getMapData", () => {
     });
   });
 
-  describe("1889 (horizontal hexes)", () => {
-    const flat = util.getMapData(games["1889"], "outside", 150);
+  describe("horizontal hexes", () => {
+    const horizontal = {
+      ...games["18Test"],
+      info: { ...games["18Test"].info, orientation: "horizontal" },
+    };
+    const flat = util.getMapData(horizontal, "outside", 150);
 
     it("should swap the axes", () => {
       expect(flat.horizontal).toBe(true);
@@ -377,7 +381,7 @@ describe("getMapData", () => {
     });
 
     const pointy = util.getMapData(
-      { ...games["1889"], info: { ...games["1889"].info, orientation: "" } },
+      { ...horizontal, info: { ...horizontal.info, orientation: "" } },
       "outside",
       150,
     );

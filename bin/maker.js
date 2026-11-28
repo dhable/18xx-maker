@@ -56,7 +56,7 @@ program
 program
   .command("print")
   .description("print the PDF files of a bundled game (maker export)")
-  .argument("[game]", "the id of the game to print", "1889")
+  .argument("[game]", "the id of the game to print", "18Test")
   .option("-a, --all", "print all games")
   .option("-d, --debug", "start the static server and then quit")
   .action(print);

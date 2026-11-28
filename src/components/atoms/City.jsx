@@ -2,7 +2,7 @@ import { is } from "ramda";
 
 import Color from "@/components/Color";
 import Name from "@/components/atoms/Name";
-import GameMapCompanyToken from "@/components/tokens/GameMapCompanyToken";
+import MapCompanyToken from "@/components/tokens/MapCompanyToken";
 
 import CityRotateContext from "@/context/CityRotateContext";
 import ColorContext from "@/context/ColorContext";
@@ -87,13 +87,13 @@ const City = ({
     // Do we have companies defined for this city space?
     if (tileCompanies && companies && companies[num]) {
       let companyToken = is(Object, companies[num]) ? (
-        <GameMapCompanyToken
+        <MapCompanyToken
           {...companies[num]}
           abbrev={companies[num].abbrev || companies[num].label}
           width={width}
         />
       ) : (
-        <GameMapCompanyToken
+        <MapCompanyToken
           abbrev={companies[num]}
           width={width}
           rotation={rotation}

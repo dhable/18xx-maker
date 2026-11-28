@@ -7,10 +7,6 @@ import BorderTexts from "@/components/map/BorderTexts";
 import Borders from "@/components/map/Borders";
 import Coordinates from "@/components/map/Coordinates";
 import Lines from "@/components/map/Lines";
-import MapMarket from "@/components/map/MapMarket";
-import MapMovement from "@/components/map/MapMovement";
-import MapPlayers from "@/components/map/MapPlayers";
-import MapRoundTracker from "@/components/map/MapRoundTracker";
 import Title from "@/components/map/Title";
 
 import { multiDefaultTo } from "@/util";
@@ -66,13 +62,6 @@ const Map = ({ name, game, config, variation }) => {
       {showTitle && (
         <Title game={game} variation={variation} hexWidth={hexWidth} />
       )}
-      <MapMarket mapMarket={data.map.market} hexWidth={hexWidth} />
-      <MapRoundTracker
-        roundTracker={data.map.roundTracker}
-        hexWidth={hexWidth}
-      />
-      <MapMovement movement={data.map.movement} hexWidth={hexWidth} />
-      <MapPlayers players={data.map.players} hexWidth={hexWidth} />
       <Lines data={data} />
       <Borders data={data} />
       <BorderTexts data={data} />

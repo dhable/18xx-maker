@@ -10,6 +10,6 @@ export const useLoadedGame = () => useSelector(prop("loadedGame"));
 export const useGame = () => {
   const gameMatch = useMatch("/games/*");
 
-  // Defaults to 1889 on all parts of the site that aren't a game page
+  // Defaults to 18Test on all parts of the site that are not a game page
   return useSelector((state) => selectGame(state, !!gameMatch));
 };

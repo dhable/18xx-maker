@@ -9,18 +9,16 @@ beforeEach(async () => {
 });
 
 describe("the app", () => {
-  it("can navigate to and display 1871", async () => {
+  it("can navigate to and display 18Test", async () => {
     const { user } = renderApp();
 
     await user.click(screen.getByRole("link", { name: "Load Games" }));
 
-    const gameLink = await screen.findByRole("link", {
-      name: "The Old Prince 1871",
-    });
+    const gameLink = await screen.findByRole("link", { name: "18Test" });
     await user.click(gameLink);
 
     expect(
-      await screen.findByRole("heading", { name: /by Lucas Boyd/i }),
+      await screen.findByRole("heading", { name: /by Christopher Giroir/i }),
     ).toBeInTheDocument();
   });
 });

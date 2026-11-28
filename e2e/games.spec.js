@@ -38,7 +38,7 @@ test.describe("bundled games", () => {
 
     await page
       .getByTestId("game-18Test")
-      .getByRole("link", { name: "Edit Game" })
+      .getByRole("link", { name: "Open Map" })
       .click();
     await expect(page).toHaveURL(/\/games\/18Test\/map$/);
     await expect(page.getByTestId("game-18Test-map")).toBeVisible();
@@ -317,7 +317,7 @@ test.describe("bundled games", () => {
       .click();
     await page
       .getByTestId("game-1889")
-      .getByRole("link", { name: "Edit Game" })
+      .getByRole("link", { name: "Open Map" })
       .click();
     await expect(page).toHaveURL(/\/games\/1889\/map$/);
     await expect(page.getByTestId("game-1889-map")).toBeVisible();

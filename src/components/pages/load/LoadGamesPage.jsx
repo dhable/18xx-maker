@@ -24,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import GameFilters from "@/components/pages/load/GameFilters";
 import GameRow from "@/components/pages/load/GameRow";
 
-import { publishers } from "@/data";
 import { useNavigate } from "@/router";
 import { createAlert, loadSummaries } from "@/state";
 import capability from "@/util/capability";
@@ -72,7 +71,7 @@ const LoadGamesPage = () => {
       sortWith(
         [ascend((o) => o[1].toLowerCase())],
         map(
-          (id) => [id, publishers[id]?.name ?? id],
+          (id) => [id, id],
           uniq(
             filter(
               (id) => id && id !== "self",

@@ -10,9 +10,8 @@ export const brokenGame = () => ({
     orientation: "diagonal",
   },
   meta: { id: "Broken", type: "bundled", slug: "Broken" },
-  stock: { marekt: 10 },
+  map: { trimm: { top: true }, borders: [{ color: "red" }] },
   exports: { paginated: true, variation: "1" },
-  companies: [{ name: "No abbrev" }],
 });
 
 export const validGame = () => ({

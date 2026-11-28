@@ -5,10 +5,9 @@ import { keys, sortBy } from "ramda";
 import Token from "@/components/tokens/Token";
 
 import ColorContext from "@/context/ColorContext";
-import { icons, logos } from "@/data";
+import { icons } from "@/data";
 import { colorSelect } from "../../../.storybook/controls.js";
 
-const logoIds = sortBy((id) => id, keys(logos));
 const iconIds = sortBy((id) => id, keys(icons));
 
 const number = (min, max, step = 1) => ({
@@ -201,15 +200,6 @@ export const Icon = {
     iconColor: colorSelect(),
     iconWidth: number(5, 50),
     iconY: number(-50, 20),
-  },
-};
-
-export const Logo = {
-  args: { logo: "1830/NYC" },
-  argTypes: {
-    logo: { control: { type: "select" }, options: logoIds },
-    logoWidth: number(10, 60),
-    iconColor: colorSelect(),
   },
 };
 

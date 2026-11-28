@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-import { tiles as tileDefs } from "@/data";
 import { useGame } from "@/hooks";
 import gameStats from "@/util/gameStats";
 
@@ -22,20 +21,7 @@ const Section = ({ title, rows }) =>
 const GameStats = () => {
   const game = useGame();
   const { t } = useTranslation();
-  const stats = gameStats(game, tileDefs);
-
-  const colorLabel = (color) =>
-    t(`game.stats.${color}`, { defaultValue: t("game.stats.other") });
-
-  const tiles = stats.tiles.total
-    ? [
-        ...stats.tiles.colors.map((c) => [
-          colorLabel(c.color),
-          t("game.stats.tileCount", { total: c.total, types: c.types }),
-        ]),
-        [t("game.stats.tiles"), stats.tiles.total],
-      ]
-    : [];
+  const stats = gameStats(game);
 
   const map = stats.map.variations
     ? [
@@ -54,27 +40,8 @@ const GameStats = () => {
       ]
     : [];
 
-  const companies = [
-    ...(stats.companies.total
-      ? [
-          [t("game.stats.companies"), stats.companies.total],
-          [t("game.stats.major"), stats.companies.major],
-          [t("game.stats.minor"), stats.companies.minor],
-        ]
-      : []),
-    ...(stats.privates ? [[t("game.stats.privates"), stats.privates]] : []),
-  ];
-
-  const extras = [
-    ...(stats.trains.types
-      ? [[t("game.stats.trains"), t("game.stats.trainCount", stats.trains)]]
-      : []),
-    ...(stats.phases ? [[t("game.stats.phases"), stats.phases]] : []),
-    ...(stats.rounds ? [[t("game.stats.rounds"), stats.rounds]] : []),
-  ];
-
   const sections = [
-    [t("game.stats.tiles"), tiles],
+    [t("game.stats.map"), map],
     [
       t("game.stats.gauges"),
       stats.gauges.map(({ gauge, count }) => [
@@ -82,9 +49,6 @@ const GameStats = () => {
         count,
       ]),
     ],
-    [t("game.stats.map"), map],
-    [t("game.stats.companies"), companies],
-    [t("game.stats.extras"), extras],
   ];
 
   if (sections.every(([, rows]) => rows.length === 0)) return null;

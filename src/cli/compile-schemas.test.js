@@ -62,31 +62,7 @@ describe("compile-schemas", () => {
     const src = readSchema("tiles.src.json");
     const defs = JSON.parse(written);
     expect(defs.$id).toBe(src.$id);
-    expect(Object.keys(defs.definitions)).toEqual([
-      ...Object.keys(src.definitions),
-      "gameToken",
-      "roundToken",
-    ]);
-  });
-
-  it("derives the game and round tokens from the token", () => {
-    const { token, gameToken, roundToken } = JSON.parse(written).definitions;
-    const extra = (derived) =>
-      Object.keys(derived.properties).filter((key) => !token.properties[key]);
-
-    expect(extra(gameToken)).toEqual(["quantity", "print"]);
-    expect(extra(roundToken)).toEqual(["name", "small"]);
-    expect(roundToken.required).toEqual(["name"]);
-    expect(gameToken.additionalProperties).toBe(false);
-    expect(roundToken.additionalProperties).toBe(false);
-  });
-
-  it("keeps x-widget on the token and the tokens derived from it", () => {
-    const { token, gameToken, roundToken } = JSON.parse(written).definitions;
-    for (const def of [token, gameToken, roundToken]) {
-      expect(def.properties.icon["x-widget"]).toBe("icon");
-      expect(def.properties.logo["x-widget"]).toBe("logo");
-    }
+    expect(Object.keys(defs.definitions)).toEqual(Object.keys(src.definitions));
   });
 
   it("matches the committed tiles.defs.json", () => {
@@ -119,13 +95,10 @@ const descriptions = (node, found = []) => {
 
 describe("the text of the source schemas", () => {
   const sources = [
-    "companies.schema.json",
     "config.schema.json",
     "fields.schema.json",
     "game.schema.json",
-    "publishers.schema.json",
     "theme.schema.json",
-    "tiles.schema.json",
     "tiles.src.json",
     "tiles.defs.json",
   ];

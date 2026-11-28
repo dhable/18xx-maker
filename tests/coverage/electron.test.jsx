@@ -148,12 +148,12 @@ describe("electron root", () => {
   it("loads a game sent by the main process and announces it", async () => {
     const { store } = renderApp("/");
 
-    act(() => listener("onGame")(games["1889"]));
+    act(() => listener("onGame")(games["18Test"]));
 
-    expect(store.getState().game.meta.slug).toBe("1889");
+    expect(store.getState().game.meta.slug).toBe("18Test");
     expect(selectLatestAlert(store.getState())).toMatchObject({
       title: "Game Loaded",
-      message: "Shikoku 1889 loaded",
+      message: "18Test loaded",
       type: "success",
     });
   });
@@ -194,7 +194,7 @@ describe("electron root", () => {
   });
 
   it("saves a dropped file through the main process and opens it", async () => {
-    api.saveGamePath.mockResolvedValue("1889");
+    api.saveGamePath.mockResolvedValue("18Test");
     const { router } = renderApp("/");
     const transfer = new DataTransfer();
     transfer.items.add(
@@ -209,7 +209,7 @@ describe("electron root", () => {
       ),
     );
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/1889/map"),
+      expect(router.state.location.pathname).toBe("/games/18Test/map"),
     );
   });
 
@@ -329,14 +329,14 @@ describe("electron root", () => {
 
 describe("electron bindings", () => {
   it("opens a game from the main process with o", async () => {
-    api.openGame.mockResolvedValue("1889");
+    api.openGame.mockResolvedValue("18Test");
     const { user, router } = renderApp("/");
 
     await user.keyboard("o");
 
     expect(api.openGame).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/1889"),
+      expect(router.state.location.pathname).toBe("/games/18Test"),
     );
   });
 
@@ -378,14 +378,14 @@ describe("electron bindings", () => {
 
 describe("electron load games page", () => {
   it("opens a game through the main process", async () => {
-    api.openGame.mockResolvedValue("1889");
+    api.openGame.mockResolvedValue("18Test");
     const { user, router } = renderApp("/games/");
 
     await user.click(await screen.findByRole("button", { name: "Open File" }));
 
     expect(api.openGame).toHaveBeenCalledTimes(1);
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/1889/map"),
+      expect(router.state.location.pathname).toBe("/games/18Test/map"),
     );
     expect(api.loadSummaries).toHaveBeenCalled();
   });

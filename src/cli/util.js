@@ -8,50 +8,6 @@ import sirv from "sirv";
 // CLI exits with code 2 for these.
 export class UsageError extends Error {}
 
-export {
-  compileCompanies,
-  compileCompanyShares,
-  compileCompanyTokens,
-} from "../util/index.js";
-
-export const setupB18 = (game, version) => {
-  setupGame(game);
-  let id = `${game}-${version}`;
-  let folder = `board18-${id}`;
-  try {
-    fs.mkdirSync(`./render/${game}/${folder}`);
-  } catch (err) {
-    if (err.code !== "EEXIST") throw err;
-  }
-  try {
-    fs.mkdirSync(`./render/${game}/${folder}/${id}`);
-  } catch (err) {
-    if (err.code !== "EEXIST") throw err;
-  }
-};
-
-export const setup18xxGame = (filename, newFilename) => {
-  setupGame(filename);
-  try {
-    fs.mkdirSync(`./render/${filename}/18xx.games`);
-  } catch (err) {
-    if (err.code !== "EEXIST") throw err;
-  }
-  try {
-    fs.mkdirSync(`./render/${filename}/18xx.games/${newFilename}`);
-  } catch (err) {
-    if (err.code !== "EEXIST") throw err;
-  }
-};
-
-export const setupGame = (game) => {
-  try {
-    fs.mkdirSync(`./render/${game}`);
-  } catch (err) {
-    if (err.code !== "EEXIST") throw err;
-  }
-};
-
 export const setup = () => {
   try {
     fs.mkdirSync(`./render`);

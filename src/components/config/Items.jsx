@@ -6,15 +6,13 @@ import { addIndex, chain } from "ramda";
 import FontRoleInput from "@/components/config/FontRoleInput";
 import Input from "@/components/config/Input";
 import PaperSizes from "@/components/config/PaperSizes";
-import PinConfig from "@/components/config/PinConfig";
 import ThemePreview from "@/components/config/ThemePreview";
 
 import { useConfig } from "@/hooks";
-import { isDieLayout } from "@/util/cards";
 
 const Items = ({ section, items }) => {
   const { t } = useTranslation();
-  const { config, gameConfig, userLayerConfig } = useConfig();
+  const { gameConfig, userLayerConfig } = useConfig();
 
   return addIndex(chain)((item, index) => {
     if (item.group) {
@@ -26,10 +24,6 @@ const Items = ({ section, items }) => {
           <Items section={section} items={item.group} />
         </div>
       );
-    }
-
-    if (item.pins) {
-      return [<PinConfig key={`${section}.pins`} prefix={section} />];
     }
 
     if (item.paperSizes) {
@@ -62,11 +56,6 @@ const Items = ({ section, items }) => {
         item.gameKey &&
         !(userLayerConfig.allowGameConfig && gameConfig?.[item.gameKey])
       ) {
-        return [];
-      }
-
-      // A note for the die layouts only shows with one of them
-      if (item.dieOnly && !isDieLayout(config.cards.layout)) {
         return [];
       }
 

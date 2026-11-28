@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import HexTile from "@/components/Hex";
 import Boomtown from "@/components/atoms/Boomtown";
 import Id from "@/components/atoms/Id";
-import ParCell from "@/components/market/ParCell";
 import Token from "@/components/tokens/Token";
 
 import { all, attr, drawSvg, one } from "@tests/support/render.jsx";
@@ -49,15 +48,6 @@ describe("Boomtown dashes", () => {
   it("is dashed by default", async () => {
     const svg = await drawSvg(<Boomtown city={city} size={1} />);
     expect(attr(svg, "circle", "stroke-dasharray")).not.toContain("1 0");
-  });
-});
-
-describe("ParCell text", () => {
-  it("anchors the text at the start unless rotated", async () => {
-    const data = { width: 50, height: 30, par: { color: "yellow" } };
-    const svg = await drawSvg(<ParCell cell={{ label: "90" }} data={data} />);
-
-    expect(attr(svg, "text", "text-anchor")).toEqual(["start"]);
   });
 });
 

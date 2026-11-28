@@ -44,20 +44,22 @@ describe("game info map preview", () => {
 
   it("is absent for a game without a map", async () => {
     renderApp("/games/Bare/");
-    await screen.findByTestId("game-stats");
+    await screen.findByTestId("game-Bare");
     expect(screen.queryByTestId("game-map-preview")).not.toBeInTheDocument();
   });
 
   it.each(["horizontal", "vertical"])(
     "fits the %s map in its view box",
     async (orientation) => {
-      const game = Object.values(games).find(
-        (g) =>
-          g.map &&
-          (g.info.orientation === "horizontal") ===
-            (orientation === "horizontal"),
-      );
-      renderApp(`/games/${game.meta.slug}/`);
+      const game = {
+        ...games["18Test"],
+        info: { ...games["18Test"].info, orientation },
+        meta: { id: "o", type: "system", slug: "system:o" },
+      };
+      renderApp(`/games/${game.meta.slug}/`, {
+        game,
+        loadedGame: { slug: game.meta.slug, title: "o", id: "o" },
+      });
       expect(await screen.findByTestId("game-map-preview-svg")).toHaveAttribute(
         "viewBox",
         viewBoxOf(game),

@@ -66,30 +66,30 @@ describe("config drawer", () => {
     expect(section).toHaveTextContent("Colors and Companies");
     expect(screen.getByRole("combobox", { name: "Theme" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "Export all layout options" }),
+      screen.queryByRole("checkbox", { name: "Straight City Names" }),
     ).not.toBeInTheDocument();
 
-    await chooseSection(user, "Export");
+    await chooseSection(user, "Maps");
     expect(
       await screen.findByRole("checkbox", {
-        name: "Export all layout options",
+        name: "Straight City Names",
       }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("combobox", { name: "Theme" }),
     ).not.toBeInTheDocument();
-    expect(section).toHaveTextContent("Export");
+    expect(section).toHaveTextContent("Maps");
     expect(
       new URLSearchParams(router.state.location.search).get("section"),
-    ).toBe("export");
+    ).toBe("maps");
   });
 
   // Product bug: Config's onClose calls setSection("colors") then
   // toggleConfig(), two navigates from separate URLSearchParams copies, so
-  // the second one puts section=export back. Remove .fails once fixed.
+  // the second one puts section=maps back. Remove .fails once fixed.
   it("forgets the section when closed", async () => {
     const { user, router } = renderApp(
-      "/games/18Test/map?config=true&section=export",
+      "/games/18Test/map?config=true&section=maps",
     );
     await user.click(
       await screen.findByRole("button", { name: "Close Config" }),
@@ -127,19 +127,19 @@ describe("config drawer", () => {
 
   it("stores only the difference from the defaults when a checkbox changes", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/map?config=true&section=export",
+      "/games/18Test/map?config=true&section=maps",
     );
     await screen.findByRole("button", { name: "Close Config" });
 
     const box = screen.getByRole("checkbox", {
-      name: "Export all layout options",
+      name: "Straight City Names",
     });
     expect(box).not.toBeChecked();
     expect(store.getState().config).toEqual({});
 
     await user.click(box);
     await waitFor(() =>
-      expect(store.getState().config).toEqual({ export: { allLayouts: true } }),
+      expect(store.getState().config).toEqual({ straightCityNames: true }),
     );
     expect(box).toBeChecked();
     expect(store.getState().errors).toEqual({});
@@ -172,18 +172,18 @@ describe("config drawer", () => {
 
   it("changing a select updates the stored config and the drawer", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/charters?config=true&section=charters",
+      "/games/18Test/map?config=true&section=maps",
     );
     await screen.findByRole("button", { name: "Close Config" });
 
-    await user.click(screen.getByRole("combobox", { name: "Charter Layout" }));
-    await user.click(await screen.findByRole("option", { name: "3x1" }));
+    await user.click(screen.getByRole("combobox", { name: "Coordinate Type" }));
+    await user.click(await screen.findByRole("option", { name: "edge" }));
     await waitFor(() =>
-      expect(store.getState().config).toEqual({ charters: { layout: "3x1" } }),
+      expect(store.getState().config).toEqual({ coords: "edge" }),
     );
     expect(
-      screen.getByRole("combobox", { name: "Charter Layout" }),
-    ).toHaveTextContent("3x1");
+      screen.getByRole("combobox", { name: "Coordinate Type" }),
+    ).toHaveTextContent("edge");
   });
 
   it("converts dimension inputs from inches to the stored unit", async () => {
@@ -235,44 +235,6 @@ describe("config drawer", () => {
     );
   });
 
-  it("sets and clears the size of a type of card", async () => {
-    const { user, store } = renderApp(
-      "/games/18Test/cards?config=true&section=cards",
-    );
-    await screen.findByRole("button", { name: "Close Config" });
-
-    const input = screen.getByRole("textbox", { name: "Private Card Width" });
-    // Nothing set: blank, showing the card width it falls back to
-    expect(input).toHaveValue("");
-    expect(input).toHaveAttribute("placeholder", "2.657");
-
-    await user.type(input, "2{Enter}");
-    await waitFor(() =>
-      expect(store.getState().config.cards.sizes).toEqual({
-        private: { width: 200 },
-      }),
-    );
-
-    await user.clear(input);
-    await user.keyboard("{Enter}");
-    // The key and the objects it leaves empty are removed
-    await waitFor(() => expect(store.getState().config.cards).toBeUndefined());
-    expect(store.getState().errors).toEqual({});
-  });
-
-  it("chooses what companies are named", async () => {
-    const { user, store } = renderApp(
-      "/games/18Test/charters?config=true&section=colors",
-    );
-    await user.click(
-      await screen.findByRole("combobox", { name: "Company Names" }),
-    );
-    await user.click(await screen.findByRole("option", { name: "both" }));
-    await waitFor(() =>
-      expect(store.getState().config.companyNames).toBe("both"),
-    );
-  });
-
   it("sets the print scale and does not store one out of range", async () => {
     const { user, store } = renderApp(
       "/games/18Test/map?config=true&section=layout",
@@ -296,40 +258,10 @@ describe("config drawer", () => {
     expect(store.getState().config.printScale).toBe(110);
   });
 
-  it("sets the size of the cards of a die", async () => {
-    const { user, store } = renderApp(
-      "/games/18Test/cards?config=true&section=cards",
-    );
-    await screen.findByRole("button", { name: "Close Config" });
-
-    const width = screen.getByRole("textbox", {
-      name: "Mini Euro Die Card Width",
-    });
-    expect(width).toHaveValue("2.65748");
-    expect(
-      screen.getByRole("textbox", { name: "Mini Euro Die Card Height" }),
-    ).toHaveValue("1.73228");
-    expect(
-      screen.getByRole("textbox", { name: "DTG Die Card Width" }),
-    ).toHaveValue("2.5");
-    expect(
-      screen.getByRole("textbox", { name: "DTG Die Card Height" }),
-    ).toHaveValue("1.5");
-
-    await user.clear(width);
-    await user.type(width, "3{Enter}");
-    await waitFor(() =>
-      expect(store.getState().config.cards.dice).toEqual({
-        miniEuroDie: { width: 300 },
-      }),
-    );
-    expect(store.getState().errors).toEqual({});
-  });
-
   it("resets the stored config to the defaults", async () => {
     const { user, store } = renderApp(
       "/games/18Test/map?config=true&section=data",
-      { config: { export: { allLayouts: true }, margin: 100 } },
+      { config: { straightCityNames: true, margin: 100 } },
     );
 
     await user.click(
@@ -356,17 +288,17 @@ describe("config drawer", () => {
 
   it("stores only the edited option, not the values of the game", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/charters?config=true&section=charters",
+      "/games/18Test/map?config=true&section=maps",
       { config: { allowGameConfig: true } },
     );
     await screen.findByRole("button", { name: "Close Config" });
 
-    await user.click(screen.getByRole("combobox", { name: "Charter Layout" }));
-    await user.click(await screen.findByRole("option", { name: "3x1" }));
+    await user.click(screen.getByRole("combobox", { name: "Coordinate Type" }));
+    await user.click(await screen.findByRole("option", { name: "inside" }));
     await waitFor(() =>
       expect(store.getState().config).toEqual({
         allowGameConfig: true,
-        charters: { layout: "3x1" },
+        coords: "inside",
       }),
     );
   });
@@ -382,15 +314,15 @@ describe("config drawer", () => {
 
   it("does not store the url config when another option is edited", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/map?config=true&section=export&config.margin=99",
+      "/games/18Test/map?config=true&section=maps&config.margin=99",
     );
     await user.click(
       await screen.findByRole("checkbox", {
-        name: "Export all layout options",
+        name: "Straight City Names",
       }),
     );
     await waitFor(() =>
-      expect(store.getState().config).toEqual({ export: { allLayouts: true } }),
+      expect(store.getState().config).toEqual({ straightCityNames: true }),
     );
   });
 
@@ -402,38 +334,40 @@ describe("config drawer", () => {
     await waitFor(() =>
       expect(document.body).toHaveTextContent(/"allowGameConfig"/),
     );
-    expect(document.body).not.toHaveTextContent(/allLayouts/);
+    expect(document.body).not.toHaveTextContent(/straightCityNames/);
   });
 
   it("search params override stored config without being stored", async () => {
     const { store } = renderApp(
-      "/games/18Test/charters?config=true&section=charters&config.charters.layout=3x1",
-      { config: { charters: { layout: "free" } } },
+      "/games/18Test/map?config=true&section=maps&config.coords=inside",
+      { config: { coords: "edge" } },
     );
     await screen.findByRole("button", { name: "Close Config" });
 
     expect(
-      screen.getByRole("combobox", { name: "Charter Layout" }),
-    ).toHaveTextContent("3x1");
+      screen.getByRole("combobox", { name: "Coordinate Type" }),
+    ).toHaveTextContent("inside");
     // Search config is not written to state
-    expect(store.getState().config).toEqual({ charters: { layout: "free" } });
+    expect(store.getState().config).toEqual({ coords: "edge" });
   });
 });
 
 describe("number fields", () => {
   it("keeps what is typed and only stores numbers", async () => {
     const { user, store } = renderApp(
-      "/games/18Test/map?config=true&section=charters",
+      "/games/18Test/map?config=true&section=fonts",
     );
-    const field = await screen.findByRole("spinbutton", { name: /Border/ });
+    const field = await screen.findByRole("spinbutton", {
+      name: "Title font: Size",
+    });
 
     await user.clear(field);
     await user.type(field, "1.5");
     expect(field).toHaveValue(1.5);
-    expect(store.getState().config.charters?.border).toBeUndefined();
+    expect(store.getState().config.fonts?.roles?.title?.size).toBeUndefined();
     await user.tab();
     await waitFor(() =>
-      expect(store.getState().config.charters?.border).toBe(1.5),
+      expect(store.getState().config.fonts?.roles?.title?.size).toBe(1.5),
     );
   });
 
@@ -447,7 +381,7 @@ describe("number fields", () => {
 
     it("replaces the stored config with the pasted settings", async () => {
       const { user, store } = renderApp(url, {
-        config: { export: { allLayouts: true } },
+        config: { straightCityNames: true },
       });
 
       await paste(user, '{"margin": 100, "font": {"size": "0.2in"}}');
@@ -521,11 +455,8 @@ describe("fonts section", () => {
     ).toHaveTextContent("Fonts");
     expect(screen.getByText("Title font")).toBeInTheDocument();
     expect(screen.getByText("Body font")).toBeInTheDocument();
-    expect(screen.getByText("Card font")).toBeInTheDocument();
-    // A card has no size
-    expect(
-      screen.queryByRole("spinbutton", { name: "Card font: Size" }),
-    ).not.toBeInTheDocument();
+    // The card font is gone with the cards
+    expect(screen.queryByText("Card font")).not.toBeInTheDocument();
   });
 
   it("stores only what is set, and nothing when all is cleared", async () => {

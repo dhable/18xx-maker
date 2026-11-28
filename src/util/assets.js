@@ -27,7 +27,7 @@ import { createElement } from "react";
 
 import CustomSvg from "@/components/atoms/CustomSvg";
 
-import { icons, logos, trainImages } from "@/data";
+import { icons } from "@/data";
 import {
   KINDS,
   MAX_FILES,
@@ -54,7 +54,8 @@ export {
   isCustomId,
 } from "@/util/assetNames";
 
-const BUILT_IN = { icons, logos, trains: trainImages };
+// The icons are built in, the logos and train images are only custom ones
+const BUILT_IN = { icons, logos: {}, trains: {} };
 
 // One component per SVG text, so React keeps the same type between renders
 const components = new Map();

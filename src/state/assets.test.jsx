@@ -77,7 +77,7 @@ describe("loading a game", () => {
 
   it("has no images for a bundled game that has none", async () => {
     const store = newStore();
-    await store.dispatch(loadGame("1889"));
+    await store.dispatch(loadGame("18Broken"));
     expect(store.getState().assets).toEqual({});
   });
 

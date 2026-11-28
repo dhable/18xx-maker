@@ -3,7 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render } from "@testing-library/react";
 import { Provider } from "react-redux";
 
-import { icons, logos, trainImages } from "@/data";
+import { icons } from "@/data";
 import { initialState, rootReducer } from "@/state";
 import {
   MAX_FILES,
@@ -34,12 +34,10 @@ const Draw = ({ Component }) => (
 );
 
 describe("resolveAsset", () => {
-  it("gives the built-in image for a name", () => {
+  it("gives the built-in icon for a name, logos and trains are custom only", () => {
     expect(resolveAsset("icons", "boat", undefined)).toBe(icons.boat);
-    const logo = Object.keys(logos)[0];
-    expect(resolveAsset("logos", logo, assets())).toBe(logos[logo]);
-    const train = Object.keys(trainImages)[0];
-    expect(resolveAsset("trains", train, undefined)).toBe(trainImages[train]);
+    expect(resolveAsset("logos", "1830/BO", assets())).toBeUndefined();
+    expect(resolveAsset("trains", "2T", undefined)).toBeUndefined();
   });
 
   it("gives a component for a custom icon or logo and the uri for a train", () => {

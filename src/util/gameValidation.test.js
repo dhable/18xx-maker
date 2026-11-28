@@ -11,7 +11,6 @@ import {
   readablePointer,
   removedPointers,
   shorten,
-  trainReferenceIssues,
   validateGame,
 } from "@/util/gameValidation";
 
@@ -39,9 +38,13 @@ describe("gameValidation", () => {
     const issues = await validateGame(games["18Broken"]);
     const removed = issues.filter((issue) => issue.params.key === "removed");
     expect(removed.map((issue) => issue.pointer).sort()).toEqual([
-      "companies[0].subName",
+      "companies",
       "floatPercent",
       "info.capitalization",
+      "number_cards",
+      "phases",
+      "stock",
+      "trains",
     ]);
     for (const issue of removed) {
       expect(issue).toMatchObject({ severity: "warning", code: "deprecated" });
@@ -124,21 +127,21 @@ describe("gameValidation", () => {
       },
       {
         severity: "error",
+        code: "required",
+        pointer: "map.borders[0]",
+        params: { field: "coords" },
+      },
+      {
+        severity: "error",
         code: "unknown-field-suggest",
-        pointer: "stock.marekt",
-        params: { field: "marekt", suggestion: "market" },
+        pointer: "map.trimm",
+        params: { field: "trimm", suggestion: "trim" },
       },
       {
         severity: "error",
         code: "type",
         pointer: "exports.variation",
         params: { expected: "integer", found: "string", value: '"1"' },
-      },
-      {
-        severity: "error",
-        code: "required",
-        pointer: "companies[0]",
-        params: { field: "abbrev" },
       },
       {
         severity: "warning",
@@ -173,7 +176,7 @@ describe("gameValidation", () => {
   it("falls back to the library message", async () => {
     const issues = await validateGame({
       info: { title: "x" },
-      exports: { png: { dpi: 0 } },
+      exports: { variation: -1 },
     });
     expect(issues.length).toBeGreaterThan(0);
     for (const issue of issues) expect(issue.severity).toBe("error");
@@ -270,11 +273,6 @@ describe("gameValidation", () => {
           "info.titleSize",
           "info.subtitleSize",
           "info.designerSize",
-          "phases.*.buy_companies",
-          "phases.*.events.close_companies",
-          "phases.*.events.remove_tokens",
-          "trains.*.quantity_label",
-          "number_cards",
           "exports.paginated",
         ].sort(),
       );
@@ -285,70 +283,53 @@ describe("gameValidation", () => {
     const token = (fields) => ({ tokens: [{ label: "A", ...fields }] });
     // A game with the field, the pointer of the field and whether the schema
     // allows it (an open object, like a company, never rejected it)
+    const top = REMOVED.find(([parent]) => parent.length === 0)[1];
+    const info = REMOVED.find(([parent]) => parent[0] === "info")[1];
+    const mapParts = REMOVED.find(
+      ([parent]) => parent.length === 1 && parent[0] === "map",
+    )[1];
+    const place = (fields, path) => [
+      { map: { hexes: [{ hexes: ["A1"], ...fields }] } },
+      `map.hexes[0]${path}`,
+    ];
     const cases = [
-      ["pools", { pools: [] }, "pools"],
-      ["floatPercent", { floatPercent: 50 }, "floatPercent"],
-      ["upgrades", { upgrades: {} }, "upgrades"],
-      [
-        "info.capitalization",
-        { info: { title: "x", capitalization: "full" } },
-        "info.capitalization",
-      ],
-      [
-        "info.mustSellInBlocks",
-        { info: { title: "x", mustSellInBlocks: true } },
-        "info.mustSellInBlocks",
-      ],
-      [
-        "companies.*.subName",
-        { companies: [{ name: "A", abbrev: "A", color: "red", subName: "x" }] },
-        "companies[0].subName",
-        true,
-      ],
-      [
-        "trains.*.discount",
-        { trains: [{ name: "5", color: "gray", quantity: 1, discount: {} }] },
-        "trains[0].discount",
-      ],
-      ...["sym", "debt", "abilities", "image"].map((field) => [
-        `privates.*.${field}`,
-        { privates: [{ name: "P", [field]: 1 }] },
-        `privates[0].${field}`,
+      ...top.map((field) => [field, { [field]: 1 }, field]),
+      ...info.map((field) => [
+        `info.${field}`,
+        { info: { title: "x", [field]: 1 } },
+        `info.${field}`,
       ]),
-      ...["tiles", "map"].flatMap((section) => {
-        const place = (fields, path) =>
-          section === "tiles"
-            ? [{ tiles: { D5: fields } }, `tiles.D5${path}`]
-            : [
-                { map: { hexes: [{ hexes: ["A1"], ...fields }] } },
-                `map.hexes[0]${path}`,
-              ];
-        return [
-          ...["encoding", "broken"].map((field) => [
-            `${section}.**.${field}`,
-            ...place({ [field]: true }, `.${field}`),
-          ]),
-          ...["bgFill", "inverseTextColor"].map((field) => [
-            `${section}.**.${field}`,
-            ...place(token({ [field]: "red" }), `.tokens[0].${field}`),
-          ]),
-          ...["text", "textColor"].map((field) => [
-            `${section}.**.tokens.*.${field}`,
-            ...place(token({ [field]: "x" }), `.tokens[0].${field}`),
-          ]),
-          ...["textBorderWidth", "textBorderColor"].map((field) => [
-            `${section}.**.${field}`,
-            ...place(
-              { shapes: [{ shape: "circle", [field]: 1 }] },
-              `.shapes[0].${field}`,
-            ),
-          ]),
-          [
-            `${section}.**.groups`,
-            ...place({ cities: [{ groups: ["a"] }] }, ".cities[0].groups"),
-          ],
-        ];
-      }),
+      ...mapParts.flatMap((field) => [
+        [`map.${field}`, { map: { hexes: [], [field]: {} } }, `map.${field}`],
+        [
+          `map.*.${field}`,
+          { map: [{ hexes: [], [field]: {} }] },
+          `map[0].${field}`,
+        ],
+      ]),
+      ...["encoding", "broken"].map((field) => [
+        `map.**.${field}`,
+        ...place({ [field]: true }, `.${field}`),
+      ]),
+      ...["bgFill", "inverseTextColor"].map((field) => [
+        `map.**.${field}`,
+        ...place(token({ [field]: "red" }), `.tokens[0].${field}`),
+      ]),
+      ...["text", "textColor"].map((field) => [
+        `map.**.tokens.*.${field}`,
+        ...place(token({ [field]: "x" }), `.tokens[0].${field}`),
+      ]),
+      ...["textBorderWidth", "textBorderColor"].map((field) => [
+        `map.**.${field}`,
+        ...place(
+          { shapes: [{ shape: "circle", [field]: 1 }] },
+          `.shapes[0].${field}`,
+        ),
+      ]),
+      [
+        "map.**.groups",
+        ...place({ cities: [{ groups: ["a"] }] }, ".cities[0].groups"),
+      ],
     ];
 
     it("has a case for every removed field", () => {
@@ -410,69 +391,67 @@ describe("gameValidation", () => {
       expect(
         removedPointers({
           trains: [{ discount: 1 }, {}],
-          privates: [{ discount: 1, image: 2 }],
-          tiles: { D5: { broken: true, cities: [{ text: "x" }] } },
-          players: [{ pools: 1 }],
+          map: {
+            hexes: [{ hexes: ["A1"], broken: true, cities: [{ text: "x" }] }],
+            roundTracker: {},
+          },
           pools: [],
           "a/b": 1,
         }),
       ).toEqual([
         "#/pools",
-        "#/trains/0/discount",
-        "#/privates/0/image",
-        "#/tiles/D5/broken",
+        "#/trains",
+        "#/map/roundTracker",
+        "#/map/hexes/0/broken",
       ]);
-      expect(removedPointers({ trains: "x", tiles: 1 })).toEqual([]);
+      expect(removedPointers({ map: "x", info: 1 })).toEqual([]);
     });
 
     it("reports a token with removed fields once each, without noise", async () => {
-      const issues = await validateGame({
-        info: { title: "x" },
-        tiles: {
-          D5: token({ color: "red", bgFill: "red", inverseTextColor: "x" }),
-        },
-      });
+      const [game] = place(
+        token({ color: "red", bgFill: "red", inverseTextColor: "x" }),
+        "",
+      );
+      const issues = await validateGame({ info: { title: "x" }, ...game });
       expect(issues).toEqual([
         {
           severity: "warning",
           code: "deprecated",
-          pointer: "tiles.D5.tokens[0].bgFill",
+          pointer: "map.hexes[0].tokens[0].bgFill",
           params: { key: "removed" },
         },
         {
           severity: "warning",
           code: "deprecated",
-          pointer: "tiles.D5.tokens[0].inverseTextColor",
+          pointer: "map.hexes[0].tokens[0].inverseTextColor",
           params: { key: "removed" },
         },
       ]);
     });
 
     it("still reports an unknown field of a token", async () => {
-      const issues = await validateGame({
-        info: { title: "x" },
-        tiles: { D5: token({ bogus: 1 }) },
-      });
+      const [game] = place(token({ bogus: 1 }), "");
+      const issues = await validateGame({ info: { title: "x" }, ...game });
       expect(issues).toEqual([
         {
           severity: "error",
           code: "unknown-field",
-          pointer: "tiles.D5.tokens[0].bogus",
+          pointer: "map.hexes[0].tokens[0].bogus",
           params: { field: "bogus" },
         },
       ]);
     });
 
     it("still reports a company token with an unknown field", async () => {
-      const bad = { color: "yellow", tokens: [{ company: "A", label: "x" }] };
       for (const extra of [{}, { bgFill: "red" }]) {
-        const issues = await validateGame({
-          info: { title: "x" },
-          tiles: { 1: { ...bad, tokens: [{ ...bad.tokens[0], ...extra }] } },
-        });
+        const [game] = place(
+          { color: "yellow", tokens: [{ company: "A", label: "x", ...extra }] },
+          "",
+        );
+        const issues = await validateGame({ info: { title: "x" }, ...game });
         expect(
           issues.filter((i) => i.severity === "error").map((i) => i.pointer),
-        ).toContain("tiles[1].tokens[0].label");
+        ).toContain("map.hexes[0].tokens[0].label");
       }
     });
 
@@ -480,7 +459,7 @@ describe("gameValidation", () => {
       const issues = await validateGame({
         info: { title: "x" },
         pools: [],
-        stock: { marekt: 10 },
+        map: { hexes: [], trimm: {} },
       });
       expect(issues.map((issue) => issue.code)).toEqual([
         "unknown-field-suggest",
@@ -527,23 +506,16 @@ describe("gameValidation", () => {
 
   describe("custom images", () => {
     const game = {
-      tokens: [
-        { icon: "custom/star" },
-        { logo: "custom/crest" },
-        { icon: "boat" },
-      ],
-      companies: [
-        { name: "A", logo: "custom/crest", token: { icon: "custom/gone" } },
-      ],
-      trains: [
-        { name: "2", image: "custom/loco" },
-        { name: "3", image: "3T" },
-      ],
+      // The removed parts of a game are not drawn, their images do not count
+      tokens: [{ icon: "custom/star" }],
+      companies: [{ name: "A", logo: "custom/gone" }],
+      trains: [{ name: "2", image: "custom/loco" }],
       map: {
         hexes: {
           plain: {
             icons: [{ type: "custom/star" }, { type: "boat" }],
             terrain: [{ type: "custom/mud" }],
+            tokens: [{ logo: "custom/crest" }, { icon: "custom/gone" }],
             hexes: ["A1"],
           },
           city: { color: "plain", icons: { 1: "custom/star" }, hexes: ["A2"] },
@@ -562,13 +534,10 @@ describe("gameValidation", () => {
           pointer,
         ]),
       ).toEqual([
-        ["icons", "custom/star", "#/tokens/0/icon"],
-        ["logos", "custom/crest", "#/tokens/1/logo"],
-        ["logos", "custom/crest", "#/companies/0/logo"],
-        ["icons", "custom/gone", "#/companies/0/token/icon"],
-        ["trains", "custom/loco", "#/trains/0/image"],
         ["icons", "custom/star", "#/map/hexes/plain/icons/0/type"],
         ["icons", "custom/mud", "#/map/hexes/plain/terrain/0/type"],
+        ["logos", "custom/crest", "#/map/hexes/plain/tokens/0/logo"],
+        ["icons", "custom/gone", "#/map/hexes/plain/tokens/1/icon"],
         ["icons", "custom/star", "#/map/hexes/city/icons/1"],
         ["icons", "custom/pit", "#/map/hexes/single/terrain/type"],
       ]);
@@ -588,8 +557,12 @@ describe("gameValidation", () => {
           params.id,
         ]),
       ).toEqual([
-        ["missing-asset", "warning", "companies[0].token.icon", "custom/gone"],
-        ["missing-asset", "warning", "trains[0].image", "custom/loco"],
+        [
+          "missing-asset",
+          "warning",
+          "map.hexes.plain.tokens[1].icon",
+          "custom/gone",
+        ],
         [
           "missing-asset",
           "warning",
@@ -602,7 +575,17 @@ describe("gameValidation", () => {
     it("finds an image by its own name only", () => {
       const assets = { icons: Object.create(null), logos: {}, trains: {} };
       const data = {
-        tokens: [{ icon: "custom/__proto__" }, { icon: "custom/toString" }],
+        map: {
+          hexes: [
+            {
+              hexes: ["A1"],
+              tokens: [
+                { icon: "custom/__proto__" },
+                { icon: "custom/toString" },
+              ],
+            },
+          ],
+        },
       };
       expect(assetIssues(data, assets)).toHaveLength(2);
     });
@@ -614,398 +597,9 @@ describe("gameValidation", () => {
       const issues = await validateGame(games["18Test"], {});
       expect(issues.map((i) => i.params.id).sort()).toEqual([
         "custom/crest",
-        "custom/loco",
         "custom/star",
       ]);
       expect(await validateGame(games["18Test"])).toEqual([]);
-    });
-  });
-
-  describe("train references", () => {
-    const pointers = (trains) =>
-      trainReferenceIssues({ trains }).map((i) => i.pointer);
-
-    it("warns about a name no train has", () => {
-      expect(
-        trainReferenceIssues({
-          trains: [{ name: "2", rust: "4" }, { name: "3" }],
-        }),
-      ).toEqual([
-        {
-          severity: "warning",
-          code: "missing-train",
-          pointer: "trains[0].rust",
-          params: { train: "2", event: "rust", name: "4" },
-        },
-      ]);
-    });
-
-    it("points at the item of a list and at the on of an object", () => {
-      expect(
-        pointers([
-          { name: "2", phased: ["2", "9", { on: "8" }, { on: "2" }] },
-          { name: "3", obsolete: { on: "7" } },
-        ]),
-      ).toEqual([
-        "trains[0].phased[1]",
-        "trains[0].phased[2].on",
-        "trains[1].obsolete.on",
-      ]);
-    });
-
-    it("checks rust, phased and obsolete", () => {
-      const issues = trainReferenceIssues({
-        trains: [{ name: "2", rust: "a", phased: "b", obsolete: "c" }],
-      });
-      expect(issues.map((i) => i.params.event)).toEqual([
-        "rust",
-        "phased",
-        "obsolete",
-      ]);
-    });
-
-    it("compares names as strings and knows the name of a back", () => {
-      expect(
-        pointers([
-          { name: 2, rust: "3" },
-          { name: "3", back: { name: "D" }, phased: ["D", 2] },
-        ]),
-      ).toEqual([]);
-    });
-
-    it("knows the trains of a company", () => {
-      const missing = (companies) =>
-        trainReferenceIssues({
-          trains: [{ name: "2", rust: "S" }],
-          companies,
-        });
-      expect(missing([{ trains: ["S"] }])).toEqual([]);
-      expect(missing([{ trains: [{ name: "S" }] }])).toEqual([]);
-      expect(missing([{ trains: [{ name: "S", price: 50 }] }])).toEqual([]);
-      expect(missing([{ trains: [{ name: "S", quantity: 2 }] }])).toEqual([]);
-      expect(
-        missing([{ trains: [{ name: "X", back: { name: "S" } }] }]),
-      ).toEqual([]);
-      expect(
-        missing([{ trains: [{ name: "X", back: { name: "S", price: 1 } }] }]),
-      ).toEqual([]);
-      const trains = [{ name: "2", rust: 5 }];
-      expect(
-        trainReferenceIssues({
-          trains,
-          companies: [{ trains: [{ name: 5 }] }],
-        }),
-      ).toEqual([]);
-      expect(missing([{ trains: ["T"] }])).toEqual([
-        {
-          severity: "warning",
-          code: "missing-train",
-          pointer: "trains[0].rust",
-          params: { train: "2", event: "rust", name: "S" },
-        },
-      ]);
-    });
-
-    it("adds nothing for a company train without a name", () => {
-      const run = (companies, rust = "undefined") =>
-        trainReferenceIssues({ trains: [{ name: "2", rust }], companies });
-      expect(run([{ trains: [{}] }])).toHaveLength(1);
-      expect(run([{ trains: [{ name: null }] }])).toHaveLength(1);
-      expect(run([{ trains: [{ name: "X", back: "S" }] }], "S")).toHaveLength(
-        1,
-      );
-      expect(run([{ trains: [{ name: "X", back: null }] }], "S")).toHaveLength(
-        1,
-      );
-      expect(run([{ trains: [{ name: "X", back: {} }] }])).toHaveLength(1);
-    });
-
-    it("ignores companies that are not lists of trains", () => {
-      const run = (companies) =>
-        trainReferenceIssues({ trains: [{ name: "2" }], companies });
-      expect(
-        run([null, "A", { trains: false }, { trains: [null, 3] }]),
-      ).toEqual([]);
-      expect(run({ trains: ["S"] })).toEqual([]);
-      expect(run("x")).toEqual([]);
-    });
-
-    it("labels a train without a name by its place", () => {
-      expect(
-        trainReferenceIssues({ trains: [{ rust: "x" }] })[0].params.train,
-      ).toBe("#1");
-    });
-
-    it("ignores values that are not names, and games without trains", () => {
-      expect(
-        pointers([
-          { name: "2", rust: [true, null, { on: 5 }, {}], phased: true },
-        ]),
-      ).toEqual(["trains[0].rust[2].on"]);
-      expect(trainReferenceIssues({})).toEqual([]);
-      expect(trainReferenceIssues({ trains: "2" })).toEqual([]);
-      expect(pointers([null, "2", { name: "2", rust: "2" }])).toEqual([]);
-    });
-
-    describe("company trains", () => {
-      const run = (companies, trains = [{ name: "2", quantity: 2 }]) =>
-        trainReferenceIssues({ trains, companies });
-
-      it("finds no problem for valid references", () => {
-        expect(
-          run([
-            {
-              trains: [
-                "2",
-                { name: "S", rust: "2", phased: ["S", { on: "2", index: 2 }] },
-                { name: "T", obsolete: ["2", "S"] },
-              ],
-            },
-          ]),
-        ).toEqual([]);
-      });
-
-      it("warns with a pointer into the company", () => {
-        const issues = run([
-          {},
-          {
-            name: "Co",
-            trains: [
-              { name: "S", rust: "2" },
-              {
-                name: "T",
-                rust: "x",
-                phased: { on: "y" },
-                obsolete: ["2", "z"],
-              },
-            ],
-          },
-        ]);
-        expect(issues.map((i) => i.pointer)).toEqual([
-          "companies[1].trains[1].rust",
-          "companies[1].trains[1].phased.on",
-          "companies[1].trains[1].obsolete[1]",
-        ]);
-        expect(issues[0]).toEqual({
-          severity: "warning",
-          code: "missing-train",
-          pointer: "companies[1].trains[1].rust",
-          params: { train: "T", event: "rust", name: "x" },
-        });
-      });
-
-      it("warns about an index above the number of game trains", () => {
-        const issues = run([
-          {
-            trains: [
-              {
-                name: "S",
-                phased: [
-                  { on: "2", index: 3 },
-                  { on: "S", index: 9 },
-                ],
-              },
-            ],
-          },
-        ]);
-        expect(issues).toEqual([
-          {
-            severity: "warning",
-            code: "bad-train-index",
-            pointer: "companies[0].trains[0].phased[0].index",
-            params: {
-              train: "S",
-              event: "phased",
-              name: "2",
-              index: 3,
-              count: 2,
-            },
-          },
-        ]);
-      });
-
-      it("labels a train without a name with its company", () => {
-        expect(
-          run([{ abbr: "AB", trains: [{ rust: "x" }] }])[0].params.train,
-        ).toBe("#1 of AB");
-        expect(run([{ trains: [{ rust: "x" }] }])[0].params.train).toBe(
-          "#1 of #1",
-        );
-      });
-
-      it("ignores what is not a train object", () => {
-        expect(
-          run([
-            { trains: [null, 3, "x", false, { name: "S", rust: null }] },
-            { trains: false },
-            null,
-            "A",
-          ]),
-        ).toEqual([]);
-        expect(run(null)).toEqual([]);
-        expect(run("x")).toEqual([]);
-      });
-    });
-
-    describe("train index", () => {
-      const bad = (trains) =>
-        trainReferenceIssues({ trains }).filter(
-          (i) => i.code === "bad-train-index",
-        );
-
-      it("warns about an index above the number of trains", () => {
-        expect(
-          bad([{ name: "2", quantity: 2, phased: { on: "2", index: 3 } }]),
-        ).toEqual([
-          {
-            severity: "warning",
-            code: "bad-train-index",
-            pointer: "trains[0].phased.index",
-            params: {
-              train: "2",
-              event: "phased",
-              name: "2",
-              index: 3,
-              count: 2,
-            },
-          },
-        ]);
-      });
-
-      it("accepts an index equal to the number of trains", () => {
-        expect(
-          bad([{ name: "2", quantity: 2, rust: { on: "2", index: 2 } }]),
-        ).toEqual([]);
-      });
-
-      it("sums the quantity of trains with the same name", () => {
-        const trains = [
-          { name: "4", quantity: 2 },
-          { name: "4", quantity: 3, rust: { on: "4", index: 5 } },
-        ];
-        expect(bad(trains)).toEqual([]);
-        trains[1].rust.index = 6;
-        expect(bad(trains)[0].params.count).toBe(5);
-      });
-
-      it("counts a missing quantity as 1", () => {
-        expect(bad([{ name: "2", rust: { on: "2", index: 2 } }])).toHaveLength(
-          1,
-        );
-        expect(bad([{ name: "2", rust: { on: "2", index: 1 } }])).toEqual([]);
-      });
-
-      it("never warns for an infinite quantity", () => {
-        expect(
-          bad([{ name: "D", quantity: "∞", rust: { on: "D", index: 99 } }]),
-        ).toEqual([]);
-        expect(
-          bad([
-            { name: "D", quantity: "∞", rust: { on: "D", index: 99 } },
-            { name: "D", quantity: 2 },
-          ]),
-        ).toEqual([]);
-      });
-
-      it("skips a quantity it does not recognise", () => {
-        expect(
-          bad([{ name: "2", quantity: "abc", rust: { on: "2", index: 9 } }]),
-        ).toEqual([]);
-      });
-
-      it("gives only missing-train for a name the game lacks", () => {
-        const issues = trainReferenceIssues({
-          trains: [{ name: "2", rust: { on: "9", index: 5 } }],
-        });
-        expect(issues.map((i) => i.code)).toEqual(["missing-train"]);
-      });
-
-      it("gives nothing for the name of a back only", () => {
-        expect(
-          bad([
-            {
-              name: "3",
-              back: { name: "D" },
-              rust: { on: "D", index: 4 },
-            },
-          ]),
-        ).toEqual([]);
-      });
-
-      it("compares names as strings", () => {
-        expect(
-          bad([{ name: 2, quantity: 2, rust: { on: "2", index: 3 } }]),
-        ).toHaveLength(1);
-        expect(
-          bad([{ name: "2", quantity: 2, rust: { on: 2, index: 3 } }]),
-        ).toHaveLength(1);
-      });
-
-      it("points at the item of a list and checks several objects", () => {
-        expect(
-          bad([
-            {
-              name: "2",
-              quantity: 2,
-              phased: [
-                { on: "2", index: 1 },
-                { on: "2", index: 3 },
-                "2",
-                { on: "2", index: 4 },
-              ],
-            },
-          ]).map((i) => i.pointer),
-        ).toEqual(["trains[0].phased[1].index", "trains[0].phased[3].index"]);
-      });
-
-      it("ignores an index that is not an integer", () => {
-        expect(
-          bad([
-            {
-              name: "2",
-              rust: [
-                { on: "2", index: 1.5 },
-                { on: "2", index: "3" },
-                { on: "2" },
-              ],
-            },
-          ]),
-        ).toEqual([]);
-      });
-    });
-
-    it("finds the bad train index of 18Broken", async () => {
-      const issues = await validateGame(games["18Broken"]);
-      expect(
-        issues
-          .filter((i) => i.code === "bad-train-index")
-          .map((i) => [i.severity, i.pointer, i.params.count]),
-      ).toEqual([["warning", "trains[0].phased[2].index", 2]]);
-    });
-
-    it("finds the dangling names of 18Broken", async () => {
-      const issues = await validateGame(games["18Broken"]);
-      expect(
-        issues
-          .filter((i) => i.code === "missing-train")
-          .map((i) => [i.severity, i.pointer, i.params.name]),
-      ).toEqual([
-        ["warning", "trains[0].rust", "9"],
-        ["warning", "trains[0].phased[0]", "8"],
-        ["warning", "trains[0].phased[1].on", "7"],
-        ["warning", "trains[0].obsolete", "6"],
-      ]);
-    });
-
-    it("is part of validateGame without the images", async () => {
-      const game = {
-        ...validGame(),
-        trains: [
-          { name: "2", price: 80, quantity: 1, color: "yellow", rust: "4" },
-        ],
-      };
-      const issues = await validateGame(game);
-      expect(issues.map((i) => i.code)).toEqual(["missing-train"]);
     });
   });
 });

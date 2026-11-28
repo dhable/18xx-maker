@@ -80,51 +80,6 @@ const command = () => {
     }, elements[path]);
   }, keys(elements));
 
-  // Tokens of a game share the properties of the token component. Draft-07
-  // cannot add properties to a closed object, so the variants are written out.
-  const withProperties = (description, properties, required = []) => ({
-    ...tiles.definitions.token,
-    description,
-    ...(required.length > 0 ? { required } : {}),
-    properties: { ...tiles.definitions.token.properties, ...properties },
-  });
-  tiles = assocPath(
-    ["definitions", "gameToken"],
-    withProperties("schema.tiles.gameToken", {
-      quantity: {
-        description: "schema.tiles.gameToken.quantity",
-        oneOf: [
-          { type: "integer", minimum: 0 },
-          { type: "string", enum: ["∞"] },
-        ],
-      },
-      print: {
-        description: "schema.tiles.gameToken.print",
-        type: "integer",
-        minimum: 0,
-      },
-    }),
-    tiles,
-  );
-  tiles = assocPath(
-    ["definitions", "roundToken"],
-    withProperties(
-      "schema.tiles.roundToken",
-      {
-        name: {
-          description: "schema.tiles.roundToken.name",
-          type: "string",
-        },
-        small: {
-          description: "schema.tiles.roundToken.small",
-          type: "boolean",
-        },
-      },
-      ["name"],
-    ),
-    tiles,
-  );
-
   const json = JSON.stringify(tiles);
   format(json, { filepath: "tiles.defs.json" }).then((prettyJson) => {
     fs.writeFileSync(
@@ -136,12 +91,9 @@ const command = () => {
 export default command;
 
 export const PUBLISHED = [
-  "companies.schema.json",
   "config.schema.json",
   "game.schema.json",
-  "publishers.schema.json",
   "theme.schema.json",
-  "tiles.schema.json",
   "tiles.defs.json",
 ];
 

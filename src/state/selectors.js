@@ -35,9 +35,9 @@ export const selectGameForSlug = (state, slug) => {
 };
 
 // The game for the current page: the redux game on game pages (inGames) and
-// the bundled 1889 everywhere else on the site.
+// the bundled 18Test everywhere else on the site.
 export const selectGame = (state, inGames) =>
-  inGames ? state.game : games["1889"];
+  inGames ? state.game : games["18Test"];
 
 // Builds the memoized selector of the resolved config: (state, search, game)
 // returns { config, searchConfig, gameConfig }. Identical inputs (stored

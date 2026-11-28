@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import CompanyToken from "@/components/tokens/CompanyToken";
-import GameMapCompanyToken from "@/components/tokens/GameMapCompanyToken";
+import MapCompanyToken from "@/components/tokens/MapCompanyToken";
 import Token from "@/components/tokens/Token";
 
 import CityRotateContext from "@/context/CityRotateContext";
 import { mapThemes } from "@/data";
+import { bundledAssets } from "@/data/gameAssets";
 
 import { all, drawSvg, one } from "@tests/support/render.jsx";
 
@@ -36,27 +36,6 @@ describe("Token", () => {
       "50",
       "50",
     ]);
-  });
-
-  it("fills country logos edge to edge", async () => {
-    const svg = await drawSvg(
-      <Token logo="countries/ad" color="red" reserved />,
-    );
-    const logo = one(svg, "g[clip-path] svg");
-    expect(logo).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
-    expect(logo).toHaveClass("color-main-gray", "color-reserved");
-    expect(logo).toHaveAttribute("width", "50");
-  });
-
-  it("draws inverse country logos as reserved", async () => {
-    const svg = await drawSvg(
-      <Token logo="countries/ad" inverse logoWidth={40} label="AD" />,
-    );
-    const logo = one(svg, "g[clip-path] svg");
-    expect(logo).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
-    expect(logo).toHaveClass("color-main-gray", "color-reserved");
-    expect(logo).toHaveAttribute("width", "40");
-    expect(one(svg, "text")).toHaveAttribute("fill", "none");
   });
 
   it("draws a five pointed star", async () => {
@@ -179,38 +158,20 @@ describe("Token", () => {
 });
 
 describe("Company tokens", () => {
-  it("draws plain map company tokens when configured", async () => {
-    const svg = await drawSvg(<GameMapCompanyToken abbrev="BRR" />, {
-      search: "?config.plainMapCompanies=true",
-    });
+  it("draws the company of the map as a plain token with its name", async () => {
+    const svg = await drawSvg(<MapCompanyToken abbrev="BRR" />);
     expect(one(svg, "text")).toHaveTextContent("BRR");
     // Plain tokens are white with black labels
     expect(all(svg, "circle")[1]).toHaveAttribute("fill", gmt.white);
     expect(one(svg, "text")).toHaveAttribute("fill", gmt.black);
   });
 
-  it("draws raw tokens for unknown map companies", async () => {
+  it("takes the label and color the map gives it", async () => {
     const svg = await drawSvg(
-      <GameMapCompanyToken abbrev="NOPE" label="NOPE" />,
+      <MapCompanyToken abbrev="NOPE" label="Y" color="red" />,
     );
-    expect(one(svg, "text")).toHaveTextContent("NOPE");
-  });
-
-  it("draws a plain token without a company", async () => {
-    const svg = await drawSvg(<CompanyToken label="Y" color="red" />);
     expect(one(svg, "text")).toHaveTextContent("Y");
     expect(all(svg, "circle")[1]).toHaveAttribute("fill", gmt.red);
-  });
-
-  it("skips company logos when configured", async () => {
-    const company = { abbrev: "L", logo: "1830/BO", color: "blue" };
-    let svg = await drawSvg(<CompanyToken company={company} />);
-    expect(one(svg, "g[clip-path] svg")).not.toBeNull();
-    svg = await drawSvg(<CompanyToken company={company} />, {
-      search: "?config.companySvgLogos=none",
-    });
-    expect(one(svg, "g[clip-path] svg")).toBeNull();
-    expect(one(svg, "text")).toHaveTextContent("L");
   });
 
   describe("second line", () => {
@@ -295,7 +256,8 @@ describe("Company tokens", () => {
 
     it("draws no second line on logo tokens", async () => {
       const svg = await drawSvg(
-        <Token logo="countries/ad" label="AD" label2="x" />,
+        <Token logo="custom/crest" label="AD" label2="x" />,
+        { assets: bundledAssets["18Test"] },
       );
       expect(all(svg, "text")).toHaveLength(1);
     });

@@ -1,6 +1,5 @@
 import { screen, within } from "@testing-library/react";
 
-import { allowConsole } from "@tests/support/console.js";
 import { renderApp } from "@tests/support/helpers.jsx";
 
 vi.mock("@/data/games", async (importOriginal) => {
@@ -9,12 +8,11 @@ vi.mock("@/data/games", async (importOriginal) => {
 });
 
 describe("game info publisher", () => {
-  it("shows the publisher name, logo and link", async () => {
+  it("shows the publisher of the game file as text", async () => {
     renderApp("/games/18Test/");
     const row = await screen.findByTestId("game-publisher");
-    expect(within(row).getByText("18xx Maker")).toBeInTheDocument();
-    expect(within(row).getByAltText("18xx Maker Logo")).toBeInTheDocument();
-    expect(row).toHaveAttribute("href", "https://18xx-maker.com/");
+    expect(within(row).getByText("18xx-maker")).toBeInTheDocument();
+    expect(within(row).queryByRole("img")).not.toBeInTheDocument();
   });
 
   it("shows no publisher row for a game without one", async () => {
@@ -23,12 +21,16 @@ describe("game info publisher", () => {
     expect(screen.queryByTestId("game-publisher")).not.toBeInTheDocument();
   });
 
-  it("shows only the name for a self published game", async () => {
-    // 1871BC repeats the F10 hex, which the map preview now renders
-    allowConsole(/same key[\s\S]*\bF10\b/);
-    renderApp("/games/1871BC/");
-    const row = await screen.findByTestId("game-publisher");
-    expect(within(row).getByText("Self Published")).toBeInTheDocument();
-    expect(within(row).queryByRole("img")).not.toBeInTheDocument();
+  it("shows no publisher row for a self published game", async () => {
+    const game = {
+      info: { title: "Mine", publisher: "self" },
+      meta: { id: "m", type: "system", slug: "system:m" },
+    };
+    renderApp("/games/system:m/", {
+      game,
+      loadedGame: { slug: "system:m", title: "Mine", id: "m" },
+    });
+    await screen.findByTestId("game-system:m");
+    expect(screen.queryByTestId("game-publisher")).not.toBeInTheDocument();
   });
 });

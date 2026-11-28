@@ -2,19 +2,6 @@ import { assoc, assocPath, defaultTo, mergeDeepRight, omit } from "ramda";
 
 import { parsePrintScale } from "./index.js";
 
-// The die sizes in `cards.dice` are numbers, a URL parameter is a string. A
-// value that is not a number is dropped (the die keeps its own size).
-const diceToNumbers = (value) =>
-  Object.fromEntries(
-    Object.entries(value).flatMap(([key, item]) => {
-      if (item !== null && typeof item === "object") {
-        return [[key, diceToNumbers(item)]];
-      }
-      const number = item === "" ? NaN : Number(item);
-      return Number.isFinite(number) ? [[key, number]] : [];
-    }),
-  );
-
 // The font sizes in `fonts.roles` are numbers, a URL parameter is a string. A
 // size that is not a number is dropped (the text keeps its own size).
 const fontSizesToNumbers = (fonts) => {
@@ -53,13 +40,6 @@ export const searchToConfig = (search = "") => {
     searchConfig = assoc(
       "printScale",
       parsePrintScale(searchConfig.printScale),
-      searchConfig,
-    );
-  }
-  if (searchConfig.cards?.dice) {
-    searchConfig = assocPath(
-      ["cards", "dice"],
-      diceToNumbers(searchConfig.cards.dice),
       searchConfig,
     );
   }

@@ -95,7 +95,7 @@ describe("dropping a game file", () => {
   });
 
   it("stores the file system handle with the file system access api", async () => {
-    idb.saveGameHandle.mockResolvedValue("1889");
+    idb.saveGameHandle.mockResolvedValue("18Test");
     const handle = { kind: "file", name: "game.json" };
     const { router } = renderApp("/");
 
@@ -106,7 +106,7 @@ describe("dropping a game file", () => {
     });
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/1889/map"),
+      expect(router.state.location.pathname).toBe("/games/18Test/map"),
     );
     expect(idb.saveGameHandle).toHaveBeenCalledWith(handle);
     expect(opfs.saveGameFile).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe("dropping a game file", () => {
 
   it("copies the file into the private file system otherwise", async () => {
     caps.system = false;
-    opfs.saveGameFile.mockResolvedValue("1889");
+    opfs.saveGameFile.mockResolvedValue("18Test");
     const { router } = renderApp("/");
     const transfer = new DataTransfer();
     transfer.items.add(new File(["{}"], "game.json"));
@@ -122,7 +122,7 @@ describe("dropping a game file", () => {
     drop(transfer);
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/1889/map"),
+      expect(router.state.location.pathname).toBe("/games/18Test/map"),
     );
     expect(opfs.saveGameFile).toHaveBeenCalledWith(
       expect.objectContaining({ name: "game.json" }),

@@ -142,11 +142,11 @@ describe("the game config", () => {
     expect(test.config).toBeDefined();
     const config = (allowGameConfig) =>
       resolveConfig({
-        defaults: { export: { allLayouts: false }, allowGameConfig },
+        defaults: { fonts: {}, allowGameConfig },
         gameConfig: test.config,
       }).config;
-    expect(config(true).export.allLayouts).toBe(true);
-    expect(config(false).export.allLayouts).toBe(false);
+    expect(config(true).fonts.families).toEqual({ fancy: "Georgia, serif" });
+    expect(config(false).fonts.families).toBeUndefined();
   });
 });
 
@@ -210,36 +210,5 @@ describe("the print scale", () => {
     const { config } = resolveConfig({ defaults, stored });
     expect(config.printScale).toBe(100);
     expect(config.cards.dice).toEqual({ dtgDie: { width: 1 } });
-  });
-});
-
-describe("the die sizes in the url", () => {
-  it("are numbers", () => {
-    expect(
-      searchToConfig(
-        "?config.cards.dice.dtgDie.width=260&config.cards.dice.miniEuroDie.sizes.share.height=99.5",
-      ),
-    ).toEqual({
-      cards: {
-        dice: {
-          dtgDie: { width: 260 },
-          miniEuroDie: { sizes: { share: { height: 99.5 } } },
-        },
-      },
-    });
-  });
-
-  it("drop a value that is not a number", () => {
-    expect(
-      searchToConfig(
-        "?config.cards.dice.dtgDie.width=wide&config.cards.dice.dtgDie.height=",
-      ),
-    ).toEqual({ cards: { dice: { dtgDie: {} } } });
-  });
-
-  it("do not change the other values", () => {
-    expect(searchToConfig("?config.cards.layout=dtgDie")).toEqual({
-      cards: { layout: "dtgDie" },
-    });
   });
 });

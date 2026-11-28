@@ -11,36 +11,22 @@ import { Progress } from "@/components/ui/progress";
 
 import Code from "@/components/docs/Code";
 
-import { logos } from "@/data";
+import Apple from "@/data/images/platforms/apple.svg";
+import Chrome from "@/data/images/platforms/chrome.svg";
+import Electron from "@/data/images/platforms/electron.svg";
+import Linux from "@/data/images/platforms/linux.svg";
+import Microsoft from "@/data/images/platforms/microsoft.svg";
 import { createDownloadPercent } from "@/state";
 
-const ChromeIcon = () => {
-  const Component = logos["webdev/chrome"];
-  return <Component width="24" height="24" />;
-};
+const ChromeIcon = () => <Chrome width="24" height="24" />;
 
-const ElectronIcon = () => {
-  const Component = logos["webdev/electron"];
-  return <Component width="24" height="24" />;
-};
+const ElectronIcon = () => <Electron width="24" height="24" />;
+
+const PLATFORMS = { darwin: Apple, win32: Microsoft, linux: Linux };
 
 const PlatformIcon = ({ platform, ...pass }) => {
-  let Component;
-  switch (platform) {
-    case "darwin":
-      Component = logos["dev/apple"];
-      break;
-    case "win32":
-      Component = logos["dev/microsoft"];
-      break;
-    case "linux":
-      Component = logos["dev/linux"];
-      break;
-    default:
-      return null;
-  }
-
-  return <Component width="24" height="24" {...pass} />;
+  const Component = PLATFORMS[platform];
+  return Component ? <Component width="24" height="24" {...pass} /> : null;
 };
 
 const Update = () => {
