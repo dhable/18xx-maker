@@ -1,7 +1,7 @@
 # Using 18xx Maker
 
 Howdy! This is the documentation section for 18xx Maker. Hopefully we can get
-you up and creating game prototypes in no time. 18xx Maker draws the map of an 18xx game from a
+you up and creating game prototypes in no time. 18xx Maker draws an Age of Steam map from a
 JSON game file and prints it. This page talks about two common use cases. For more information please explore the other docs available from the
 site menu on the left.
 
@@ -100,7 +100,7 @@ To check a game file for mistakes before loading it, run `pnpm maker validate
 my-game.json` (see [Files](/docs/files)).
 
 Learning what is available in the JSON file is a tricky process. The [game
-file docs](/docs/games/game-info) and the [tile docs](/docs/games/tiles) list
+file docs](/docs/games/game-info) and the [hex docs](/docs/games/tiles) list
 what a map hex can hold, and an editor that reads the JSON schema completes the
 fields for you. The second best resource right now is asking in the
 [discord](https://discord.gg/gcYvAjYYfw).

@@ -1,7 +1,8 @@
 # 18xx Maker
 
-Prototyper for 18xx maps. The real product is SVG that people print at exact
-physical sizes: the map of a game, exported as PDF. Setup, scripts
+Prototyper for Age of Steam maps (a fork of 18xx Maker). The real product is
+SVG that people print at exact physical sizes: the map of a game, in the
+style of the Eagle-Gryphon deluxe edition, exported as PDF. Setup, scripts
 and test details are in `DEVELOPMENT.md`.
 
 ## Testing
@@ -71,7 +72,7 @@ Conventions:
 - `src/data/games/18Test.json` is the fixture game. Page roots expose
   `data-testid` hooks like `game-18Test-map`; add one when adding a page.
 - **Always add an example of every new feature to `18Test.json`** (a new
-  option, tile element, hex or map field, ...), so it renders on the map and
+  option, hex or map field, terrain, ...), so it renders on the map and
   the snapshots cover it. Extend an existing entry where one
   fits; add a new one only when the feature needs it.
 - `src/data/games/18Broken.json` is invalid on purpose (schema errors and
@@ -80,10 +81,13 @@ Conventions:
   fix it or add it to the snapshots. `e2e/fixtures/e2e-game.json` is the same
   for the CLI: it keeps removed fields (`pools`, `discount`) so exports of
   games that still have them are covered; `pnpm validate` does not read it.
-- The bundled games are only `18Test` and `18Broken`. The fields of the 18xx
-  parts that were removed (companies, trains, stock, ...) are in `REMOVED` in
-  `src/util/gameValidation.js`: a game that has them still loads, draws its map
-  and lists them as deprecated on the Problems page.
+- The bundled games are only `18Test` (an Age of Steam test map) and
+  `18Broken`. The fields that were removed (the 18xx parts: companies,
+  trains, stock, ...; the 18xx tile elements of a hex: track, cities, values,
+  ...; the 18xx terrain list of a hex; map borders, borderTexts and lines;
+  the 18xx fields of the info and of a game config) are in `REMOVED` in
+  `src/util/gameValidation.js`: a game that has them still loads, draws its
+  map (without them) and lists them as removed on the Problems page.
 - Every route in `routePatterns` (`src/routes.jsx`, made from what `AppRoutes` renders) needs a smoke test entry (`tests/support/routes.js`,
   `tests/support/smoke.js`).
 - CI enforces a 95% statement floor on `src/state/**`. The state layer is
@@ -127,22 +131,27 @@ shown at once.
    reference (a screenshot, a sketch, an item to match), ask for one before
    starting.
 
-Design checklist for map tokens and icons:
+Design checklist for the hexes and the map:
 
-- Icons (`src/data/icons`): a 25 x 25 `viewBox="-12.5 -12.5 25 25"` centered on
-  0, black `stroke="#000"` at the default width of 1 with round caps and
-  joins, fills as `color-*` classes so themes can recolor them. A new icon
-  gets the stroke the other icons have, and it sits in the same box.
-- Token text: the label is centered on the token by its cap height, not its
-  line box. With two lines, center them as one block, with the same gap
-  whether the second line is above or below, and a second line smaller than
-  the label (long text shrinks). Both lines keep the label's stroke and
-  color rules.
-- Check the longest and the shortest value in `18Test.json`, on a light and a
-  dark background color, in every position the feature supports.
-- Company tokens on the map (`MapCompanyToken`) are plain white with the
-  company abbreviation, unless the hex gives a color or a logo (a
-  `custom/<name>` logo).
+- The hex model (`src/components/hex`, geometry in `src/util/hex.js`): every
+  hex is drawn in a 150 unit frame (flat to flat), flat-top, and the map
+  scales it to the hex width of the config. Sides are 1 bottom, 2 lower
+  left, 3 upper left, 4 top, 5 upper right, 6 lower right. Sizes are parts
+  of the hex width (`CITY`, `TOWN`, `COST`, `LINES`, `GLYPH_Y`,
+  `HEXSIDE_WIDTH`, `FRAME` in `src/util/map.js`); change the part, not a
+  pixel.
+- The map draws the hexes one layer at a time (fill, outline, river,
+  content), then the hexside lines, so a line is never covered by the fill
+  of the next hex. Water is stroked in its own color and has no outline, so
+  water hexes merge.
+- Text is centered by its cap height (`CAP_HEIGHT` in `ArcText.jsx`), and a
+  long name shrinks to fit (`fitFontSize`). Names along a circle use
+  `ArcText`: clockwise puts the tops outside the circle.
+- Colors come from the theme (`src/data/themes/maps/aos.json`) by name, the
+  game's `colors` on top, or a CSS color (`useColor` in `Color.jsx`). Do not
+  hardcode a color in a component.
+- Check the longest and the shortest value in `18Test.json`, every goods
+  color in both city schemes, and the terrains next to each other.
 - A new field also goes in the schema (see "JSON schemas"); `pnpm validate`
   fails in CI otherwise.
 
@@ -244,23 +253,16 @@ planning, naming, sizing or packaging logic in either surface.
 ## JSON schemas
 
 Schemas live in `src/schemas/` (draft-07, validated with `json-schema-library`
-by `src/cli/validate.js`). `tiles.defs.json` is **generated**; never edit it.
+by `src/cli/validate.js`): `config`, `game` and `theme` (`*.schema.json`),
+all hand-edited. The hex of the map is `definitions/hex` of
+`game.schema.json` (there are no generated tile definitions any more).
 
-- **Hand-edited:** `config`, `game`, `theme` (`*.schema.json`),
-  `fields.schema.json` (shared field definitions:
-  `position`, `font`, `text`, `svg`, `revenue`) and `tiles.src.json` (the tile
-  definitions, `$id` `.../tiles.defs.json`).
-- **Generated:** `src/schemas/tiles.defs.json` = `tiles.src.json` plus the
-  `fields.schema.json` properties merged into the tile elements listed in the
-  `elements` map in `src/cli/compile-schemas.js` (`pnpm maker compile`,
-  or `make`). `game.schema.json` references it via
-  `tiles.defs.json#/definitions/hex` (the hexes of the map).
 - **Published copies:** `make` (`maker compile publish`) writes
-  `src/schemas/{config,game,theme}.schema.json` and `tiles.defs.json`
-  (`PUBLISHED` in `src/cli/compile-schemas.js`) to `public/schemas/` (what
-  `$schema` URLs and editors use) with the text of the schema put in. Both the
-  generated file and the `public/schemas` copies are committed; the pre-commit
-  hook runs `make && pnpm validate:schemas` and restages them.
+  `src/schemas/{config,game,theme}.schema.json` (`PUBLISHED` in
+  `src/cli/compile-schemas.js`) to `public/schemas/` (what `$schema` URLs and
+  editors use) with the text of the schema put in. The `public/schemas`
+  copies are committed; the pre-commit hook runs
+  `make && pnpm validate:schemas` and restages them.
 - **Schema text is keys:** every `description` (and `deprecationMessage`) in a
   source schema is a key like `schema.game.exports.variation`, never text. The
   text lives in `src/locales/schema.en.json` (a flat file of key to text).
@@ -273,16 +275,15 @@ by `src/cli/validate.js`). `tiles.defs.json` is **generated**; never edit it.
 
 Adding to a schema:
 
-1. Edit the source: `game.schema.json` etc. directly; a field on a tile element
-   in `tiles.src.json`; a property shared by tile elements in
-   `fields.schema.json` (and add the element path to `elements` in
-   `compile-schemas.js` if it is a new element type). Keep
+1. Edit the source: `game.schema.json` etc. directly (a field of a hex is in
+   `definitions/hex`). Keep
    `additionalProperties: false` and give every property a `description`
    that is a key (`schema.<file>.<path>`, like its neighbours), with its text
    in `schema.en.json` (a deprecated field also has a `deprecationMessage` key
    ending in `.deprecated`). Identical text shares one key.
-2. Run `make` (compiles `tiles.defs.json`, writes `public/schemas`). Do not hand-edit or skip it: `compile-schemas.test.js`
-   fails if `tiles.defs.json` or a published copy differs from a fresh compile.
+2. Run `make` (writes `public/schemas`). Do not hand-edit or skip it:
+   `compile-schemas.test.js` fails if a published copy differs from a fresh
+   compile.
 3. Run `pnpm prettier --write src/schemas public/schemas src/locales` if `make` output
    needs formatting (`pnpm pretty` checks it).
 4. Add or extend a fixture/test: positive and negative cases in
@@ -292,11 +293,11 @@ Adding to a schema:
 5. Verify:
 
 ```shell
-make                                    # compile + copy
+make                                    # write public/schemas
 pnpm validate:schemas                   # the schemas are valid draft-07
 pnpm validate                           # every src/data/**/*.json still validates
 pnpm exec vitest run --project unit src/cli   # compile-schemas + validate tests
-git status public/schemas src/schemas   # generated files show up in the diff
+git status public/schemas src/schemas   # the published copies show up in the diff
 ```
 
 Runtime consumers of a schema change (docs, export options, problems) are
@@ -332,8 +333,10 @@ camelCase), then:
    the field). Snapshots must not change.
 
 Known limit: `deprecatedPaths` follows `$ref`, `items` and `allOf` of the game
-schema only, so `deprecated` on a field of a tile or hex (`tiles.defs.json`
-refs) is ignored until it follows those refs.
+schema but not `oneOf`, so `deprecated` on a field of the map or a hex (the
+`map` is a `oneOf` of one map or a list of maps) is ignored until it follows
+`oneOf`. A field that changed its shape (like the 18xx terrain list) is a
+`REMOVED` entry with a test of its value instead.
 
 ## Translations
 

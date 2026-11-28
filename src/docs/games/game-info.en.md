@@ -1,10 +1,9 @@
 # Game Info and Rules
 
 These are the fields of a game file around the map: the title and designer,
-the links and the banners. Fields that only change how the map looks (fonts,
-sizes, positions of the title, track widths) are in the
-[game schema](https://18xx-maker.com/schemas/game.schema.json) under `info` and
-are not repeated here. The fonts of a whole game are set in one place with the
+the links and the banners. Fields that only change how the map looks are in
+the [game schema](https://18xx-maker.com/schemas/game.schema.json) under `info`
+and listed below. The fonts of a whole game are set in one place with the
 `fonts` setting of the [config](/docs/config), which the font fields of `info`
 still override.
 
@@ -12,14 +11,23 @@ still override.
 
 `info` is the one object a game file cannot do without.
 
-| Field         | What it does                                                                                                                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | The name of the game: the Info page and the map title                                                                                                 |
-| `subtitle`    | A second line under the title on the Info page and the map                                                                                            |
-| `designer`    | The designer, on the Info page and the map                                                                                                            |
-| `publisher`   | The publisher, shown as text on the Info page and in the game list. `self` shows nothing                                                              |
-| `currency`    | How money is written, with a `#` where the number goes, such as `$#` or `#G`. Values on the map use it when the currency options of the config are on |
-| `orientation` | `horizontal` for hexes with a flat top, `vertical` for hexes with a pointed top                                                                       |
+| Field       | What it does                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `title`     | The name of the game: the Info page, and the title of the map unless the map sets one    |
+| `subtitle`  | A second line under the title on the Info page                                           |
+| `designer`  | The designer, on the Info page                                                           |
+| `publisher` | The publisher, shown as text on the Info page and in the game list. `self` shows nothing |
+
+How the map looks:
+
+| Field                                 | What it does                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `titleFontSize`                       | The size of the title along the left edge of the frame, for a hex width of 150 (24 by default) |
+| `titleFontFamily`, `titleFontWeight`  | The font of the title                                                                          |
+| `nameFontFamily`, `nameFontWeight`    | The font of the names of cities and towns                                                      |
+| `nameFontSize`                        | The size of the names of cities for a hex width of 150 (9 by default), towns use a bit less    |
+| `mapCoordinates`                      | Which of the letters and numbers of the coordinates go across the top                          |
+| `extraTotalWidth`, `extraTotalHeight` | Extra room on the page around the map                                                          |
 
 ## Links
 
@@ -35,13 +43,13 @@ map.
 
 ## Which Field Feeds What
 
-| Field                                | Used by              |
-| ------------------------------------ | -------------------- |
-| `info.title`, `subtitle`, `designer` | Info page, map       |
-| `info.publisher`                     | Info page, game list |
-| `links`                              | Info page            |
-| `info.currency`                      | Values on the map    |
-| `wip`, `prototype`                   | Info page            |
+| Field                       | Used by              |
+| --------------------------- | -------------------- |
+| `info.title`                | Info page, map title |
+| `info.subtitle`, `designer` | Info page            |
+| `info.publisher`            | Info page, game list |
+| `links`                     | Info page            |
+| `wip`, `prototype`          | Info page            |
 
 ## Renamed Fields
 
@@ -50,11 +58,9 @@ and exporting exactly as before, and shows the old name on the Problems page as
 deprecated. The old names are never removed, rename them when you like. If a
 file has both names, the new one is used.
 
-| Old name            | New name                |
-| ------------------- | ----------------------- |
-| `info.titleSize`    | `info.titleFontSize`    |
-| `info.subtitleSize` | `info.subtitleFontSize` |
-| `info.designerSize` | `info.designerFontSize` |
+| Old name         | New name             |
+| ---------------- | -------------------- |
+| `info.titleSize` | `info.titleFontSize` |
 
 ## Removed Fields
 
@@ -66,12 +72,26 @@ page as deprecated. Delete it from the file when you like.
   `stock`, `players`, `bank`, `capital`, `certLimit`, `rounds`, `turns`,
   `groups`, `tiles`, `tokens`, `tokenTypes`, `shareTypes`, `revenue` and
   `numberCards` (or `number_cards`), and `pools`, `floatPercent` and `upgrades`.
-- `market`, `movement`, `players` and `roundTracker` of a map.
-- `capitalization`, `mustSellInBlocks`, `marketTokens`, `extraStationTokens`
-  and the company font fields (`companyFontFamily`, `companyFontSize`,
-  `companyFontStyle`, `companyFontWeight`) of `info`.
-- `broken`, `encoding` and `groups` of a hex and its elements.
-- `bgFill` and `inverseTextColor` of a token (use `inverseLabelColor` for the
-  text color of an inverse token).
-- `text` and `textColor` of a token of a hex.
-- `textBorderWidth` and `textBorderColor` of the text of a hex element.
+- `market`, `movement`, `players`, `roundTracker`, `borders`, `borderTexts`,
+  `lines` and `opacity` of a map.
+- The 18xx tile elements of a hex: `track`, `offBoardTrack`, `cities`,
+  `towns`, `centerTowns`, `boomtowns`, `mediumCities`, `values`, `labels`,
+  `names`, `tokens`, `icons`, `goods`, `industries`, `companies`, `shapes`,
+  `bridges`, `tunnels`, `tunnelEntrances`, `divides`, `routeBonus`,
+  `routeBonuses`, `offBoardRevenue`, `borders`, `removeBorders`, `mountain`,
+  `water`, the list form of `terrain`, and `copy`, `half`, `opacity`,
+  `rotation`, `rotations`, `stripeRotation`, `displayID`, `noID`, `print`,
+  `quantity`, `tile`, `group` and `clipPath`. See [Hexes](/docs/games/tiles).
+- These fields of `info`: `capitalization`, `mustSellInBlocks`,
+  `marketTokens`, `extraStationTokens`, the company font fields
+  (`companyFontFamily`, `companyFontSize`, `companyFontStyle`,
+  `companyFontWeight`), `currency`, `orientation` (hexes are always flat-top),
+  `titleX`, `titleY`, `titleRotate`, the subtitle and designer font fields
+  (`subtitleFontFamily`, `subtitleFontSize`, `subtitleFontWeight`,
+  `subtitleSize` and the same for `designer`), the value font fields
+  (`valueFontFamily`, `valueFontSize`, `valueFontWeight`), `trackWidth`,
+  `trackColor`, `trackBorderColor`, `trackGauge`, `trackGaugeColor`,
+  `cityWidth`, `townWidth`, `townBorderWidth`, `borderWidth` and
+  `transparent`.
+- These settings of the `config` of a game: `companiesTheme`,
+  `companySvgLogos`, `currency`, `straightCityNames` and `tileCompanies`.

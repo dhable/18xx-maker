@@ -1,17 +1,16 @@
 # Custom Images
 
-You can add your own images to a game and use them by name in the game's JSON:
+You can add your own images to a game: **icons** and **logos**, both
+[SVG](https://developer.mozilla.org/en-US/docs/Web/SVG) files.
 
-- **Icons** and **logos** are [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG)
-  files. An icon is used wherever the built-in icons are (the `icon` of a token
-  or the `type` of an icon or terrain element), a logo as the `logo` of a token,
-  such as a company token in a city.
+> [!NOTE]
+> The images can be added, stored and checked, but no part of the Age of Steam
+> map draws them yet. Train images are gone: a stored train image is ignored,
+> and a `trains` folder next to a game is not read.
 
-An image is used as `custom/<name>`, for example `"icon": "custom/star"` or
-`"logo": "custom/crest"`. The name is the name of the file without its
-extension. There are built-in icons but no built-in logos. Your images never
-replace a built-in one, and they are not part of the game's JSON file, so they
-do not travel with it when you share the file.
+An image is named as `custom/<name>`, for example `custom/star`. The name is
+the name of the file without its extension. The images are not part of the
+game's JSON file, so they do not travel with it when you share the file.
 
 ## Names
 
@@ -38,7 +37,5 @@ Up to 200 images per game, 10 MB together and 512 KB for an SVG.
 
 ## SVG files
 
-SVG files are cleaned up before they are shown: scripts, animations, links to
-other files and external images are removed. The `color-*` classes of the
-built-in icons work in your SVGs too, so they follow the theme colors. Draw
-icons and logos in a square, centered on the middle of the image.
+SVG files are cleaned up before they are kept: scripts, animations, links to
+other files and external images are removed. Draw icons and logos in a square, centered on the middle of the image.

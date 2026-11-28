@@ -1,106 +1,83 @@
-# Map Borders and Lines
+# Map Frame and Hexsides
 
-Borders and lines are drawn over the whole map instead of inside one hex, so a
-river or a mountain range can follow hex edges and corners across many hexes.
-They can have any width. The `borders` of a single hex are described at the
-end of this page.
-
-## Coords
-
-You can specify each coordinate in the following ways:
-
-- `A5x10y20` - X and Y coordinate (10, 20) from the center of hex A5.
-- `A5a30p0.5` - Half of the way (0.5) from the center to the side at angle 30 of
-  hex A5. This is similar to most tile
-  [positioning](/docs/games/positioning#coordinates).
-- `A5s1` - Middle of side 1 from hex A5.
-- `A5p2` - Second point of hex A5.
-
-Borders can be drawn easily by using the point coordinates. The styles can be
-mixed in a single border:
-
-```json
-{ "color": "water", "coords": ["A15s1", "A15a30p0.5", "A15x10y20", "A15p2"] }
-```
-
-## Example
-
-Here are two rivers along the edges of a few hexes:
-
-![Two blue river borders drawn along the edges of beige map hexes](/images/borders-example.png "Borders follow hex edges and corners instead of belonging to a single hex.")
+These are the fields of `map` around its hexes. The hexes themselves are on
+[Hexes](/docs/games/tiles).
 
 ```json
 {
   "map": {
-    "borders": [
-      {
-        "color": "water",
-        "coords": ["C13p2", "C13p3"]
-      },
-      {
-        "color": "water",
-        "coords": ["C11p2", "C11p3", "C11p4", "D12p3", "D12p4"]
-      }
+    "title": "Testland",
+    "background": "water",
+    "hexes": [{ "hexes": ["A3", "B4"] }],
+    "hexsides": [
+      { "hex": "E7", "sides": [1, 2, 3] },
+      { "hex": "B8", "sides": [5, 6], "color": "ink" }
     ]
   }
 }
 ```
 
-You can use the `lines` field as well (same syntax) just to help separate
-borders from other random lines in your map. For example:
+## Frame
+
+The map is drawn on a sheet of paper with a thin dark rule inside its edge, and
+the title along the left edge, reading up. `"frame": false` draws the hexes
+without the paper, the rule and the title.
+
+## Title
+
+`title` is the text along the left edge of the frame. It is the title of the
+game (`info.title`) unless the map sets its own, and `false` writes none. The
+font size is `info.titleFontSize` (24 for a hex width of 150), and the font is
+the title role of the [config](/docs/config).
+
+## Background
+
+`background` is the color around the hexes inside the frame: a color of the
+[theme](/docs/games/themes) or a CSS color. It is the paper by default. With
+`water` the sea fills the board, like the England map of the deluxe edition,
+and water hexes merge with it. Without a frame the background fills the whole
+page, and nothing is drawn when it is not set.
+
+## Hexsides
+
+`hexsides` draws lines along sides of hexes, like the borders between regions
+on the Finland and Switzerland maps. Each item has the coordinate of a `hex`,
+its `sides` (`1` bottom, `2` lower left, `3` upper left, `4` top, `5` upper
+right, `6` lower right) and an optional `color`. The color is the `hexside`
+color of the theme by default, a dark red.
+
+## Trim
+
+`trim` cuts half a row or column of hexes off the edges of the map, by the edge
+of the page, for a map that is cut by the page edge or continues on another
+board:
 
 ```json
-{
-  "map": {
-    "lines": [
-      { "color": "mountain", "dashed": true, "coords": ["A15p1", "A15p4"] }
-    ]
-  }
-}
+{ "map": { "trim": { "top": true, "right": true }, "hexes": [] } }
 ```
 
-## Options
+The page gets smaller by that, and the hexes along a trimmed edge are drawn as
+halves.
 
-Here is a definition using every option.
+## Variations
 
-```json
-{
-  "map": {
-    "borders": [
-      {
-        "color": "mountain",
-        "dashed": true,
-        "dashArray": 20,
-        "offset": 4,
-        "border": false,
-        "width": 8,
-        "borderWidth": 12,
-        "coords": ["F8p3", "F8p4"]
-      }
-    ]
-  }
-}
-```
-
-That is the default `width` and `borderWidth` (`borderWidth` defaults to
-`width` plus 4). If you set `border` to `false`
-then setting `borderWidth` doesn't really matter. If you set `dashed` to `true`
-you can set an `offset` that helps you position the dashes to be pretty, and
-`dashArray` to set the dash length. `dashArray` only works on `borders`, not on
-`lines`.
-
-## Hex borders
-
-The `borders` of a hex draw a colored line along one `side` of the hex. Set
-`strokeWidth` for the thickness of the line (the default is 10). The `width` of
-a hex border is only the dash length of a `dashed` border, so keep the dashes
-longer than the thickness.
+`map` can also be a list of maps, the variations of a game. A map can start
+from another one of the list with `copy` (its index, 0 is the first): it gets
+the hexes, hexside lines, trim and frame of that map, leaves out the
+coordinates in `remove`, and draws its own `hexes` over them. `name` names the
+variation.
 
 ```json
 {
-  "borders": [
-    { "side": 1, "color": "blue", "strokeWidth": 4 },
-    { "side": 2, "color": "red", "dashed": true, "strokeWidth": 4, "width": 24 }
+  "map": [
+    { "name": "Base", "hexes": [{ "hexes": ["A1", "A3", "B2"] }] },
+    { "name": "Short", "copy": 0, "remove": ["A3"], "hexes": [] }
   ]
 }
 ```
+
+## Removed Fields
+
+The `borders`, `borderTexts` and `lines` of an 18xx map are no longer drawn.
+A game that still has them loads and exports, and the Problems page lists them
+as removed fields.

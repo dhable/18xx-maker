@@ -162,12 +162,12 @@
         "description": "Validation of game files"
       },
       "borders": {
-        "title": "Map Borders & Lines",
-        "description": "Draw map borders and lines"
+        "title": "Map Frame and Hexsides",
+        "description": "The frame, title, background and hexside lines of a map"
       },
       "tiles": {
-        "title": "Tiles and Hexes",
-        "description": "Describe tiles and place them on the map"
+        "title": "Hexes",
+        "description": "Terrain, rivers, cities, towns and costs of the map hexes"
       },
       "gameInfo": {
         "title": "Game Info and Rules",
@@ -179,11 +179,7 @@
       },
       "themes": {
         "title": "Color Themes",
-        "description": "Map, company and game colors"
-      },
-      "positioning": {
-        "title": "Positioning",
-        "description": "How to place, turn and hide tile elements"
+        "description": "Map and game colors"
       },
       "exports": {
         "title": "Export Options",

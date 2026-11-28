@@ -1,16 +1,32 @@
 # Color Themes
 
-Every color on a map comes from a theme. There are two
-kinds, and you pick each one on the config page (`theme` and `companiesTheme`):
+Every color on a map comes from a theme. There is one, the Age of Steam theme
+(`src/data/themes/maps/aos.json`), with the colors of the deluxe edition. The
+_Theme_ setting of the [config panel](/docs/config) picks it. A stored config
+that names a theme that is gone uses it too.
 
-- **Map themes** (`src/data/themes/maps`) color hexes, track, towns and
-  everything else drawn on the map.
-- **Company themes** (`src/data/themes/companies`) color the tokens drawn on
-  the map.
+## Color names
 
-To create a new one add a json file to the matching folder. It is picked up
-automatically (`src/data/index.js` globs `themes/**/*.json`) and the file name
-(without `.json`) is the theme's id.
+| Name       | Used for                                                   |
+| ---------- | ---------------------------------------------------------- |
+| `plain`    | plain land and river hexes                                 |
+| `outline`  | the outline of plain land                                  |
+| `mountain` | mountain hexes                                             |
+| `water`    | water hexes                                                |
+| `river`    | river lines and the wave of a river hex                    |
+| `paper`    | the paper of the frame, and the background by default      |
+| `cream`    | the circle of a city, the dot of a town, light label boxes |
+| `red`      | goods color                                                |
+| `blue`     | goods color                                                |
+| `yellow`   | goods color                                                |
+| `purple`   | goods color                                                |
+| `black`    | goods color                                                |
+| `hexside`  | hexside lines                                              |
+| `ink`      | text, the rule of the frame, dark borders and label boxes  |
+| `white`    | the border of a light city, text on dark colors            |
+
+Other hexes get an outline in a darker shade of their own fill, and the glyph
+of a mountain is a lighter shade of the mountain color.
 
 ## Theme files
 
@@ -21,91 +37,34 @@ A theme is a `name` and a `colors` object, validated by the
 {
   "name": "My Theme",
   "colors": {
-    "yellow": "#fdd800",
-    "green": "#91be2e",
-    "black": "#110a0c",
-    "white": "#fff"
+    "plain": "#92c384",
+    "water": "#5a9196",
+    "ink": "#2a2420"
   }
 }
 ```
 
 Colors are hex strings (`#fff`, `#ffffff`, `#ffffff80`) or `rgb(1,2,3)` with no
-spaces. Run `pnpm validate` to check your file.
-
-A map theme is used on its own, so it must define every color the map needs:
-copy an existing one (`gmt` is the default) and edit it. If the selected map
-theme is not found, `gmt` is used. Company themes are different, see below.
-
-## Contexts and phases
-
-A value in `colors` can be a color, or an object that groups colors by
-context. The same name can be a different color depending on what is being
-drawn:
-
-```json
-{
-  "colors": {
-    "black": "#37383a",
-    "track": {
-      "default": "#656565",
-      "yellow": "#ffc004",
-      "green": "#92d051"
-    },
-    "tile": { "plain": "#d9d9d9", "border": { "yellow": "#d9d9d9" } }
-  }
-}
-```
-
-- Groups like `map`, `tile`, `track`, `town`, `city` and `border` are only used
-  by the parts of the drawing that ask for them. When the group has the color
-  being looked up it is used, otherwise the top level color is used.
-- When the final value is an object it is a **phase** lookup. The phase is the
-  color of the hex being drawn (`plain`, `yellow`, `green`, `brown`, `gray`,
-  ...) and `default` is used when the phase has no entry.
-
-Look at a map theme such as `src/data/themes/maps/moon.json` for a full example.
-
-## Company themes
-
-Company themes are a flat list of named colors, which a token on the map
-refers to with its `color` field:
-
-```json
-{
-  "name": "DTG",
-  "colors": {
-    "black": "#1a1919",
-    "blue": "#0089c4",
-    "lightBlue": "#b9e5fb",
-    "red": "#d8222a"
-  }
-}
-```
-
-The `rob` theme (the default) is always loaded first and the selected theme is
-merged over it, so a company theme only needs the colors it changes. These names are also
-accepted as aliases: `cyan` (`lightBlue`), `grey` (`gray`), `lightGreen`
-(`brightGreen`), `navy` (`navyBlue`) and `purple` (`violet`).
+spaces. A theme in `src/data/themes/maps` is picked up automatically, and the
+file name (without `.json`) is its id. A theme is used on its own, so it must
+define every name above: copy `aos.json` and edit it. Run `pnpm validate` to
+check your file.
 
 ## Colors in a game file
 
-A game can add its own colors with the `colors` field. They are merged over the
-selected themes, so a game can both add new names and change existing ones:
+A game can add its own colors and change those of the theme with its `colors`
+field:
 
 ```json
 {
   "colors": {
-    "PGER_orange": "#cc6433",
-    "PGER_green": "#1d4922",
+    "lavender": "#ae86aa",
     "water": "#4cb2d7"
   }
 }
 ```
 
-A hex can then use `"color": "water"` and a token `"color": "PGER_orange"`.
-Game colors can use the same groups and phases as a theme. To change a color of
-the company theme put it in a `companies` group:
-
-```json
-{ "colors": { "companies": { "red": "#aa0000" } } }
-```
+Wherever a game file takes a color (the `color` of a hex, the goods `color` of
+a city, the `background` of a map, the `color` of a hexside line), it is a name
+of the theme or of the game's `colors`, or any CSS color. A hex can then use
+`"color": "lavender"`.

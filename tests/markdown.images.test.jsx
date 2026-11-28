@@ -4,17 +4,18 @@ import { renderApp } from "@tests/support/helpers.jsx";
 
 describe("markdown images", () => {
   it("are captioned figures with rounded borders on doc pages", async () => {
-    renderApp("/docs/games/borders");
-    const image = await screen.findByRole("img", {
-      name: /river borders drawn along the edges/,
+    renderApp("/docs/output/pdf");
+    const [image] = await screen.findAllByRole("img", {
+      name: /print button circled/,
     });
 
     expect(image).not.toHaveClass("float-right");
     expect(image).toHaveClass("rounded-lg", "border");
     expect(image).not.toHaveAttribute("title");
-    const figure = screen.getAllByRole("figure")[0];
+    const figure = screen
+      .getAllByRole("figure")
+      .find((f) => f.textContent.includes("the same spot shows the print"));
     expect(figure).toContainElement(image);
-    expect(figure).toHaveTextContent("Borders follow hex edges");
     // A figure can't sit in a paragraph
     // eslint-disable-next-line testing-library/no-node-access
     expect(image.closest("p")).toBeNull();

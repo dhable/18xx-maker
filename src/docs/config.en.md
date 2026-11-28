@@ -1,7 +1,7 @@
 # Config Panel
 
 The config panel changes how every map is displayed and printed: colors and
-themes, paper size, coordinates, tile ids, fonts and more. Open it with the
+the theme, paper size, coordinates, the hex width, fonts and more. Open it with the
 _Config_ button in the toolbar of the map page, or from any page with
 [?config=true](?config=true).
 
@@ -34,15 +34,18 @@ game's own `config` (when allowed).
 The drop down at the top of the panel picks a section. Each setting has a label
 and a description in the panel, so this is only an overview.
 
-| Section              | What it changes                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------- |
-| Colors and Companies | the color theme, the company color theme and which company logos are drawn                        |
-| Layout               | paper size and margins, and the print scale to correct a printer that prints too big or too small |
-| Maps                 | where the coordinates go, straight city names, companies on hexes and how the map pages are cut   |
-| Tiles                | where tile ids go, colorblind mode and the width of a map hex                                     |
-| Currency             | whether money is written with a currency symbol on borders, off-board areas, terrain and values   |
-| Fonts                | the family, size, weight and style of the body and title fonts                                    |
-| Data                 | reset, copy, download and import your config, and allow a game's own config                       |
+| Section | What it changes                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Colors  | the color theme                                                                                   |
+| Layout  | paper size and margins, and the print scale to correct a printer that prints too big or too small |
+| Maps    | where the coordinates go, the width of a hex (flat side to flat side) and how map pages are cut   |
+| Fonts   | the family, size, weight and style of the body and title fonts                                    |
+| Data    | reset, copy, download and import your config, and allow a game's own config                       |
+
+The settings of the 18xx tiles and companies are gone: the companies theme,
+company logos, straight city names, companies on tiles, tile ids, colorblind
+ids and the currency options. A stored config or a `config.json` that still
+has them keeps working, they are ignored.
 
 ## Fonts
 
@@ -74,11 +77,11 @@ the section says so: the game wins.
   `body` role, and a setting that is not set keeps the default of the text.
 - A `family` is a name from `families`, one of the built in `display`, `serif`
   and `sans-serif`, or any CSS font family.
-- Today the `title` role sets the names of cities, towns and off-board areas
-  and the free-standing hex names. The other roles are for the text that moves
-  over to them next.
-- The font fields of a tile element or of a game file (such as
-  `info.nameFontSize`) still win over a role, so no game changes by itself.
+- The `title` role sets the title of the map and the names of cities, towns
+  and hexes, and the `label` role the labels of cities and the costs. The
+  other roles draw nothing on the map.
+- The font fields of a game file (such as `info.nameFontFamily`) still win
+  over a role.
 - The parts of `fonts` combine through the layers above: a game's own
   `fonts.roles.title.weight` and your `fonts.roles.title.size` both apply, and
   the game wins when both set the same one (when _Allow game config_ is on).
@@ -87,8 +90,7 @@ the section says so: the game wins.
 
 A section has a name in the address, so you can link to it:
 `?config=true&section=maps` opens the panel on Maps. The names are `colors`,
-`layout`, `maps`, `tiles`, `currency`, `fonts` and `data`. An unknown name opens
-Colors and Companies.
+`layout`, `maps`, `fonts` and `data`. An unknown name opens Colors.
 
 ## Saving and sharing your config
 

@@ -1,7 +1,6 @@
 import {
   BookOpenText,
   CircleHelp,
-  Crosshair,
   FilePlus,
   FileStack,
   FolderOpen,
@@ -125,11 +124,6 @@ export const mainMenu = [
         icon: ImagePlus,
         label: "docs.games.images.title",
         to: "/docs/games/images",
-      },
-      {
-        icon: Crosshair,
-        label: "docs.games.positioning.title",
-        to: "/docs/games/positioning",
       },
       {
         icon: Settings2,

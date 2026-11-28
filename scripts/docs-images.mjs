@@ -14,8 +14,7 @@ const light = { colorScheme: "light", locale: "en-US" };
 
 // file: name in public/images, route: page to open, selector: element to wait
 // for, clip: part of the page to capture (default: the element), scale: device
-// scale. borders-example.png was captured from the 1867 map, which is no
-// longer bundled, so it is not generated here any more.
+// scale.
 const images = [
   {
     file: "export-button.png",

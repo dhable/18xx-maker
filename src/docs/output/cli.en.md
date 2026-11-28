@@ -99,10 +99,9 @@ file.
 
 ### compile
 
-`maker compile` rebuilds the generated `tiles.defs.json` from the tile schema
-sources, and `maker compile publish` writes the schemas with their text to
-`public/schemas`. They are developer commands: you only need them when you
-change the schemas, and `make` runs both.
+`maker compile` (or `maker compile publish`) writes the schemas with their
+text to `public/schemas`. It is a developer command: you only need it when you
+change the schemas, and `make` runs it.
 
 ## Exit codes
 

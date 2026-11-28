@@ -25,11 +25,10 @@ directory of the source repository.
   file](https://github.com/18xx-maker/18xx-maker/blob/main/src/defaults.json)
   for 18xx Maker and its other tools.
 - [theme](https://18xx-maker.com/schemas/theme.schema.json) defines a color
-  theme file (maps or companies)
+  theme file
 
-The game schema references
-[tiles.defs.json](https://18xx-maker.com/schemas/tiles.defs.json), which
-defines all of the json that can go into a map hex.
+The game schema also defines everything a map hex can hold, in
+`definitions.hex` (see [Hexes](/docs/games/tiles)).
 
 Point the `$schema` of your game file at the game schema and many editors
 complete and check it as you type:
@@ -58,8 +57,9 @@ required fields that are missing. Fields that are deprecated are listed too,
 they still work, and the page says which name to use instead.
 
 The parts of a full 18xx game that 18xx Maker no longer draws (`companies`,
-`trains`, `phases`, `stock` and the like) are listed as removed: they are
-ignored, and the map of the game still draws. The page only reports, your file
+`trains`, `phases`, `stock` and the like, and the tile elements of an 18xx hex
+such as `track` and `cities`) are listed as removed: they are ignored, and the
+map of the game still draws. The page only reports, your file
 is never changed.
 
 ## Validation

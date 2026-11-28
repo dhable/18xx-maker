@@ -1,7 +1,8 @@
 # 18xx Maker
 
-18xx Maker takes the map of an 18xx game written in json, displays it, and
-renders it for printing. It is a tool for prototyping the maps of new games.
+18xx Maker takes an Age of Steam map written in json, displays it in the style
+of the deluxe edition, and renders it for printing. It is a tool for
+prototyping new maps.
 
 ::: siteonly
 

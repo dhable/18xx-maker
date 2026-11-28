@@ -1,145 +1,153 @@
-# Tiles and Hexes
+# Hexes
 
-The `map` of a game file is a board of hexes. This page is about what a hex
-holds (`color`, `track`, `cities`, ...) and how the map is put together. The
-fields are in the [game schema](https://18xx-maker.com/schemas/game.schema.json),
-and the hex definition it uses is in
-[tiles.defs.json](https://18xx-maker.com/schemas/tiles.defs.json).
+The `map` of a game file is a board of Age of Steam hexes, drawn in the style
+of the deluxe edition. This page is about what a hex holds. The map around the
+hexes (the frame, the title, the background and the hexside lines) is on
+[Map Frame and Hexsides](/docs/games/borders). The fields are in the
+[game schema](https://18xx-maker.com/schemas/game.schema.json), under
+`definitions.hex`.
 
 ## Hexes of the Map
 
-`map` holds the hexes of the board. Its `hexes` is a list of hex definitions.
-Each definition has a `color` and a list of coordinates in `hexes` that it
-applies to, so one definition can paint many hexes:
+`map.hexes` is a list of hex definitions. Each definition has a list of
+coordinates in `hexes` that it applies to, so one definition can draw many
+hexes that look the same:
 
 ```json
 {
   "map": {
     "hexes": [
+      { "hexes": ["A3", "A5", "B4", "C3"] },
+      { "hexes": ["D8", "E9"], "terrain": "mountain", "cost": 4 },
       {
-        "color": "yellow",
-        "track": [{ "type": "straight", "side": 1 }],
-        "hexes": ["A13"]
+        "hexes": ["B4"],
+        "name": "Ely",
+        "city": { "color": "red", "label": "1" }
       },
-      { "color": "plain", "hexes": ["C11", "C13", "C15"] }
+      { "hexes": ["C5"], "name": "Bath", "town": true, "cost": 2 }
     ]
   }
 }
 ```
 
-Besides `hexes` the map takes the things drawn over it: `borders`,
-`borderTexts` and `lines`, see [Borders and Lines](/docs/games/borders).
+A coordinate in more than one definition is drawn once for each, the later one
+on top.
 
-A hex definition can also set `stripeRotation`, the angle of the stripes of a
-striped color such as `yellow/blue`, and `rotation`, which turns everything on
-the hex.
+### Coordinates
 
-### Half Hexes and Trimmed Maps
+Hexes are flat-top: they point left and right. The letters of a coordinate are
+the columns across the page and the numbers are the rows down it. Neighbouring
+columns are half a hex apart, so a column has every other number: `A1`, `A3`,
+`A5` in the first column, `B2`, `B4`, `B6` in the second.
 
-A map hex with `half` set to `top`, `bottom`, `left` or `right` draws only that
-half, cut through its center, with a border around the part that is drawn (the
-cut itself gets none). The directions are those of the page. On a map with
-pointy hexes `top` and `bottom` cut through the middle of two sides, `left` and
-`right` from corner to corner; on a map with `"orientation": "horizontal"` it
-is the other way round. Only the hex is cut: things drawn past its edge, like
-its id, a name or a route bonus, are not.
+### Sides
 
-`trim` on the map cuts half a row or column off the edges of the map, for a map
-that goes on on another board. It takes `top`, `bottom`, `left` and `right`,
-each `true` or `false`. The page gets smaller by the half hex, and the hexes
-along that edge are drawn as halves, as if each had a `half` of its own. The
-edges are those of the page, also on a horizontal map. A hex that has its own
-`half` too keeps only what both leave (two halves that share nothing leave
-nothing). A `removeBorders` on a hex works as before on the part that is
-drawn.
+A river line and a hexside line name the sides of a hex by number, clockwise
+from the bottom:
+
+| Side | Where       |
+| ---- | ----------- |
+| `1`  | bottom      |
+| `2`  | lower left  |
+| `3`  | upper left  |
+| `4`  | top         |
+| `5`  | upper right |
+| `6`  | lower right |
+
+## Fields of a Hex
+
+| Field     | What it does                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `hexes`   | The coordinates the definition applies to. Required                                                                |
+| `terrain` | `plain` (the default), `water`, `river` or `mountain`                                                              |
+| `color`   | The fill of the hex instead of the color of its terrain: a color of the [theme](/docs/games/themes) or a CSS color |
+| `river`   | River lines through the hex, each a pair of ends                                                                   |
+| `city`    | A city: `color` (required), `label` and `scheme`                                                                   |
+| `town`    | `true` draws a town                                                                                                |
+| `name`    | The name of the city or town, or of the hex itself                                                                 |
+| `cost`    | A building cost, a number in a small box                                                                           |
+
+### Terrain
+
+- `plain` is the green land, with a thin darker outline.
+- `mountain` is brown, with a small glyph of two peaks low in the hex.
+- `water` has no visible outline, so neighbouring water hexes are one area,
+  like the lakes of the rules that have no hexes.
+- `river` is plain land with a river. It shows a small wave when the hex has no
+  `river` line, so the extra cost is still visible.
+
+A `color` changes the fill of any terrain, for maps like Blizzard of '77 or
+Death Valley that color their land by region:
+
+```json
+{ "hexes": ["I3"], "color": "#ea8c83" }
+```
+
+### Rivers
+
+`river` is a list of lines. Each line is a pair of ends, a side (`1` to `6`) or
+`center`. A line curves from side to side and leaves each side square to it, so
+the lines of neighbouring hexes join into one river:
+
+```json
+[
+  { "hexes": ["I7"], "terrain": "river", "river": [[3, 6]] },
+  { "hexes": ["J8"], "terrain": "river", "river": [[3, 1]] },
+  { "hexes": ["J10"], "terrain": "river", "river": [[4, 6]] },
+  { "hexes": ["C11"], "terrain": "river", "river": [[1, "center"]] }
+]
+```
+
+A line to `center` is straight, for the source of a river.
+
+### Cities
+
+A city fills the whole hex with the color of its goods, with a border inside
+its edge and a large cream circle in the middle.
+
+- `color` is the goods color: `red`, `blue`, `yellow`, `purple` or `black`
+  (colors of the theme), or a CSS color.
+- `label` is `1` to `6` for the cities of the goods display, or `A` to `H` for
+  a new city. It is written in a small box on the bottom edge, and again on the
+  top edge turned around, so it reads from both sides of the table.
+- `scheme` is `light` (the default: a white border and cream label boxes) or
+  `dark` (a dark border and dark label boxes).
+
+The `name` of the hex is written around the circle, on the left reading up and
+on the right reading down. A long name gets smaller so it fits.
 
 ```json
 {
-  "map": {
-    "trim": { "bottom": true },
-    "hexes": [{ "color": "plain", "half": "left", "hexes": ["A1"] }]
-  }
+  "hexes": ["H8"],
+  "name": "Llanfairpwllgwyngyll",
+  "city": { "color": "red", "label": "2", "scheme": "dark" }
 }
 ```
 
-## One Map or Many
+### Towns
 
-`map` can be one object, or a list of objects for a game with several maps or
-map variations. The list is numbered from 0, and the map selector in the toolbar
-chooses which one is shown. Each item can have:
+`"town": true` draws a cream dot in the middle of the hex, with the `name` bent
+around it below, and again above turned around.
 
-- **`name`** is the name in the selector. For a map other than the first it is
-  also printed under the title of the game on the map.
-- **`title: false`** leaves the title of the game off this map.
-- **`copy`** is the number of another map in the list. This map starts with the
-  hexes, `borderTexts`, `borders` and `lines` of that map and adds its own.
-- **`remove`** is a list of coordinates. It takes those hexes out of the copied
-  map. It is only used together with `copy`.
-- **`trim`** is described under [Half Hexes and Trimmed Maps](#half-hexes-and-trimmed-maps).
-  A map that uses `copy` keeps the `trim` of the copied map, and sets an edge
-  again (`false` puts the half back).
+### Names
 
-A variation that is the first map with a few changes:
+A hex with a `name` and no city or town shows the name across its middle in
+italics, for a lake, a sea or a region:
 
 ```json
-{
-  "map": [
-    {
-      "name": "Standard",
-      "hexes": [{ "color": "plain", "hexes": ["A1", "A3"] }]
-    },
-    {
-      "name": "Variant",
-      "copy": 0,
-      "remove": ["A3"],
-      "hexes": [{ "color": "water", "hexes": ["A5"] }]
-    }
-  ]
-}
+{ "hexes": ["G7"], "terrain": "water", "name": "Loch Test" }
 ```
 
-Everything that exports the map (`--variation` on the command line) works on
-one map at a time, see [Exporting](/docs/games/exports).
+### Costs
 
-## Elements
+`cost` is a number shown in a small square box, as on the Germany map. The box
+goes to the upper left corner of the hex, or to the first corner that no river
+line touches.
 
-These fields of a hex draw something on it. Every one takes a list. They can be
-[positioned](/docs/games/positioning) the same way (with `angle`, `percent`,
-`mid`, `side` and so on), and by default 18xx Maker places them for you. Borders
-at the edges of hexes and the borders of the map are in
-[Borders and Lines](/docs/games/borders).
+## Removed 18xx Fields
 
-| Element                                 | What it draws                                                                                     |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `track`                                 | Track between sides of the hex: `sharp`, `gentle`, `straight` and others, in the gauge you choose |
-| `cities`                                | Cities, with their size, and the companies whose home they are (a white token with the name)      |
-| `towns`                                 | Towns (the small dits)                                                                            |
-| `centerTowns`                           | A town in the middle of a piece of track                                                          |
-| `mediumCities`                          | A city between a town and a city in size                                                          |
-| `boomtowns`                             | A boomtown                                                                                        |
-| `offBoardRevenue`                       | The revenue boxes of an off board hex, with a value for each phase                                |
-| `values`                                | A number, such as the revenue of a city                                                           |
-| `names`                                 | The name of a place                                                                               |
-| `labels`                                | A letter or short text such as `NY`                                                               |
-| `icons`                                 | An icon from `src/data/icons`                                                                     |
-| `shapes`                                | Plain shapes, with optional text                                                                  |
-| `terrain`                               | Terrain such as mountains or water, with its cost                                                 |
-| `bridges`, `tunnels`, `tunnelEntrances` | The cost of a bridge or tunnel, and where a tunnel enters                                         |
-| `borders`                               | A colored border on a side of the hex, `strokeWidth` sets its thickness                           |
-| `removeBorders`                         | Removes the border drawn on the listed sides of the hex                                           |
-| `half`                                  | Draws only the `top`, `bottom`, `left` or `right` half of a hex of the map                        |
-| `divides`                               | A line that divides the hex                                                                       |
-| `companies`                             | A company label on the hex, such as the home of a company                                         |
-| `tokens`                                | A token placed on the hex                                                                         |
-| `goods`                                 | A goods marker                                                                                    |
-| `industries`                            | An industry marker with a top and a bottom value                                                  |
-| `routeBonuses`                          | A route bonus value                                                                               |
-
-A field the table does not describe well is described in the schema, and each
-field has a description there.
-
-## Examples
-
-`src/data/games/18Test.json` is the fixture game and has an example of the
-elements above. [Your First Game](/docs/games/first-game) shows a small game
-with a map.
+The hexes of an 18xx map (`track`, `cities`, `towns`, `values`, `labels`,
+`tokens`, `icons`, `offBoardRevenue`, `borders`, `half`, the list form of
+`terrain` and the other tile elements) are no longer drawn. A game that still
+has them loads and exports: each one shows on the Problems page as a removed
+field, and the hex draws as plain land in its `color`.

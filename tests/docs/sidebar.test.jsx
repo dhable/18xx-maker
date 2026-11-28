@@ -22,7 +22,7 @@ describe("docs sidebar", () => {
       Output: ["Command Line", "PDF Output"],
       "Game files": [
         "JSON Schemas",
-        "Tiles and Hexes",
+        "Hexes",
         "Game Info and Rules",
         "Export Options",
       ],

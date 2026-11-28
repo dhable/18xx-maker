@@ -208,7 +208,7 @@ measurements (`getBBox`) are stubbed to a fixed size, and the browser locale is
 fixed to `en-US`, so the files do not depend on the platform or installed fonts.
 
 If a snapshot test fails, the printed output changed. If that was intended (a
-tile or atom change, for example), check the diff and update the snapshots:
+hex or map change, for example), check the diff and update the snapshots:
 
 ```shell
 pnpm test:run -u
@@ -227,8 +227,8 @@ There are also a few goals for [make](https://www.gnu.org/software/make/) that
 are helpful.
 
 ```shell
-# Compile the json schemas: the tile definitions, and the schemas of
-# public/schemas with their text (maker compile, then maker compile publish)
+# Write the json schemas to public/schemas with their text (maker compile
+# publish)
 # This is run automatically for you on git commit hooks
 make
 
@@ -394,7 +394,7 @@ At a high level the folder structure looks like:
 │   ├── cli           # CLI related files
 │   ├── components    # React Components
 │   ├── context       # React Contexts
-│   ├── data          # Data files that are built into the app (games, icons, themes)
+│   ├── data          # Data files that are built into the app (games, the map theme)
 │   ├── defaults.json # Default config file values
 │   ├── docs          # All help page markdowns
 │   ├── export        # What a game exports (documents, names, pdf capture), used by the CLI and the app
@@ -411,9 +411,9 @@ At a high level the folder structure looks like:
 
 ## Storybook
 
-`pnpm start:sb` shows the print elements of the map (atoms, hexes, tokens and
-map pieces) with a Controls panel for each
-story's props. The toolbar switches the map and company themes. Every story is
+`pnpm start:sb` shows the print elements of the map (one hex in each of its
+variations, and the 18Test map) with a Controls panel for each
+story's props. The toolbar switches the map theme. Every story is
 rendered by `tests/stories.test.jsx`, so a new story must draw an svg.
 
 When adding a story next to a component (`Name.stories.js`):
