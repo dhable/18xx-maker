@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 import exportCommand, { resolveGame, selectDocs } from "#cli/exportCommand";
-import { UsageError, defaultConfig, loadGame, startServer } from "#cli/util";
+import { UsageError, loadGame, startServer } from "#cli/util";
 import { createFakeBrowser } from "./__fixtures__/browser.js";
 
 const mocks = await vi.hoisted(async () => {
@@ -79,26 +79,15 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-describe("export formats", () => {
-  it("is a pdf of every page by default, paginated when it needs pages", async () => {
+describe("export of the map", () => {
+  it("is a pdf of the map, and of the map on pages when it needs them", async () => {
     await exportCommand("18Test", {});
 
-    expect(files()).toEqual(
-      expect.arrayContaining([
-        "18test-map.pdf",
-        "18test-map-paginated.pdf",
-        "18test-market.pdf",
-        "18test-tokens.pdf",
-      ]),
-    );
-    expect(files().every((name) => name.endsWith(".pdf"))).toBe(true);
-    // The par of 18Test fits on one page
-    expect(files()).toContain("18test-par.pdf");
-    expect(files()).not.toContain("18test-par-paginated.pdf");
+    expect(files()).toEqual(["18test-map-paginated.pdf", "18test-map.pdf"]);
   });
 
   it("goes to the page of the game that is given to the browser", async () => {
-    await exportCommand("18Test", { docs: "map" });
+    await exportCommand("18Test", {});
 
     expect(urls()).toEqual([
       "http://localhost:1234/games/render:18Test/map",
@@ -111,7 +100,7 @@ describe("export formats", () => {
   });
 
   it("puts the game folders in --out", async () => {
-    await exportCommand("18Test", { docs: "map", out: "elsewhere/here" });
+    await exportCommand("18Test", { out: "elsewhere/here" });
 
     expect(files(path.join(tmp, "elsewhere/here/18Test"))).toEqual([
       "18test-map-paginated.pdf",
@@ -122,60 +111,39 @@ describe("export formats", () => {
   it("exits 1 and still writes the rest when documents fail", async () => {
     mocks.fake.session.failOnce("Page.printToPDF", new Error("crashed"));
 
-    await exportCommand("18Test", { docs: "map,par" });
+    await exportCommand("18Test", {});
 
-    expect(files()).toEqual(["18test-map-paginated.pdf", "18test-par.pdf"]);
+    expect(files()).toEqual(["18test-map-paginated.pdf"]);
     expect(process.exitCode).toBe(1);
+  });
+
+  it("exits 1 with nothing to export for a game without a map", async () => {
+    const game = loadGame("18Test");
+    loadGame.mockReturnValue({ ...game, map: undefined });
+
+    await exportCommand("18Test", {});
+
+    expect(files()).toEqual([]);
+    expect(process.exitCode).toBe(1);
+    expect(console.error).toHaveBeenCalledWith(
+      "Nothing to export for 18Test: it has no map",
+    );
   });
 });
 
 describe("export options", () => {
-  it("--docs takes the pages", async () => {
-    await exportCommand("18Test", { docs: "charters,par" });
-
-    const names = files();
-    expect(names).toEqual(["18test-charters.pdf", "18test-par.pdf"]);
-    expect(names.some((name) => name.includes("map"))).toBe(false);
-    expect(names.some((name) => name.includes("token"))).toBe(false);
-  });
-
-  it("--layouts all has a sheet for every layout", async () => {
-    await exportCommand("18Test", { docs: "cards", layouts: "all" });
-
-    expect(files().length).toBeGreaterThan(1);
-    expect(files()).toContain("18test-cards-miniEuroDie.pdf");
-    expect(urls().some((url) => url.includes("config.cards.layout="))).toBe(
-      true,
-    );
-  });
-
-  it("--layouts current exports the one layout, also when the config has every layout", async () => {
-    fs.writeFileSync(
-      "config.json",
-      JSON.stringify({ export: { allLayouts: true } }),
-    );
-
-    await exportCommand("18Test", {
-      docs: "cards",
-      layouts: "current",
-      config: "config.json",
-    });
-
-    // One sheet, of the layout the config has
-    expect(files()).toEqual([`18test-cards-${defaultConfig.cards.layout}.pdf`]);
-  });
-
   it("--config changes the config of the export and of the page", async () => {
     fs.writeFileSync(
       "config.json",
-      JSON.stringify({ cards: { layout: "dtgDie" } }),
+      JSON.stringify({ paper: { width: 5000, height: 5000 } }),
     );
 
-    await exportCommand("18Test", { docs: "cards", config: "config.json" });
+    await exportCommand("18Test", { config: "config.json" });
 
-    expect(files()).toEqual(["18test-cards-dtgDie.pdf"]);
+    // The map fits on the paper of the config, it has no paginated pdf
+    expect(files()).toEqual(["18test-map.pdf"]);
     const [, input] = mocks.fake.page.addInitScript.mock.calls[0];
-    expect(input.config.cards).toEqual({ layout: "dtgDie" });
+    expect(input.config.paper).toEqual({ width: 5000, height: 5000 });
   });
 
   it("--config must be a config", async () => {
@@ -195,19 +163,15 @@ describe("export options", () => {
   });
 
   it("--jobs captures with that many pages", async () => {
-    await exportCommand("18Test", {
-      docs: "map,market,par,revenue",
-      jobs: "3",
-    });
+    await exportCommand("18Test", { jobs: "3" });
 
-    // The par fits on one page, it has no paginated pdf
-    expect(files()).toHaveLength(7);
+    expect(files()).toHaveLength(2);
     expect(mocks.fake.browser.newPage.mock.calls.length).toBeGreaterThan(1);
     expect(mocks.fake.browser.newPage.mock.calls.length).toBeLessThanOrEqual(3);
   });
 
   it("is one page with the default of one job", async () => {
-    await exportCommand("18Test", { docs: "map,market,par,revenue" });
+    await exportCommand("18Test", {});
 
     expect(mocks.fake.browser.newPage).toHaveBeenCalledOnce();
   });
@@ -218,27 +182,14 @@ describe("selectDocs", () => {
     { kind: "map", mode: "single", variation: 0 },
     { kind: "map", mode: "paginated", variation: 0 },
     { kind: "map", mode: "single", variation: 1 },
-    { kind: "card", mode: "item" },
-    { kind: "cards", mode: "single" },
-    { kind: "tile-manifest", mode: "single" },
   ];
 
   it("has every document, also the paginated ones", () => {
     expect(selectDocs(docs, {})).toEqual(docs);
   });
 
-  it("selects by page, with the elements of a sheet in its name", () => {
-    expect(selectDocs(docs, { docs: ["cards"] })).toEqual([docs[3], docs[4]]);
-    expect(selectDocs(docs, { docs: ["tile-manifest"] })).toEqual([docs[5]]);
-  });
-
-  it("selects a map variation, the other documents are not hit", () => {
-    expect(selectDocs(docs, { variation: 1 }).map((doc) => doc.kind)).toEqual([
-      "map",
-      "card",
-      "cards",
-      "tile-manifest",
-    ]);
+  it("selects a map variation", () => {
+    expect(selectDocs(docs, { variation: 1 })).toEqual([docs[2]]);
   });
 });
 
@@ -251,7 +202,7 @@ describe("export of a map with variations", () => {
   it("has a map of each variation", async () => {
     withVariations();
 
-    await exportCommand("18Test", { docs: "map" });
+    await exportCommand("18Test", {});
 
     expect(files()).toEqual([
       "18test-map-0-paginated.pdf",
@@ -264,7 +215,7 @@ describe("export of a map with variations", () => {
   it("--variation only has one", async () => {
     withVariations();
 
-    await exportCommand("18Test", { docs: "map", variation: "1" });
+    await exportCommand("18Test", { variation: "1" });
 
     expect(files()).toEqual(["18test-map-1-paginated.pdf", "18test-map-1.pdf"]);
   });
@@ -272,9 +223,9 @@ describe("export of a map with variations", () => {
   it("--variation must be there", async () => {
     withVariations();
 
-    await expect(
-      exportCommand("18Test", { docs: "map", variation: "2" }),
-    ).rejects.toThrow(new UsageError("18Test has no map variation 2"));
+    await expect(exportCommand("18Test", { variation: "2" })).rejects.toThrow(
+      new UsageError("18Test has no map variation 2"),
+    );
     expect(chromium.launch).not.toHaveBeenCalled();
   });
 });
@@ -288,20 +239,6 @@ describe("export usage errors", () => {
     expect(chromium.launch).not.toHaveBeenCalled();
     expect(fs.existsSync("render")).toBe(false);
   };
-
-  it("knows the pages", async () => {
-    expect.hasAssertions();
-    await usage(
-      "18Test",
-      { docs: "map,nope" },
-      "Unknown page nope, use background",
-    );
-    await usage(
-      "18Test",
-      { layouts: "some" },
-      "--layouts must be all or current",
-    );
-  });
 
   it("needs a game, or --all", async () => {
     expect.hasAssertions();
@@ -341,7 +278,7 @@ describe("game files", () => {
   it("exports a game file, with its name as the id", async () => {
     const file = gameFile("my-game.json", { info: { title: "Mine" } });
 
-    await exportCommand(file, { docs: "map" });
+    await exportCommand(file, {});
 
     expect(files(path.join(tmp, "render/my-game"))).toEqual([
       "mine-map-paginated.pdf",
@@ -356,7 +293,7 @@ describe("game files", () => {
     fs.mkdirSync("games");
     fs.renameSync(gameFile("some-game.json"), "games/some-game.json");
 
-    await exportCommand("games/some-game.json", { docs: "map" });
+    await exportCommand("games/some-game.json", {});
 
     expect(files(path.join(tmp, "render/some-game"))).toEqual([
       "18test-map-paginated.pdf",
@@ -385,7 +322,7 @@ describe("game files", () => {
       ),
     });
 
-    await exportCommand(file, { docs: "map" });
+    await exportCommand(file, {});
 
     expect(files(path.join(tmp, "render/old"))).toEqual([
       "18test-map-paginated.pdf",
@@ -429,26 +366,13 @@ describe("the exports of a game file", () => {
   const boxed = (...parts) => path.join(tmp, "render", "boxed", ...parts);
   const boxedFiles = (dir = boxed()) => listing(dir);
 
-  it("sets every layout", async () => {
-    const file = exporting({ docs: ["map", "cards"], layouts: "all" });
-
-    await exportCommand(file, {});
-
-    expect(boxedFiles()).toEqual(
-      expect.arrayContaining([
-        "18test-map-paginated.pdf",
-        "18test-cards-free.pdf",
-      ]),
-    );
-  });
-
   it("sets the map variation", async () => {
     const base = JSON.parse(
       fs.readFileSync(path.join(cwd, "src/data/games/18Test.json"), "utf-8"),
     );
     const file = gameFile("boxed.json", {
       map: [base.map, base.map],
-      exports: { docs: ["map"], variation: 1 },
+      exports: { variation: 1 },
     });
 
     await exportCommand(file, {});
@@ -466,37 +390,13 @@ describe("the exports of a game file", () => {
     );
   });
 
-  it("is overridden by the flags", async () => {
-    const file = exporting({ docs: ["map", "tokens"] });
-
-    await exportCommand(file, { docs: "map" });
-    expect(boxedFiles()).toEqual([
-      "18test-map-paginated.pdf",
-      "18test-map.pdf",
-    ]);
-
-    fs.rmSync(boxed(), { recursive: true });
-    await exportCommand(file, { docs: "background" });
-    expect(boxedFiles()).toEqual(["18test-background.pdf"]);
-  });
-
-  it("has the layout of the flag over every layout of the game", async () => {
-    const file = exporting({ docs: ["cards"], layouts: "all" });
-
-    await exportCommand(file, { layouts: "current" });
-
-    expect(boxedFiles()).toEqual([
-      `18test-cards-${defaultConfig.cards.layout}.pdf`,
-    ]);
-  });
-
   it("has the map variation of the flag over the one of the game", async () => {
     const base = JSON.parse(
       fs.readFileSync(path.join(cwd, "src/data/games/18Test.json"), "utf-8"),
     );
     const file = gameFile("boxed.json", {
       map: [base.map, base.map],
-      exports: { docs: ["map"], variation: 1 },
+      exports: { variation: 1 },
     });
 
     await exportCommand(file, { variation: "0" });
@@ -513,7 +413,7 @@ describe("the exports of a game file", () => {
     );
     const file = gameFile("boxed.json", {
       map: [base.map, base.map],
-      exports: { docs: ["map"], variation: 1 },
+      exports: { variation: 1 },
     });
 
     await exportCommand(file, { variation: "all" });
@@ -526,23 +426,12 @@ describe("the exports of a game file", () => {
     ]);
   });
 
-  it("is overridden by the config of the user", async () => {
-    const file = exporting({ docs: ["cards"], layouts: "all" });
-    fs.writeFileSync(
-      "config.json",
-      JSON.stringify({ export: { allLayouts: false } }),
-    );
-
-    await exportCommand(file, { config: "config.json" });
-
-    expect(boxedFiles()).toEqual([
-      `18test-cards-${defaultConfig.cards.layout}.pdf`,
-    ]);
-  });
-
   it("is not valid with an option it does not have", async () => {
     await expect(
       exportCommand(exporting({ formats: ["pdf"] }), {}),
+    ).rejects.toThrow(/#\/exports/);
+    await expect(
+      exportCommand(exporting({ docs: ["map"] }), {}),
     ).rejects.toThrow(/#\/exports/);
     await expect(
       exportCommand(exporting({ pdf: { size: "A4" } }), {}),
@@ -561,7 +450,7 @@ describe("custom images", () => {
   };
 
   it("gives the page the images of a bundled game and says how many", async () => {
-    await exportCommand("18Test", { docs: "map" });
+    await exportCommand("18Test", {});
 
     expect(Object.keys(given().icons)).toEqual(["star"]);
     expect(Object.keys(given().logos)).toEqual(["crest"]);
@@ -578,7 +467,7 @@ describe("custom images", () => {
     const file = gameFile("mine.json");
     folder(path.join(tmp, "mine.assets"), "moon");
 
-    await exportCommand(file, { docs: "map" });
+    await exportCommand(file, {});
 
     expect(Object.keys(given().icons)).toEqual(["moon"]);
   });
@@ -586,7 +475,7 @@ describe("custom images", () => {
   it("gives an empty set and says nothing for a game without a folder", async () => {
     const file = gameFile("plain.json");
 
-    await exportCommand(file, { docs: "map" });
+    await exportCommand(file, {});
 
     expect(Object.keys(given().icons)).toEqual([]);
     expect(console.log).not.toHaveBeenCalledWith(
@@ -599,13 +488,13 @@ describe("custom images", () => {
     folder(path.join(tmp, "mine.assets"), "moon");
     folder(path.join(tmp, "elsewhere"), "sun");
 
-    await exportCommand(file, { docs: "map", assets: "elsewhere" });
+    await exportCommand(file, { assets: "elsewhere" });
 
     expect(Object.keys(given().icons)).toEqual(["sun"]);
   });
 
   it("uses no images with --no-assets", async () => {
-    await exportCommand("18Test", { docs: "map", assets: false });
+    await exportCommand("18Test", { assets: false });
 
     expect(given()).toBeUndefined();
     expect(console.log).not.toHaveBeenCalledWith(
@@ -619,7 +508,7 @@ describe("custom images", () => {
     const dir = folder(path.join(tmp, "mine.assets"));
     fs.writeFileSync(path.join(dir, "icons", "bad name.svg"), STAR);
 
-    await exportCommand(file, { docs: "map" });
+    await exportCommand(file, {});
 
     expect(Object.keys(given().icons)).toEqual(["star"]);
     expect(warn).toHaveBeenCalledWith(

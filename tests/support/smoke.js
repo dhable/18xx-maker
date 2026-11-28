@@ -2,7 +2,6 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import games from "@/data/games";
-import { compileCompanies } from "@/util/companies/companies";
 
 import { allowConsole } from "@tests/support/console.js";
 import { gameSlugs, renderApp } from "@tests/support/helpers.jsx";
@@ -23,40 +22,12 @@ const page = (id, suffix, has = always, extra = {}) => ({
 
 export const parts = [
   page("info", "", always, { path: () => "" }),
-  page("background", "-background"),
-  page("cards", "-cards"),
-  page("charters", "-charters", (g) => !!g.companies),
   page("map", "-map", (g) => !!g.map),
   page("map?paginated=true", "-map-paginated", (g) => !!g.map),
-  page("market", "-market", (g) => !!g.stock?.market),
-  page("market?paginated=true", "-market-paginated", (g) => !!g.stock?.market),
-  page("par", "-par", (g) => !!g.stock?.par?.values),
-  page("par?paginated=true", "-par-paginated", (g) => !!g.stock?.par?.values),
-  page("revenue", "-revenue"),
-  page("revenue?paginated=true", "-revenue-paginated"),
-  page("tile-manifest", "-tile-manifest", (g) => !!g.tiles),
-  // A game without tiles has an empty page, where the first tile is added
-  page("tiles", "-tiles"),
-  page("tokens", "-tokens", (g) => !!g.companies || !!g.tokens),
 ];
 
-// Single element pages. The card page throws for a card that does not exist,
-// so only the card types a game has are tested (index 0 is the first of each)
-const card = (type, has) =>
-  page(`cards/${type}/0`, "-card", has, { redirects: false });
-
+// Pages that are not print pages, so not in the snapshots
 export const single = [
-  card("private", (g) => g.privates?.length > 0),
-  card("share", (g) => compileCompanies(g).some((c) => c.shares?.length > 0)),
-  card("train", (g) => g.trains?.length > 0),
-  card("number", always),
-  page("charters/0", "-charter", (g) => !!g.companies),
-  page("tiles/:id", "-tile", (g) => !!g.tiles, {
-    path: (g) =>
-      `tiles/${encodeURIComponent(g.tiles ? Object.keys(g.tiles)[0] : "1")}`,
-  }),
-  page("tokens/0", "-token", always),
-  // Not a print page, so not in the snapshots
   page("problems", "-problems", always, { redirects: false }),
   page("changes", "-changes", always, { redirects: false }),
   page("history", "-history", always, { redirects: false }),
@@ -72,8 +43,6 @@ export const findGame = (slug) =>
 // and remove the entry.
 // TODO: map hexes defined twice (duplicate React key) in 1871BC, 18NC and
 // 18TraXX2020 (D26, E23, J8, F4)
-// TODO: 18EB defines two trains named "5", so the charters phase table
-// renders duplicate <li> keys
 const sameKey = (key) => new RegExp(`same key[\\s\\S]*\\b${key}\\b`);
 const mapKeys = {
   "1871BC": ["F10"],
@@ -94,7 +63,6 @@ const knownConsole = {
       ];
     }),
   ),
-  "18EB": { charters: [/same key/] },
 };
 
 const shardOf = (shard, count) =>
@@ -127,10 +95,6 @@ export const lackingGame = (entry) =>
 // The app page is electron only, everyone else goes home
 export const routes = [
   ["/", "home"],
-  ["/elements", "atoms"],
-  ["/elements/tiles", "tiles"],
-  ["/elements/logos", "logos"],
-  ["/elements/positioning", "positioning"],
   ["/games", "games"],
   ["/app", "home"],
   ["/settings", "settings"],

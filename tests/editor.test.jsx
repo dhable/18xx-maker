@@ -48,8 +48,8 @@ const viewportChildren = () => document.getElementById("viewport-children");
 
 describe("plain game pages", () => {
   it("start below the toolbar and center their content", async () => {
-    renderApp("/games/18Test/cards/private/0");
-    await screen.findByTestId("game-18Test-card");
+    renderApp("/games/18Test/map?paginated=true");
+    await screen.findByTestId("game-18Test-map-paginated");
 
     expect(viewportChildren()).toHaveClass(
       "not-has-[#editor]:pt-16",
@@ -58,8 +58,8 @@ describe("plain game pages", () => {
   });
 
   it("have no padding or centering with ?print=true", async () => {
-    renderApp("/games/18Test/cards/private/0?print=true");
-    await screen.findByTestId("game-18Test-card");
+    renderApp("/games/18Test/map?paginated=true&print=true");
+    await screen.findByTestId("game-18Test-map-paginated");
 
     expect(viewportChildren()).not.toHaveClass("not-has-[#editor]:pt-16");
   });

@@ -426,8 +426,8 @@ describe("file system games", () => {
   });
 
   it("refreshes the game from the toolbar", async () => {
-    const { user } = renderApp("/games/system:abc/tiles");
-    await screen.findByTestId("game-system:abc-tiles");
+    const { user } = renderApp("/games/system:abc/map");
+    await screen.findByTestId("game-system:abc-map");
 
     await user.click(screen.getByRole("button", { name: "Refresh" }));
 
@@ -435,8 +435,8 @@ describe("file system games", () => {
   });
 
   it("has no refresh button for bundled games", async () => {
-    renderApp("/games/18Test/tiles");
-    await screen.findByTestId("game-18Test-tiles");
+    renderApp("/games/18Test/map");
+    await screen.findByTestId("game-18Test-map");
 
     expect(
       screen.queryByRole("button", { name: "Refresh" }),

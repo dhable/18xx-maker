@@ -18,8 +18,8 @@ vi.mock("@/util/renderInput", async () => {
 
 describe("print scale in render mode", () => {
   it("is ignored, an export has a fixed size", async () => {
-    renderApp("/games/render:18Test/cards?config.printScale=130");
-    const root = await screen.findByTestId("game-render:18Test-cards");
+    renderApp("/games/render:18Test/map?config.printScale=130");
+    const root = await screen.findByTestId("game-render:18Test-map");
 
     await waitFor(() =>
       expect(document.body.dataset.renderState).toBe("ready"),
@@ -28,11 +28,5 @@ describe("print scale in render mode", () => {
     const viewport = document.getElementById("viewport-children");
     expect(viewport).not.toHaveAttribute("data-print-scale");
     expect(getComputedStyle(root).zoom).toBe("1");
-    // The layout is the one of scale 100 (the 11in sheet less the margins),
-    // not the paper divided by the scale (10.5in / 1.1)
-    // eslint-disable-next-line testing-library/no-node-access
-    expect(root.querySelector(".cards")).toHaveStyle({
-      width: `${10.5 * 96}px`,
-    });
   });
 });

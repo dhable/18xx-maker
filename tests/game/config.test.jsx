@@ -10,9 +10,4 @@ describe("game configs", () => {
       expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
     },
   );
-
-  it("can display company overrides", async () => {
-    renderApp("/games/18Test/tokens?config.overrideCompanies=webdev");
-    expect(await screen.findByTestId("game-18Test-tokens")).toBeInTheDocument();
-  });
 });

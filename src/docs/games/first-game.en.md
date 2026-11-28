@@ -84,11 +84,11 @@ A few things to notice:
   coordinates it applies to, so one definition can paint many hexes. A city's
   `companies` puts a company's home token there.
 - `tiles` maps a tile number to how many exist. Tile numbers come from the
-  generic tiles 18xx Maker knows about. [Elements > Tiles](/elements/tiles)
+  generic tiles 18xx Maker knows about. Elements > Tiles
   lists them, and also each game's own tiles, which another game must define
   itself.
-- `trains` and `phases` are described in [Phases and
-  Trains](/docs/games/trains).
+- `trains` and `phases` are described in Phases and
+  Trains.
 
 ## Loading and editing
 
@@ -112,14 +112,14 @@ pnpm maker validate my-game.json
   [18Test](https://github.com/18xx-maker/18xx-maker/blob/main/src/data/games/18Test.json)
   is small and uses most features, and [Shikoku 1889](/games/1889) is a
   complete small game.
-- [Game Pages](/docs/games/pages), [Stock Market and Par Chart](/docs/games/market),
-  [Tiles and Hexes](/docs/games/tiles), [Private Companies](/docs/games/privates)
+- [Game Pages](/docs/games/pages), Stock Market and Par Chart,
+  [Tiles and Hexes](/docs/games/tiles), Private Companies
   and [Game Info and Rules](/docs/games/game-info)
-- [Phases and Trains](/docs/games/trains)
-- [Share & Token Types](/docs/games/types)
+- Phases and Trains
+- Share & Token Types
 - [Map Borders & Lines](/docs/games/borders)
 - [Positioning](/docs/games/positioning)
-- [Logos](/docs/games/logos) and [Company Overrides](/docs/games/overrides)
+- Logos and Company Overrides
 - [Export Options](/docs/games/exports), to set how your game exports
 - [JSON Schemas](/docs/games/schemas), which many editors can use to complete
   and check game files

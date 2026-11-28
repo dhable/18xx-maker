@@ -7,7 +7,7 @@ everything on this page about the content of a hex (`color`, `track`, `cities`,
 [game schema](https://18xx-maker.com/schemas/game.schema.json) and in the
 [tiles schema](https://18xx-maker.com/schemas/tiles.schema.json). The edit
 panel can draw and edit hexes and tiles for you, see the
-[Hex Editor](/docs/games/hex-editor).
+Hex Editor.
 
 ## Tiles
 
@@ -32,7 +32,7 @@ like. Ids can be numbers or letters (`57`, `T1`, `DB801`). There are four forms:
 ```
 
 - **A number** is the quantity of a generic tile. The tile comes from the
-  generic tiles listed on [Elements > Tiles](/elements/tiles).
+  generic tiles listed on Elements > Tiles.
 - **`tile`** makes the id an alias of another tile. Here `2` is drawn like `57`
   and there are two of them.
 - **`id|extra`** is a second copy of the generic tile `id` with a label. The
@@ -158,7 +158,7 @@ These fields of a hex draw something on it. Every one takes a list. They can be
 `mid`, `side` and so on), and by default 18xx Maker places them for you. Borders
 at the edges of hexes and the borders of the map are in
 [Borders and Lines](/docs/games/borders). The
-[Atoms](/elements/atoms) page draws an example of every one.
+Atoms page draws an example of every one.
 
 | Element                                 | What it draws                                                                                     |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------- |

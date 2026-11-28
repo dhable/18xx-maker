@@ -80,12 +80,6 @@ test.describe("the app exports 18Test", () => {
     await window.getByRole("menuitem", { name: "Export options" }).click();
 
     const panel = window.getByRole("dialog");
-    // Only the background and the map
-    const documents = panel.getByRole("group", { name: "Documents" });
-    for (const box of await documents.getByRole("checkbox").all()) {
-      const label = await box.evaluate((el) => el.nextElementSibling.innerText);
-      if (!["Background", "Map"].includes(label)) await box.uncheck();
-    }
 
     await panel.getByRole("button", { name: "Choose folder" }).click();
     await expect(panel.getByText(out)).toBeVisible();
@@ -99,7 +93,6 @@ test.describe("the app exports 18Test", () => {
     const dir = path.join(out, "18Test");
     expect(fs.readdirSync(dir)).toEqual(["pdf"]);
     expect(fs.readdirSync(path.join(dir, "pdf")).sort()).toEqual([
-      "18test-background.pdf",
       "18test-map-paginated.pdf",
       "18test-map.pdf",
     ]);
@@ -136,11 +129,6 @@ test.describe("the app exports 18Test", () => {
     const panel = window.getByRole("dialog");
     await panel.getByRole("checkbox", { name: "PDF documents" }).uncheck();
     await panel.getByRole("checkbox", { name: "SVG images" }).check();
-    const documents = panel.getByRole("group", { name: "Documents" });
-    for (const box of await documents.getByRole("checkbox").all()) {
-      const label = await box.evaluate((el) => el.nextElementSibling.innerText);
-      if (label !== "Map") await box.uncheck();
-    }
     await panel.getByRole("button", { name: "Choose folder" }).click();
     await expect(panel.getByText(out)).toBeVisible();
     await panel.getByRole("button", { name: "Export", exact: true }).click();

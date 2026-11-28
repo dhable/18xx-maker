@@ -738,26 +738,6 @@ describe("edit panel market", () => {
     expect(stock(store).limits).toEqual([]);
   });
 
-  it("an empty market renders the panel and the market page, without leaving", async () => {
-    const { user, router, store } = open(
-      `${route.replace("map", "market")}?edit=true&editSection=market`,
-    );
-    await grid();
-    for (const [index] of market(store).entries()) {
-      void index;
-    }
-    act(() =>
-      store.dispatch(
-        editGame((g) => ({ ...g, stock: { ...g.stock, market: [] } })),
-      ),
-    );
-    expect(await screen.findByText("The market has no cells.")).toBeVisible();
-    expect(router.state.location.pathname).toContain("/market");
-    await user.click(screen.getByRole("button", { name: "Add row" }));
-    expect(market(store)).toEqual([[null]]);
-    expect(screen.getByRole("gridcell", { name: /empty/ })).toBeVisible();
-  });
-
   it("a game without a stock market can create one", async () => {
     const { user, store } = open(marketRoute, omit(["stock"], games["18Test"]));
     expect(

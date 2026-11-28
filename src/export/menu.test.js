@@ -120,8 +120,8 @@ describe("the menu template", () => {
         },
       });
     }
-    expect(keys.size).toBeGreaterThan(30);
-    expect(keys).toContain("elements.tiles.title");
+    expect(keys.size).toBeGreaterThan(20);
+    expect(keys).toContain("menu.file");
 
     const lookup = (strings, key) =>
       key.split(".").reduce((value, part) => value?.[part], strings);
@@ -191,14 +191,6 @@ describe("the menu template", () => {
   it("goes to a page with a redirect", () => {
     expect(click("home")).toHaveBeenCalledWith("redirect", "/");
     expect(click("load")).toHaveBeenCalledWith("redirect", "/games/");
-    expect(click("elements-tiles")).toHaveBeenCalledWith(
-      "redirect",
-      "/elements/tiles",
-    );
-    expect(click("elements-atoms")).toHaveBeenCalledWith(
-      "redirect",
-      "/elements",
-    );
   });
 
   it("has an item for every section of a game", () => {
@@ -226,9 +218,10 @@ describe("the menu template", () => {
     expect(byId("save").accelerator).toBe("CmdOrCtrl+S");
     expect(named("App Information").accelerator).toBe("CmdOrCtrl+U");
     expect(named("Documentation").accelerator).toBe("CmdOrCtrl+D");
-    expect(
-      all.filter((item) => item.accelerator === "CmdOrCtrl+E"),
-    ).toHaveLength(1);
+    // The elements pages are gone, and their menu items with them
+    expect(all.some((item) => String(item.id).startsWith("elements"))).toBe(
+      false,
+    );
   });
 
   it("has the menu named after the app only on a Mac", () => {

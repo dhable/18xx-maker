@@ -89,11 +89,11 @@ describe("bindings", () => {
   });
 
   it("u does nothing outside of electron", async () => {
-    const { user, router } = renderApp("/elements");
-    await screen.findByTestId("atoms");
+    const { user, router } = renderApp("/settings");
+    await screen.findByTestId("settings");
 
     await user.keyboard("u");
-    expect(router.state.location.pathname).toBe("/elements");
+    expect(router.state.location.pathname).toBe("/settings");
   });
 
   it("o opens the file picker and then the game info", async () => {
@@ -189,12 +189,12 @@ describe("bindings", () => {
       expect(print).not.toHaveBeenCalled();
     });
 
-    it("p outside a game still opens positioning", async () => {
+    it("p outside a game does nothing", async () => {
       const { user, router } = renderApp("/");
       await screen.findByTestId("home");
 
       await user.keyboard("p");
-      expect(router.state.location.pathname).toBe("/elements/positioning");
+      expect(router.state.location.pathname).toBe("/");
       expect(print).not.toHaveBeenCalled();
     });
 
@@ -208,14 +208,6 @@ describe("bindings", () => {
       await user.keyboard("n");
       expect(router.state.location.search).not.toContain("paginated");
       expect(router.state.location.search).toContain("variation=1");
-    });
-
-    it("n does nothing on a section without pagination", async () => {
-      const { user, router } = renderApp("/games/18Test/tokens");
-      await screen.findByTestId("game-18Test-tokens");
-
-      await user.keyboard("n");
-      expect(router.state.location.search).toBe("");
     });
 
     it("labels the print button and paginate switch with their keys", async () => {

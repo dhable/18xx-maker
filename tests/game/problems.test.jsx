@@ -1,13 +1,11 @@
 /* eslint-disable testing-library/no-node-access -- the viewport wrapper and the badge sibling have no role */
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { page as browser } from "vitest/browser";
 
 import { resetDrafts, setDraft } from "@/components/editPanel/draftStore";
 
 import { games } from "@/data";
 import { createSetGame, validateLoadedGame } from "@/state";
-import { gameText } from "@/util/download";
 
 import { brokenGame, validGame } from "@tests/support/brokenGame.js";
 import { renderApp } from "@tests/support/helpers.jsx";
@@ -76,126 +74,6 @@ describe("problems of a game", () => {
 
     await act(() => router.navigate("/games/Old"));
     expect(await screen.findByTestId("game-Old")).toBeVisible();
-  });
-
-  it("links every row to its line of the json editor", async () => {
-    const game = brokenGame();
-    const { store } = renderApp("/games/Broken/problems", {
-      game,
-      loadedGame: { slug: "Broken", title: "Broken", id: "Broken" },
-    });
-    await check(store);
-
-    // The first section of the game is the tokens, and the lines are the ones
-    // of the text the editor starts with
-    const lines = gameText(game).split("\n");
-    const lineOf = (needle) =>
-      lines.findIndex((line) => line.includes(needle)) + 1;
-    const href = (line) =>
-      `/games/Broken/tokens?edit=true&editSection=json&lines=${line}`;
-
-    expect(
-      await screen.findByRole("link", {
-        name: "Open stock.marekt in the JSON editor",
-      }),
-    ).toHaveAttribute("href", href(lineOf('"marekt"')));
-    // An item of a list is the line of its own brace
-    expect(
-      screen.getByRole("link", {
-        name: "Open companies[0] in the JSON editor",
-      }),
-    ).toHaveAttribute("href", href(lineOf('"name": "No abbrev"') - 1));
-    expect(
-      screen.getByRole("link", {
-        name: "Open exports.variation in the JSON editor",
-      }),
-    ).toHaveAttribute("href", href(lineOf('"variation"')));
-    expect(
-      screen.getAllByRole("link", { name: /in the JSON editor/ }),
-    ).toHaveLength(5);
-  });
-
-  it("lists a train that names a train the game does not have", async () => {
-    const game = {
-      ...validGame(),
-      trains: [{ name: "2", price: 80, rust: "4" }],
-    };
-    const { store } = renderApp("/games/Valid/problems", {
-      game,
-      loadedGame: { slug: "Valid", title: "Valid", id: "Valid" },
-    });
-    await check(store);
-
-    const page = await screen.findByTestId("game-Valid-problems");
-    expect(page).toHaveTextContent("trains[0].rust");
-    expect(page).toHaveTextContent(
-      'Train 2 has "rust" set to the train "4", but the game has no train with that name.',
-    );
-    const lines = gameText(game).split("\n");
-    expect(
-      screen.getByRole("link", {
-        name: "Open trains[0].rust in the JSON editor",
-      }),
-    ).toHaveAttribute(
-      "href",
-      `/games/Valid/tiles?edit=true&editSection=json&lines=${
-        lines.findIndex((line) => line.includes('"rust"')) + 1
-      }`,
-    );
-  });
-
-  it("lists a train index above the number of trains", async () => {
-    const game = {
-      ...validGame(),
-      trains: [
-        { name: "2", price: 80, quantity: 2, phased: { on: "2", index: 3 } },
-      ],
-    };
-    const { store } = renderApp("/games/Valid/problems", {
-      game,
-      loadedGame: { slug: "Valid", title: "Valid", id: "Valid" },
-    });
-    await check(store);
-
-    const page = await screen.findByTestId("game-Valid-problems");
-    expect(page).toHaveTextContent("trains[0].phased.index");
-    expect(page).toHaveTextContent(
-      'Train 2 has "phased" set to train number 3 of "2", but the game has only 2 of them.',
-    );
-    const lines = gameText(game).split("\n");
-    expect(
-      screen.getByRole("link", {
-        name: "Open trains[0].phased.index in the JSON editor",
-      }),
-    ).toHaveAttribute(
-      "href",
-      `/games/Valid/tiles?edit=true&editSection=json&lines=${
-        lines.findIndex((line) => line.includes('"index"')) + 1
-      }`,
-    );
-  });
-
-  it("opens the json editor with the line when a row is followed", async () => {
-    const game = brokenGame();
-    const { store, router } = renderApp("/games/Broken/problems", {
-      game,
-      loadedGame: { slug: "Broken", title: "Broken", id: "Broken" },
-    });
-    await check(store);
-
-    await userEvent.click(
-      await screen.findByRole("link", {
-        name: "Open stock.marekt in the JSON editor",
-      }),
-    );
-
-    expect(await screen.findByTestId("json-editor")).toBeInTheDocument();
-    const line =
-      gameText(game)
-        .split("\n")
-        .findIndex((text) => text.includes('"marekt"')) + 1;
-    expect(router.state.location.pathname).toBe("/games/Broken/tokens");
-    expect(router.state.location.search).toContain(`lines=${line}`);
   });
 
   it("leaves a row without a line as text and links the others", async () => {

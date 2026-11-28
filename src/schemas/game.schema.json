@@ -2392,32 +2392,6 @@
       "type": "object",
       "description": "schema.game.exports",
       "properties": {
-        "docs": {
-          "type": "array",
-          "description": "schema.game.exports.docs",
-          "items": {
-            "type": "string",
-            "enum": [
-              "background",
-              "cards",
-              "charters",
-              "map",
-              "market",
-              "par",
-              "revenue",
-              "tile-manifest",
-              "tiles",
-              "tokens"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "layouts": {
-          "type": "string",
-          "description": "schema.game.exports.layouts",
-          "enum": ["all", "current"]
-        },
         "paginated": {
           "type": "boolean",
           "deprecated": true,

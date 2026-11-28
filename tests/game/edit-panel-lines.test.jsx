@@ -468,18 +468,6 @@ describe("deep links", () => {
     );
   });
 
-  it("open the edit tab of the link on every section with an edit toggle", async () => {
-    for (const section of ["map", "tokens", "cards"]) {
-      const { unmount } = open(
-        `/games/internal:abc/${section}?edit=true&editSection=trains`,
-      );
-      expect(
-        await screen.findByRole("tab", { name: "Trains" }),
-      ).toHaveAttribute("aria-selected", "true");
-      unmount();
-    }
-  });
-
   it("show the edit panel when the link has both panels", async () => {
     open(`${route}?config=true&edit=true`);
     await screen.findByTestId("edit-panel");
@@ -510,19 +498,6 @@ describe("deep links", () => {
     expect(
       await screen.findByRole("combobox", { name: "Config Section" }),
     ).toHaveTextContent("Colors");
-  });
-
-  it("drop lines on a section without an edit toggle for the config panel", async () => {
-    const { router } = open(
-      "/games/internal:abc/tokens?config=true&section=tokens&lines=3",
-    );
-    expect(
-      await screen.findByRole("combobox", { name: "Config Section" }),
-    ).toHaveTextContent("Tokens");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?config=true&section=tokens"),
-    );
-    expect(router.state.historyAction).toBe("REPLACE");
   });
 
   it("cycle from the first section with [ and ] when the config section is unknown", async () => {
@@ -563,17 +538,5 @@ describe("deep links", () => {
     expect(probe.state.location.search).toBe(
       "?lines=1-4,15&print=true&editSection=trains",
     );
-  });
-
-  it("push a history entry for a card filter", async () => {
-    const { user, router } = open("/games/internal:abc/cards");
-    await user.click(await screen.findByRole("button", { name: "Filter" }));
-    await user.click(
-      await screen.findByRole("menuitemcheckbox", { name: /Privates/ }),
-    );
-    expect(router.state.location.search).toBe("?hidePrivates=true");
-    expect(router.state.historyAction).toBe("PUSH");
-    await act(() => router.navigate(-1));
-    expect(router.state.location.search).toBe("");
   });
 });

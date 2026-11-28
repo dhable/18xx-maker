@@ -3,18 +3,10 @@ import { describe, expect, it } from "vitest";
 import HexTile from "@/components/Hex";
 import Boomtown from "@/components/atoms/Boomtown";
 import Id from "@/components/atoms/Id";
-import Private from "@/components/cards/Private";
-import Train from "@/components/cards/Train";
 import ParCell from "@/components/market/ParCell";
 import Token from "@/components/tokens/Token";
 
-import {
-  all,
-  attr,
-  drawSvg,
-  mountElement,
-  one,
-} from "@tests/support/render.jsx";
+import { all, attr, drawSvg, one } from "@tests/support/render.jsx";
 
 // Regression tests for bugs found while writing the Storybook stories
 
@@ -57,39 +49,6 @@ describe("Boomtown dashes", () => {
   it("is dashed by default", async () => {
     const svg = await drawSvg(<Boomtown city={city} size={1} />);
     expect(attr(svg, "circle", "stroke-dasharray")).not.toContain("1 0");
-  });
-});
-
-describe("Train notes", () => {
-  it("shows a note for a train that is both phased and obsolete", async () => {
-    const trains = [
-      { name: "2", color: "yellow" },
-      { name: "3", color: "green" },
-      { name: "4", color: "brown" },
-    ];
-    // Both notes used the same React key, which logs an error and fails here
-    const { root } = await mountElement(
-      <Train
-        train={{ name: "2", color: "yellow", phased: ["3"], obsolete: ["4"] }}
-        trains={trains}
-      />,
-    );
-
-    expect(all(root, ".train__info").map((n) => n.textContent)).toEqual([
-      "Phased out by 3",
-      "Obsoleted by 4",
-    ]);
-  });
-});
-
-describe("Private revenue", () => {
-  it("separates three or more revenues without repeating a key", async () => {
-    const { root } = await mountElement(
-      <Private name="Private Co" price={40} revenue={[10, 20, 30]} />,
-    );
-
-    const revenue = one(root, ".private__revenue");
-    expect(revenue).toHaveTextContent(/10.*\/.*20.*\/.*30/);
   });
 });
 

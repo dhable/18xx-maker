@@ -6,7 +6,6 @@ import { mergeDeepRight } from "ramda";
 import {
   createCapture,
   exportGame,
-  loadExportData,
   loadGameConfig,
   reportFailures,
   withBrowser,
@@ -22,27 +21,13 @@ import {
 import { loadAssetsFrom } from "#export/assets";
 import { documents } from "#export/documents";
 import { exportJobs, formatFolder } from "#export/names";
-import { layoutsOfConfig, resolveExportOptions } from "#export/options";
+import { resolveExportOptions } from "#export/options";
 import { renderGame, renderSlug } from "#export/render";
-import { DOCS, selectDocs } from "#export/select";
+import { selectDocs } from "#export/select";
 import { gameFolder } from "#export/sink";
 import { assetsFolder } from "#util/assetNames";
 
-export { DOCS, selectDocs };
-
-const list = (value, valid, what) => {
-  const items = String(value)
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const unknown = items.filter((item) => !valid.includes(item));
-  if (unknown.length > 0 || items.length === 0) {
-    throw new UsageError(
-      `Unknown ${what} ${unknown.join(", ")}, use ${valid.join(", ")}`,
-    );
-  }
-  return items;
-};
+export { selectDocs };
 
 const parseCount = (value, name, fallback) => {
   const count = Number(value ?? fallback);
@@ -127,13 +112,6 @@ export const loadConfigFile = (file) => {
 // so it does not hide the `exports` of the game.
 const flagOptions = (opts) => {
   const user = {};
-  if (opts.docs !== undefined) user.docs = list(opts.docs, DOCS, "page");
-  if (opts.layouts !== undefined) {
-    if (!["all", "current"].includes(opts.layouts)) {
-      throw new UsageError(`--layouts must be all or current`);
-    }
-    user.layouts = opts.layouts;
-  }
   if (opts.variation === "all") {
     user.variation = null;
   } else if (opts.variation !== undefined) {
@@ -146,10 +124,8 @@ const flagOptions = (opts) => {
   return user;
 };
 
-// maker export: the pdf files of a game. Every option can also be set in the
-// game file (its `exports` field), what is given here wins.
-//   docs        "map,cards": only these pages
-//   layouts     "all": a sheet for every layout
+// maker export: the pdf files of the map of a game. The variation can also be
+// set in the game file (its `exports` field), what is given here wins.
 //   variation   only this map variation, or all
 //   config      a config file
 //   out         the folder the folder of the game goes in, with a pdf folder
@@ -196,7 +172,6 @@ const command = async (game, opts = {}) => {
   console.log(`Games: ${names.join(", ")}`);
 
   const userConfig = opts.config ? loadConfigFile(opts.config) : {};
-  const data = loadExportData();
   const failed = [];
   const root = opts.out || "render";
 
@@ -208,11 +183,7 @@ const command = async (game, opts = {}) => {
     // The flags on top of the `exports` of the game
     const options = resolveExportOptions({
       game: found.game.exports,
-      // The config of the user is between the game and the flags
-      user: {
-        layouts: layoutsOfConfig(mergeDeepRight(customConfig, userConfig)),
-        ...user,
-      },
+      user,
     });
     if (
       options.variation !== undefined &&
@@ -228,14 +199,9 @@ const command = async (game, opts = {}) => {
 
   await withBrowser(async ({ browser, baseUrl }) => {
     for (const { id, game: gameDef, options, assets } of resolved) {
-      const { docs, variation } = options;
-      let config = loadGameConfig(gameDef, userConfig);
-      if (options.layouts) {
-        config = mergeDeepRight(config, {
-          export: { allLayouts: options.layouts === "all" },
-        });
-      }
-      const exportData = { ...data, slug: renderSlug(id) };
+      const { variation } = options;
+      const config = loadGameConfig(gameDef, userConfig);
+      const exportData = { slug: renderSlug(id) };
       const out = gameFolder(root, id);
       const run = (list) =>
         exportGame({
@@ -260,16 +226,11 @@ const command = async (game, opts = {}) => {
       const list = formatFolder(
         exportJobs(
           gameDef,
-          selectDocs(documents(gameDef, config, exportData), {
-            docs,
-            variation,
-          }),
+          selectDocs(documents(gameDef, config, exportData), { variation }),
         ),
       );
       if (list.length === 0) {
-        console.error(
-          `Nothing to export for ${id}: the chosen documents have no files`,
-        );
+        console.error(`Nothing to export for ${id}: it has no map`);
         process.exitCode = 1;
       }
       failed.push(...(await run(list)));

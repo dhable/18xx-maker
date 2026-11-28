@@ -15,11 +15,11 @@ describe("the app", () => {
     expect(screen.getByTestId("home")).toBeInTheDocument();
   });
 
-  it("can navigate to the elements page", async () => {
+  it("can navigate to the games page", async () => {
     const { user } = renderApp();
 
-    await user.click(screen.getByRole("link", { name: "Atoms" }));
+    await user.click(screen.getByRole("link", { name: "Load Games" }));
 
-    expect(screen.getByTestId("atoms")).toBeInTheDocument();
+    expect(screen.getByTestId("games")).toBeInTheDocument();
   });
 });

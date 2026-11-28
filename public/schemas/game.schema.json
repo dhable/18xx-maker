@@ -2392,32 +2392,6 @@
       "type": "object",
       "description": "The options of a pdf export (maker export, and the export options of the app) for this game. They are the defaults of the game: the flags of maker export, the user's config and the choices made in the export options panel come on top of them.",
       "properties": {
-        "docs": {
-          "type": "array",
-          "description": "Only export these pages, like --docs. All pages when left out.",
-          "items": {
-            "type": "string",
-            "enum": [
-              "background",
-              "cards",
-              "charters",
-              "map",
-              "market",
-              "par",
-              "revenue",
-              "tile-manifest",
-              "tiles",
-              "tokens"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "layouts": {
-          "type": "string",
-          "description": "all exports a file for every layout of the cards, tiles and tokens, current only the layout of the config, like --layouts. When left out the export.allLayouts setting of the config decides.",
-          "enum": ["all", "current"]
-        },
         "paginated": {
           "type": "boolean",
           "deprecated": true,

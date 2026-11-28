@@ -23,48 +23,26 @@ beforeEach(async () => {
 });
 
 describe("game toolbar", () => {
-  it("navigates between sections with the section select", async () => {
-    const { user, router } = renderApp("/games/18Test/map");
-    expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
-
-    await user.click(sections());
-    await user.click(await screen.findByRole("option", { name: /Tiles/ }));
-
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
-    expect(await screen.findByTestId("game-18Test-tiles")).toBeInTheDocument();
-  });
-
   it("jumps to a section with its number key", async () => {
-    const { user, router } = renderApp("/games/18Test/map");
-    expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
+    const { user, router } = renderApp("/games/18Test");
+    expect(await screen.findByTestId("game-18Test")).toBeInTheDocument();
 
-    await user.keyboard("4");
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
-    expect(await screen.findByTestId("game-18Test-tiles")).toBeInTheDocument();
+    await user.keyboard("1");
+    expect(router.state.location.pathname).toBe("/games/18Test/map");
+    expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
   });
 
-  it("marks the current section and disables missing ones", async () => {
-    const { user } = renderApp("/games/Bare/cards");
-    expect(await screen.findByTestId("game-Bare-cards")).toBeInTheDocument();
-    expect(sections()).toHaveTextContent("Cards");
+  it("marks the current section, the map is the only one", async () => {
+    const { user } = renderApp("/games/18Test/map");
+    expect(await screen.findByTestId("game-18Test-map")).toBeInTheDocument();
+    expect(sections()).toHaveTextContent("Map");
 
     await user.click(sections());
-    expect(
-      await screen.findByRole("option", { name: /Cards/ }),
-    ).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("option", { name: /Revenue/ })).not.toHaveAttribute(
+    expect(await screen.findByRole("option", { name: /Map/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-
-    // Bare has no map
-    expect(screen.getByRole("option", { name: /Map/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("option", { name: /Revenue/ })).not.toHaveAttribute(
-      "aria-disabled",
-    );
+    expect(screen.getAllByRole("option")).toHaveLength(1);
   });
 
   it("goes back to the game info page", async () => {
@@ -122,23 +100,22 @@ describe("app sidebar", () => {
 
     await user.click(trigger());
     await user.click(
-      within(await sidebar()).getByRole("link", { name: "Tiles" }),
+      within(await sidebar()).getByRole("link", { name: "Settings" }),
     );
-    expect(router.state.location.pathname).toBe("/elements/tiles");
+    expect(router.state.location.pathname).toBe("/settings");
   });
 
   it("marks the current page", async () => {
-    const { user } = renderApp("/elements/tiles");
+    const { user } = renderApp("/games");
     await user.click(trigger());
     const nav = await sidebar();
 
-    expect(within(nav).getByRole("link", { name: "Tiles" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
     expect(
-      within(nav).getByRole("link", { name: "Atoms" }),
-    ).not.toHaveAttribute("aria-current");
+      within(nav).getByRole("link", { name: "Load Games" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Home" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("links to the loaded game from the state", async () => {
@@ -164,7 +141,7 @@ describe("app sidebar", () => {
     expect(router.state.location.pathname).toBe("/");
   });
 
-  it("opens the first section the game has data for from Edit Game", async () => {
+  it("opens the map from Edit Game also when the game has none", async () => {
     const { user } = renderApp("/games/Bare");
     expect(await screen.findByTestId("game-Bare")).toBeInTheDocument();
 
@@ -173,7 +150,7 @@ describe("app sidebar", () => {
     await waitFor(() =>
       expect(
         within(nav).getByRole("link", { name: "Edit Game" }),
-      ).toHaveAttribute("href", "/games/Bare/tokens"),
+      ).toHaveAttribute("href", "/games/Bare/map"),
     );
   });
 
@@ -252,18 +229,11 @@ describe("shortcut keys in the sidebar", () => {
 
     for (const [name, key] of [
       ["Home", "H"],
-      ["Atoms", "A"],
-      ["Tiles", "T"],
+      ["Load Games", "L"],
     ]) {
       const link = within(panel).getByRole("link", { name });
       expect(link.querySelector("u")).toHaveTextContent(key);
     }
-    const logos = within(panel).getByRole("link", { name: "Company Logos" });
-    expect(logos.querySelector("u")).toHaveTextContent("C");
-    const positioning = within(panel)
-      .getAllByRole("link", { name: /Positioning/ })
-      .find((link) => link.getAttribute("href") === "/elements/positioning");
-    expect(positioning.querySelector("u")).toHaveTextContent("P");
     const docs = within(panel).getByRole("link", { name: "Using 18xx Maker" });
     expect(docs.querySelector("u")).toHaveTextContent("M");
   });

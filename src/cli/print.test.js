@@ -5,7 +5,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 import print from "#cli/print";
-import { UsageError, defaultConfig, loadGame, startServer } from "#cli/util";
+import { UsageError, loadGame, startServer } from "#cli/util";
 
 const mocks = await vi.hoisted(async () => {
   const { createFakeBrowser } = await import("./__fixtures__/browser.js");
@@ -66,32 +66,15 @@ afterEach(() => {
 });
 
 describe("print", () => {
-  it("prints every page of a full game to pdf, named after the title", async () => {
+  it("prints the map of a game to pdf, named after the title", async () => {
     addGame("18Full");
 
     const files = await printed("18Full", {});
 
-    const tiles = defaultConfig.tiles.layout;
-    const cards = defaultConfig.cards.layout;
-    expect(files).toEqual(
-      [
-        "18test-background.pdf",
-        `18test-cards-${cards}.pdf`,
-        "18test-charters.pdf",
-        "18test-map.pdf",
-        "18test-map-paginated.pdf",
-        "18test-market.pdf",
-        "18test-market-paginated.pdf",
-        "18test-par.pdf",
-        "18test-revenue.pdf",
-        "18test-revenue-paginated.pdf",
-        "18test-tile-manifest.pdf",
-        `18test-tiles-${tiles}.pdf`,
-        "18test-tokens.pdf",
-      ]
-        .map((file) => `18Full/${file}`)
-        .sort(),
-    );
+    expect(files).toEqual([
+      "18Full/18test-map-paginated.pdf",
+      "18Full/18test-map.pdf",
+    ]);
     expect(mocks.page.goto).toHaveBeenCalledWith(
       "http://localhost:1234/games/render:18Full/map?paginated=true",
       { waitUntil: "networkidle" },
@@ -107,77 +90,21 @@ describe("print", () => {
       "Emulation.setEmulatedMedia",
       { media: "print" },
     );
-    expect(
-      fs.readFileSync("render/18Full/pdf/18test-background.pdf", "utf-8"),
-    ).toBe("pdf");
+    expect(fs.readFileSync("render/18Full/pdf/18test-map.pdf", "utf-8")).toBe(
+      "pdf",
+    );
     expect(mocks.browser.close).toHaveBeenCalledOnce();
   });
 
-  it("skips pages the game has no data for", async () => {
+  it("prints nothing for a game without a map", async () => {
     addGame("18Empty");
-    loadGame.mockReturnValue(
-      game({
-        companies: undefined,
-        map: undefined,
-        players: undefined,
-        privates: undefined,
-        stock: { type: "1D" },
-        tiles: undefined,
-        tokens: undefined,
-        trains: undefined,
-      }),
-    );
+    loadGame.mockReturnValue(game({ map: undefined }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
 
     const files = await printed("18Empty", {});
 
-    expect(files).toEqual([
-      "18Empty/18test-background.pdf",
-      "18Empty/18test-revenue-paginated.pdf",
-      "18Empty/18test-revenue.pdf",
-    ]);
-  });
-
-  it("prints cards when a game only has players", async () => {
-    addGame("18Players");
-    loadGame.mockReturnValue(
-      game({
-        companies: undefined,
-        privates: undefined,
-        trains: undefined,
-      }),
-    );
-
-    const files = await printed("18Players", {});
-    expect(files).toContain(
-      `18Players/18test-cards-${defaultConfig.cards.layout}.pdf`,
-    );
-  });
-
-  it("uses the custom tile and card layouts", async () => {
-    addGame("18Full");
-    mocks.customConfig.tiles = { layout: "custom-tiles" };
-    mocks.customConfig.cards = { layout: "custom-cards" };
-
-    const files = await printed("18Full", {});
-    expect(files).toContain("18Full/18test-tiles-custom-tiles.pdf");
-    expect(files).toContain("18Full/18test-cards-custom-cards.pdf");
-  });
-
-  it("uses the layouts of the game's own config when allowed", async () => {
-    addGame("18Full");
-    mocks.customConfig.allowGameConfig = true;
-    loadGame.mockReturnValue(game({ config: { cards: { layout: "dtgDie" } } }));
-
-    const files = await printed("18Full", {});
-    expect(files).toContain("18Full/18test-cards-dtgDie.pdf");
-  });
-
-  it("ignores the game's own config unless allowed", async () => {
-    addGame("18Full");
-    loadGame.mockReturnValue(game({ config: { cards: { layout: "dtgDie" } } }));
-
-    const files = await printed("18Full", {});
-    expect(files).not.toContain("18Full/18test-cards-dtgDie.pdf");
+    expect(files).toEqual([]);
+    expect(process.exitCode).toBe(1);
   });
 
   it("prints every game json file with --all", async () => {
@@ -192,9 +119,9 @@ describe("print", () => {
       "18A",
       "18B",
     ]);
-    expect(files.filter((file) => file.includes("background"))).toEqual([
-      "18A/the-game-background.pdf",
-      "18B/the-game-background.pdf",
+    expect(files.filter((file) => file.endsWith("-map.pdf"))).toEqual([
+      "18A/the-game-map.pdf",
+      "18B/the-game-map.pdf",
     ]);
     expect(log).toHaveBeenCalledWith(
       expect.stringMatching(/^Games: 18., 18.$/),
@@ -237,36 +164,22 @@ describe("print", () => {
   });
 
   it("keeps going and exits 1 when some documents fail", async () => {
-    addGame("18Empty");
-    loadGame.mockReturnValue(
-      game({
-        companies: undefined,
-        map: undefined,
-        stock: undefined,
-        tiles: undefined,
-        tokens: undefined,
-        trains: undefined,
-        privates: undefined,
-        players: undefined,
-      }),
-    );
+    addGame("18Full");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.session.failOnce("Page.printToPDF", new Error("timeout"));
 
-    const files = await printed("18Empty", {});
+    const files = await printed("18Full", {});
 
-    // All three documents were tried, the first did not get written
+    // Both documents were tried, the first did not get written
     expect(
       mocks.session.send.mock.calls.filter(
         ([method]) => method === "Page.printToPDF",
       ),
-    ).toHaveLength(3);
-    expect(files).toHaveLength(2);
+    ).toHaveLength(2);
+    expect(files).toHaveLength(1);
+    expect(error).toHaveBeenCalledWith("Failed pdf/18test-map.pdf: timeout");
     expect(error).toHaveBeenCalledWith(
-      "Failed pdf/18test-background.pdf: timeout",
-    );
-    expect(error).toHaveBeenCalledWith(
-      expect.stringMatching(/1 documents failed:\npdf\/18test-background.pdf/),
+      expect.stringMatching(/1 documents failed:\npdf\/18test-map.pdf/),
     );
     expect(process.exitCode).toBe(1);
     expect(mocks.browser.close).toHaveBeenCalledOnce();

@@ -23,14 +23,10 @@ describe("docs sidebar", () => {
       "Game files": [
         "Game Pages",
         "JSON Schemas",
-        "Stock Market and Par Chart",
         "Tiles and Hexes",
-        "Private Companies",
         "Game Info and Rules",
-        "Logos",
         "Export Options",
       ],
-      "Print and play": ["Tokens", "Die Cutter"],
     };
 
     for (const [label, pages] of Object.entries(groups)) {

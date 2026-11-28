@@ -45,7 +45,7 @@ const check = (dir) => {
 test("export › cli › pdf", () => {
   const result = spawnSync(
     process.execPath,
-    [bin, "export", "18Test", "--docs", "map", "--jobs", "2", "--out", out],
+    [bin, "export", "18Test", "--jobs", "2", "--out", out],
     { cwd: out, encoding: "utf-8" },
   );
   expect(result.status, result.stderr).toBe(0);
@@ -95,11 +95,6 @@ test("export › app › pdf", async () => {
   await window.getByRole("menuitem", { name: "Export options" }).click();
 
   const panel = window.getByRole("dialog");
-  const documents = panel.getByRole("group", { name: "Documents" });
-  for (const box of await documents.getByRole("checkbox").all()) {
-    const text = await box.evaluate((el) => el.nextElementSibling.innerText);
-    await box.setChecked(text.toLowerCase() === "map");
-  }
 
   await panel.getByRole("button", { name: "Choose folder" }).click();
   await expect(panel.getByText(dir)).toBeVisible();

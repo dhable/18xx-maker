@@ -240,8 +240,6 @@
   "schema.game.turns.items.ordered": "Number the steps.",
   "schema.game.config": "The config settings of this game, applied on top of the user's config only when the user turns on the allowGameConfig setting. A partial config: only the settings to change. The printScale and allowGameConfig settings cannot be set by a game.",
   "schema.game.exports": "The options of a pdf export (maker export, and the export options of the app) for this game. They are the defaults of the game: the flags of maker export, the user's config and the choices made in the export options panel come on top of them.",
-  "schema.game.exports.docs": "Only export these pages, like --docs. All pages when left out.",
-  "schema.game.exports.layouts": "all exports a file for every layout of the cards, tiles and tokens, current only the layout of the config, like --layouts. When left out the export.allLayouts setting of the config decides.",
   "schema.game.exports.paginated": "Deprecated and ignored. The paginated pdfs of the map, market, par and revenue are always exported when the page does not fit on one page of the paper.",
   "schema.game.exports.paginated.deprecated": "Deprecated and ignored: the paginated pdfs are always exported when the page does not fit on one page.",
   "schema.game.exports.variation": "Only export this map variation (0 is the first), like --variation. All variations when left out.",

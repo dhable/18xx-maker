@@ -187,19 +187,4 @@ describe("edit panel map tab", () => {
     await user.click(box);
     expect(map()).not.toHaveProperty("title");
   });
-
-  it("is a tab of every page, selected on the map", async () => {
-    open(route, variations());
-    expect(await screen.findByRole("tab", { name: "Map" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(screen.getByRole("tab", { name: "Hex" })).toBeVisible();
-  });
-
-  it("is a tab of every page", async () => {
-    open("/games/internal:abc/tokens?edit=true", variations());
-    await screen.findByTestId("edit-panel");
-    expect(screen.getByRole("tab", { name: "Map" })).toBeVisible();
-  });
 });

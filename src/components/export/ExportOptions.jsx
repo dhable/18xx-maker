@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -20,11 +19,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
 
 import { createAlert } from "@/state";
 import { selectAssets, selectOpenExportFolder } from "@/state/selectors";
-import { exportDefaults, exportPages, planExport } from "@/util/exportPlan";
+import { exportDefaults, planExport } from "@/util/exportPlan";
 
 const Field = ({ id, label, children }) => (
   <div className="flex flex-col gap-1">
@@ -36,9 +34,6 @@ const Field = ({ id, label, children }) => (
 // The value of the variation select that is every variation
 const ALL = "all";
 
-const toggle = (list, item, on) =>
-  on ? [...list, item] : list.filter((value) => value !== item);
-
 // The options of an export of the game, and the export: the files are planned
 // here (only while the panel is open) and exported by the main process (window.api.export), which answers
 // when it is over. layers is { defaultConfig, userConfig, storedConfig }.
@@ -47,12 +42,9 @@ const ExportOptions = ({ game, layers, open, onOpenChange }) => {
   const dispatch = useDispatch();
   const reveal = useSelector(selectOpenExportFolder);
   const assets = useSelector(selectAssets);
-  const pages = exportPages(game, layers);
 
   // The options start as the game's `exports` and the defaults say
-  const [initial] = useState(() => exportDefaults(game, layers));
-  const [docs, setDocs] = useState(initial.docs);
-  const [layoutsAll, setLayoutsAll] = useState(initial.layouts === "all");
+  const [initial] = useState(() => exportDefaults(game));
   const [variation, setVariation] = useState(
     initial.variation === null ? ALL : String(initial.variation),
   );
@@ -63,31 +55,24 @@ const ExportOptions = ({ game, layers, open, onOpenChange }) => {
 
   // Back to what the game file says, what the options start as
   const reset = () => {
-    setDocs(initial.docs);
-    setLayoutsAll(initial.layouts === "all");
     setVariation(initial.variation === null ? ALL : String(initial.variation));
   };
 
   const options = () => ({
-    docs,
-    layouts: layoutsAll ? "all" : "current",
     variation: variation === ALL ? null : Number(variation),
   });
-  // How many files the choice exports, to tell when it is none
+  // How many files the choice exports, to tell when it is none (a game
+  // without a map)
   const count = useMemo(
     () =>
       open
         ? planExport(game, layers, {
-            docs,
-            layouts: layoutsAll ? "all" : "current",
             variation: variation === ALL ? null : Number(variation),
           }).jobs.length
         : null,
-    [game, layers, open, docs, layoutsAll, variation],
+    [game, layers, open, variation],
   );
-  const problem =
-    (docs.length === 0 && t("export.noDocuments")) ||
-    (count === 0 && t("export.noFiles"));
+  const problem = count === 0 && t("export.noFiles");
 
   const chooseFolder = async () => {
     const folder = await window.api.chooseExportFolder();
@@ -128,36 +113,6 @@ const ExportOptions = ({ game, layers, open, onOpenChange }) => {
         </SheetHeader>
 
         <div className="flex flex-col gap-6 py-4">
-          <fieldset className="flex flex-col gap-2">
-            <legend className="font-medium mb-1">
-              {t("export.documents")}
-            </legend>
-            {pages.map((page) => (
-              <div key={page} className="flex items-center gap-2">
-                <Checkbox
-                  id={`export-doc-${page}`}
-                  checked={docs.includes(page)}
-                  disabled={running}
-                  onCheckedChange={(on) =>
-                    setDocs(toggle(docs, page, on === true))
-                  }
-                />
-                <Label htmlFor={`export-doc-${page}`}>
-                  {t(`game.nav.${page}`)}
-                </Label>
-              </div>
-            ))}
-            <div className="flex items-center gap-2 mt-2">
-              <Switch
-                id="export-layouts"
-                checked={layoutsAll}
-                disabled={running}
-                onCheckedChange={setLayoutsAll}
-              />
-              <Label htmlFor="export-layouts">{t("export.allLayouts")}</Label>
-            </div>
-          </fieldset>
-
           {variations && (
             <Field id="export-variation" label={t("export.variation")}>
               <Select

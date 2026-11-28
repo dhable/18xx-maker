@@ -1,33 +1,23 @@
 import {
-  Atom,
   BookOpenText,
-  ChartNoAxesCombined,
   CircleHelp,
-  Coins,
   Crosshair,
-  Cylinder,
   FilePlus,
   FileStack,
   FolderOpen,
-  HandCoins,
   Hexagon,
   House,
   ImagePlus,
   Info,
-  Layers,
   LayoutDashboard,
   MonitorDown,
-  MousePointerClick,
   Palette,
-  Scissors,
   ScrollText,
   Settings2,
-  Shield,
   SlidersHorizontal,
   SquareDashed,
   SquareTerminal,
   SwatchBook,
-  TrainFront,
   TrainTrack,
 } from "lucide-react";
 
@@ -50,35 +40,6 @@ export const mainMenu = [
         icon: TrainTrack,
         game: true,
         shortcut: "g",
-      },
-    ],
-  },
-  {
-    label: "nav.elements",
-    items: [
-      {
-        icon: Atom,
-        label: "elements.atoms.title",
-        shortcut: "a",
-        to: "/elements",
-      },
-      {
-        icon: Hexagon,
-        label: "elements.tiles.title",
-        shortcut: "t",
-        to: "/elements/tiles",
-      },
-      {
-        icon: Shield,
-        label: "elements.logos.title",
-        shortcut: "c",
-        to: "/elements/logos",
-      },
-      {
-        icon: Crosshair,
-        shortcut: "p",
-        label: "elements.positioning.title",
-        to: "/elements/positioning",
       },
     ],
   },
@@ -157,29 +118,9 @@ export const mainMenu = [
         to: "/docs/games/borders",
       },
       {
-        icon: Coins,
-        label: "docs.games.types.title",
-        to: "/docs/games/types",
-      },
-      {
-        icon: ChartNoAxesCombined,
-        label: "docs.games.market.title",
-        to: "/docs/games/market",
-      },
-      {
         icon: Hexagon,
         label: "docs.games.tiles.title",
         to: "/docs/games/tiles",
-      },
-      {
-        icon: MousePointerClick,
-        label: "docs.games.hexEditor.title",
-        to: "/docs/games/hex-editor",
-      },
-      {
-        icon: HandCoins,
-        label: "docs.games.privates.title",
-        to: "/docs/games/privates",
       },
       {
         icon: BookOpenText,
@@ -187,24 +128,9 @@ export const mainMenu = [
         to: "/docs/games/game-info",
       },
       {
-        icon: TrainFront,
-        label: "docs.games.trains.title",
-        to: "/docs/games/trains",
-      },
-      {
-        icon: Shield,
-        label: "docs.games.logos.title",
-        to: "/docs/games/logos",
-      },
-      {
         icon: ImagePlus,
         label: "docs.games.images.title",
         to: "/docs/games/images",
-      },
-      {
-        icon: Layers,
-        label: "docs.games.overrides.title",
-        to: "/docs/games/overrides",
       },
       {
         icon: Crosshair,
@@ -215,21 +141,6 @@ export const mainMenu = [
         icon: Settings2,
         label: "docs.games.exports.title",
         to: "/docs/games/exports",
-      },
-    ],
-  },
-  {
-    label: "nav.docsPnp",
-    items: [
-      {
-        icon: Cylinder,
-        label: "docs.pnp.tokens.title",
-        to: "/docs/pnp/tokens",
-      },
-      {
-        icon: Scissors,
-        label: "docs.pnp.die.title",
-        to: "/docs/pnp/die",
       },
     ],
   },

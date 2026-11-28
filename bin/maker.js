@@ -31,13 +31,8 @@ program
 // flag overrides: they have no default here, see resolveExportOptions.
 program
   .command("export")
-  .description("export the PDF files of a game")
+  .description("export the PDF files of the map of a game")
   .argument("[game]", "the id of a bundled game or the path of a game file")
-  .option("--docs <pages>", "only these pages: map,tiles,cards,...")
-  .option(
-    "--layouts <layouts>",
-    "all: a file for every layout of a sheet, or current",
-  )
   .option(
     "--variation <n>",
     "only this map variation, or all for every one (0 is the first)",
@@ -54,7 +49,7 @@ program
   .option("-d, --debug", "start the static server and then quit")
   .addHelpText(
     "after",
-    '\nEvery option but --config, --assets, --out, --jobs, --all and --debug can also be set in the\n`exports` field of the game file, which is what they are when you do not give\nthem. What you give here wins over the game file: --layouts current turns off\n"layouts": "all".',
+    "\n--variation can also be set in the `exports` field of the game file, which is\nwhat it is when you do not give it. What you give here wins over the game\nfile: --variation all exports every variation.",
   )
   .action(exportCommand);
 

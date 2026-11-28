@@ -7,7 +7,7 @@ which page or file each one feeds. Fields that only change how something looks
 are not repeated here. The fonts of a whole game are set in one place with the
 `fonts` setting of the [config](/docs/config), which the font fields here
 still override. Phases and trains are in
-[Phases and Trains](/docs/games/trains).
+Phases and Trains.
 
 ## Info
 
@@ -46,7 +46,7 @@ required, and the others are the numbers for that count:
 
 - **`number`** is the number of players. The Info page shows the first and last
   entry as the range of players, and a private with `minPlayers` or
-  `maxPlayers` (see [Private Companies](/docs/games/privates)) compares itself
+  `maxPlayers` (see Private Companies) compares itself
   with that range.
 - **`bank`** is the money in the bank, a number or `"∞"`.
 - **`capital`** is the starting capital of each player, a number or a text.
@@ -90,12 +90,12 @@ not take:
 Each one is a token: a `label`, a `color` and the other fields of a
 [token](https://18xx-maker.com/schemas/game.schema.json), such as `icon`. The
 round tracker is drawn on the map, where `map.roundTracker` says, and on the
-stock market, see [Stock Market](/docs/games/market). The number of rounds is
+stock market, see Stock Market. The number of rounds is
 also in the statistics of the Info page.
 
 ## Phases
 
-`phases` is described in [Phases and Trains](/docs/games/trains). Three of its
+`phases` is described in Phases and Trains. Three of its
 fields put a sentence in the notes of the phase on the phase chart of the
 charters:
 
@@ -126,8 +126,8 @@ group when you pick one in the editor), a `shape` (`circle`, `diamond`,
 and `borderColor`, and a `text` with its `textColor`. Without a `color` the mark
 is an outline only, and the text color defaults to one that contrasts with the
 `color`. The `groups` list is edited as JSON only. Which share is the
-president's share is set with `president` on the share, see [Share and Token
-Types](/docs/games/types#the-presidents-share):
+president's share is set with `president` on the share, see Share and Token
+Types:
 
 ```json
 {

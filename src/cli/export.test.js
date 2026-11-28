@@ -8,7 +8,6 @@ import {
   createCapture,
   createFileSink,
   exportGame,
-  loadExportData,
   loadGameConfig,
   reportFailures,
   withBrowser,
@@ -28,16 +27,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   process.exitCode = undefined;
   fs.rmSync(tmp, { recursive: true, force: true });
-});
-
-describe("loadExportData", () => {
-  it("loads what the app gets from the bundler", () => {
-    const data = loadExportData();
-
-    expect(data.layouts.cards).toContain("miniEuroDie");
-    expect(data.layouts.tiles).toContain("die");
-    expect(data.layouts.tokens.length).toBeGreaterThan(1);
-  });
 });
 
 describe("loadGameConfig", () => {

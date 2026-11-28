@@ -88,7 +88,7 @@ accepted as aliases: `cyan` (`lightBlue`), `grey` (`gray`), `lightGreen`
 (`brightGreen`), `navy` (`navyBlue`) and `purple` (`violet`).
 
 What a charter prints as the name of a company is a separate setting, see
-[company aliases](/docs/games/types).
+company aliases.
 
 ## Colors in a game file
 

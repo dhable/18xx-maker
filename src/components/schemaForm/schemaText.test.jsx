@@ -7,7 +7,7 @@ import {
 
 import en from "@/locales/schema.en.json";
 
-const layouts = "schema.game.exports.layouts";
+const layouts = "schema.game.exports.variation";
 
 const Text = ({ value }) => <p>{useSchemaText()(value)}</p>;
 

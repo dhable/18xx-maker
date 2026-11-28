@@ -635,7 +635,7 @@ describe("export button", () => {
     },
   );
 
-  it("exports every page of the game as pdfs", async () => {
+  it("exports the map of the game as pdfs", async () => {
     const { user } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
 
@@ -649,50 +649,8 @@ describe("export button", () => {
     expect(api.export).toHaveBeenCalledTimes(1);
     expect(requested().single).toBeUndefined();
     expect(exported(requested())).toEqual({
-      background: "pdf/18test-background.pdf",
-      revenue: "pdf/18test-revenue.pdf",
-      "revenue?paginated=true": "pdf/18test-revenue-paginated.pdf",
-      cards: "pdf/18test-cards.pdf",
-      tokens: "pdf/18test-tokens.pdf",
-      charters: "pdf/18test-charters.pdf",
       map: "pdf/18test-map.pdf",
       "map?paginated=true": "pdf/18test-map-paginated.pdf",
-      market: "pdf/18test-market.pdf",
-      "market?paginated=true": "pdf/18test-market-paginated.pdf",
-      par: "pdf/18test-par.pdf",
-      "tile-manifest": "pdf/18test-tile-manifest.pdf",
-      tiles: "pdf/18test-tiles.pdf",
-    });
-  });
-
-  it("exports every layout when all layouts is configured", async () => {
-    const { user } = renderApp("/games/18Test/map", {
-      config: { export: { allLayouts: true } },
-    });
-    await screen.findByTestId("game-18Test-map");
-
-    await openExport(user);
-    await user.click(
-      await screen.findByRole("menuitem", {
-        name: "Export game as pdf documents",
-      }),
-    );
-
-    const items = exported(requested());
-    expect(items).not.toHaveProperty("cards");
-    expect(items).not.toHaveProperty("tokens");
-    expect(items).not.toHaveProperty("tiles");
-    expect(items).toMatchObject({
-      "cards?config.cards.layout=free": "pdf/18test-cards-free.pdf",
-      "cards?config.cards.layout=miniEuroDie":
-        "pdf/18test-cards-miniEuroDie.pdf",
-      "cards?config.cards.layout=dtgDie": "pdf/18test-cards-dtgDie.pdf",
-      "tokens?config.tokens.layout=free": "pdf/18test-tokens-free.pdf",
-      "tokens?config.tokens.layout=gsp": "pdf/18test-tokens-gsp.pdf",
-      "tiles?config.tiles.layout=offset": "pdf/18test-tiles-offset.pdf",
-      "tiles?config.tiles.layout=individual": "pdf/18test-tiles-individual.pdf",
-      "tiles?config.tiles.layout=die": "pdf/18test-tiles-die.pdf",
-      "tiles?config.tiles.layout=smallDie": "pdf/18test-tiles-smallDie.pdf",
     });
   });
 
@@ -724,13 +682,12 @@ describe("export button", () => {
     expect(pdfs).not.toHaveProperty("map?variation=2");
     // The windows that capture it show the game as the render page, by id
     expect(requested().id).toBe("abc");
-    expect(requested().jobs[0].doc.route).toBe("/games/render:abc/background");
+    expect(requested().jobs[0].doc.route).toBe("/games/render:abc/map");
   });
 
-  it("skips the components a game does not have", async () => {
-    // Bare has tiles and tokens but no map, companies, stock or trains
-    const { user } = renderApp("/games/Bare/tiles");
-    await screen.findByTestId("game-Bare-tiles");
+  it("has no export menu entry with files for a game without a map", async () => {
+    const { user } = renderApp("/games/Bare");
+    await screen.findByTestId("game-Bare");
 
     await openExport(user);
     await user.click(
@@ -738,17 +695,8 @@ describe("export button", () => {
         name: "Export game as pdf documents",
       }),
     );
-    expect(Object.keys(exported(requested())).sort()).toEqual(
-      // No cards either, the shared list checks the game has some
-      [
-        "background",
-        "revenue",
-        "revenue?paginated=true",
-        "tile-manifest",
-        "tiles",
-        "tokens",
-      ].sort(),
-    );
+    await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
+    expect(requested().jobs).toEqual([]);
   });
 });
 
@@ -841,17 +789,12 @@ describe("electron menu commands", () => {
     expect(router.state.location.pathname).toBe("/games/18Test");
   });
 
-  it("goes to the sections of the game and cycles them", async () => {
-    const { router } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
+  it("goes to the map of the game", async () => {
+    const { router } = renderApp("/games/18Test");
+    await screen.findByTestId("game-18Test");
 
-    await menu("4");
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
-
-    await menu("]");
-    expect(router.state.location.pathname).toBe("/games/18Test/cards");
-    await menu("[");
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
+    await menu("1");
+    expect(router.state.location.pathname).toBe("/games/18Test/map");
   });
 
   it("opens the JSON editor and toggles the config panel of a game", async () => {

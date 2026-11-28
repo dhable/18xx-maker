@@ -1,18 +1,4 @@
 {
-  "exports": {
-    "docs": [
-      "background",
-      "cards",
-      "charters",
-      "map",
-      "market",
-      "par",
-      "revenue",
-      "tile-manifest",
-      "tiles",
-      "tokens"
-    ]
-  },
   "info": {
     "title": "18Test",
     "subtitle": "18xx-Maker Test File",

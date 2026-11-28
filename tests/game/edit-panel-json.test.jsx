@@ -195,16 +195,6 @@ describe("json editor", () => {
       expect(router.state.location.search).toBe(json);
     });
 
-    it("goes to the first section the game has", async () => {
-      const { user, router } = open("/", undefined, games["18Test"], {
-        map: undefined,
-      });
-      await user.keyboard("j");
-      await view();
-      expect(router.state.location.pathname).toBe(`${base}/market`);
-      expect(router.state.location.search).toBe(json);
-    });
-
     it("does nothing on home while a dialog is open", async () => {
       const { user, router } = open("/");
       await user.keyboard("?");
@@ -874,20 +864,6 @@ describe("json editor", () => {
     open(route, undefined, games["18Test"], { map: 5 });
     await screen.findByTestId("route-error");
     expect(screen.queryByTestId("render-error")).not.toBeInTheDocument();
-  });
-
-  it("draws the page again when the page changes", async () => {
-    allowConsole(/./);
-    const { router } = open(jsonRoute, undefined, games["18Test"], { map: 5 });
-    await screen.findByTestId("render-error");
-
-    await act(async () => {
-      await router.navigate("/games/internal:abc/tokens?edit=true");
-    });
-    await waitFor(() =>
-      expect(screen.queryByTestId("render-error")).not.toBeInTheDocument(),
-    );
-    expect(screen.getByTestId("game-internal:abc-tokens")).toBeInTheDocument();
   });
 
   it("works under StrictMode", async () => {

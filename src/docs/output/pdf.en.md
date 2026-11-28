@@ -134,7 +134,7 @@ bigger scale.
 ## Double-sided Cards
 
 Train cards can have a back: give a train a `back` in the game file (see the
-[train fields](/docs/games/trains#train-fields)) and set `duplex` in the _Cards_
+train fields) and set `duplex` in the _Cards_
 part of the config. `off` (the default) prints no backs, `long` prints a page of
 backs after every page of fronts, and `separate` prints all the fronts and then
 all the backs in the same order, unmirrored on their own sheets, for cutting

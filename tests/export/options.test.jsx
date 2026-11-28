@@ -2,7 +2,6 @@ import { screen, waitFor, within } from "@testing-library/react";
 import axe from "axe-core";
 import { page } from "vitest/browser";
 
-import { DOCS } from "@/export/select.js";
 import { selectLatestAlert } from "@/state";
 
 import { renderApp } from "@tests/support/helpers.jsx";
@@ -70,7 +69,6 @@ const openOptions = async (route = "/games/18Test/map", options) => {
   return { ...view, panel };
 };
 
-const checkbox = (panel, name) => within(panel).getByRole("checkbox", { name });
 const exportButton = (panel) =>
   within(panel).getByRole("button", { name: /^Export(ing)?$/ });
 
@@ -104,7 +102,7 @@ describe("open the export folder setting", () => {
 });
 
 describe("export options", () => {
-  it("opens from the export menu with the documents and options", async () => {
+  it("opens from the export menu with the options", async () => {
     const { user } = renderApp("/games/18Test/map");
     await screen.findByTestId("game-18Test-map");
     await user.click(await screen.findByRole("button", { name: "Export" }));
@@ -117,17 +115,8 @@ describe("export options", () => {
     expect(
       within(panel).queryByRole("group", { name: "Formats" }),
     ).not.toBeInTheDocument();
-    // Every page of the game is chosen
-    const documents = within(
-      within(panel).getByRole("group", { name: "Documents" }),
-    ).getAllByRole("checkbox");
-    expect(documents.length).toBeGreaterThan(5);
-    expect(documents.map((box) => box.id).sort()).toEqual(
-      DOCS.map((page) => `export-doc-${page}`).sort(),
-    );
-    expect(
-      documents.every((box) => box.getAttribute("aria-checked") === "true"),
-    ).toBe(true);
+    // The map is the only page, there are no documents to choose
+    expect(within(panel).queryAllByRole("checkbox")).toEqual([]);
     expect(
       within(panel).getByText("A folder is asked for when you export"),
     ).toBeInTheDocument();
@@ -151,7 +140,6 @@ describe("export options", () => {
 
   it("exports the chosen files with the chosen options", async () => {
     const { user, panel } = await openOptions();
-    await user.click(checkbox(panel, "Cards"));
     await user.click(
       within(panel).getByRole("button", { name: "Choose folder" }),
     );
@@ -172,69 +160,17 @@ describe("export options", () => {
     expect([...formats]).toEqual(["pdf"]);
     const names = request.jobs.map(({ path }) => path);
     expect(names).toContain("pdf/18test-map.pdf");
-    // A paginated pdf of what does not fit on one page, and no cards
-    expect(names).toContain("pdf/18test-map-paginated.pdf");
-    expect(names).not.toContain("pdf/18test-par-paginated.pdf");
-    expect(names.some((name) => name.includes("card"))).toBe(false);
+    // A paginated pdf of the map, which does not fit on one page
+    expect(names).toEqual([
+      "pdf/18test-map.pdf",
+      "pdf/18test-map-paginated.pdf",
+    ]);
     // The panel closes when the export is over
     await waitFor(() =>
       expect(
         screen.queryByRole("dialog", { name: "Export 18Test" }),
       ).not.toBeInTheDocument(),
     );
-  });
-
-  it("asks for a document", async () => {
-    const { user, panel } = await openOptions();
-    const documents = within(
-      within(panel).getByRole("group", { name: "Documents" }),
-    ).getAllByRole("checkbox");
-    for (const box of documents) await user.click(box);
-
-    expect(
-      within(panel).getByText("Choose at least one document"),
-    ).toBeVisible();
-    expect(exportButton(panel)).toBeDisabled();
-  });
-
-  it("exports every layout when asked", async () => {
-    const { user, panel } = await openOptions();
-    const layouts = within(panel).getByRole("switch", {
-      name: "Every layout of a sheet",
-    });
-    expect(layouts).not.toBeChecked();
-    await user.click(layouts);
-    await user.click(exportButton(panel));
-
-    await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
-    expect(requested().jobs.map(({ path }) => path)).toContain(
-      "pdf/18test-cards-free.pdf",
-    );
-  });
-
-  it("starts with every layout when the config exports them", async () => {
-    const { panel } = await openOptions(undefined, {
-      config: { export: { allLayouts: true } },
-    });
-
-    expect(
-      within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
-    ).toBeChecked();
-  });
-
-  it("exports the current layout when every layout is turned off", async () => {
-    const { user, panel } = await openOptions(undefined, {
-      config: { export: { allLayouts: true } },
-    });
-    await user.click(
-      within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
-    );
-    await user.click(exportButton(panel));
-
-    await waitFor(() => expect(api.export).toHaveBeenCalledTimes(1));
-    const names = requested().jobs.map(({ path }) => path);
-    expect(names).toContain("pdf/18test-cards.pdf");
-    expect(names).not.toContain("pdf/18test-cards-free.pdf");
   });
 
   it("shows the export in progress, and cancels it", async () => {
@@ -247,7 +183,9 @@ describe("export options", () => {
     expect(
       await within(panel).findByRole("button", { name: "Exporting" }),
     ).toBeDisabled();
-    expect(checkbox(panel, "Map")).toBeDisabled();
+    expect(
+      within(panel).getByRole("button", { name: "Choose folder" }),
+    ).toBeDisabled();
     await user.click(
       within(panel).getByRole("button", { name: "Cancel export" }),
     );
@@ -322,16 +260,12 @@ describe("export options", () => {
         if (!panel.contains(activeElement)) break;
         order.push(activeElement.id || activeElement.textContent);
       }
-      expect(order.slice(0, 2)).toEqual([
-        "export-doc-background",
-        "export-doc-cards",
-      ]);
       expect(order).toContain("Choose folder");
 
-      // Space toggles the focused checkbox
-      checkbox(panel, "Map").focus();
-      await user.keyboard(" ");
-      expect(checkbox(panel, "Map")).not.toBeChecked();
+      // Enter on the focused button chooses the folder
+      within(panel).getByRole("button", { name: "Choose folder" }).focus();
+      await user.keyboard("{Enter}");
+      expect(api.chooseExportFolder).toHaveBeenCalledTimes(1);
     });
 
     it("has every control labelled and no serious violations", async () => {

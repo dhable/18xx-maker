@@ -8,16 +8,10 @@ import MarketRoundTracker from "@/components/market/MarketRoundTracker";
 import Movement from "@/components/market/Movement";
 import Par from "@/components/market/Par";
 import ParCell from "@/components/market/ParCell";
-import Revenue from "@/components/market/Revenue";
 
 import { useConfig, useGame } from "@/hooks";
 import { SizedSvg } from "@/stories/frames";
-import {
-  getMarketData,
-  getMovementData,
-  getParData,
-  getRevenueData,
-} from "@/util/market";
+import { getMarketData, getMovementData, getParData } from "@/util/market";
 
 const empty = (v) => v === undefined || v === null || v === "";
 
@@ -144,19 +138,6 @@ export const ParStory = ({ title, ...par }) => {
   return (
     <SizedSvg width={data.totalWidth} height={data.totalHeight}>
       <Par data={data} title={title} />
-    </SizedSvg>
-  );
-};
-
-// The revenue chart of a game
-export const RevenueStory = (revenue) => {
-  const { config } = useConfig();
-  const game = useGame();
-  const data = getRevenueData(revenue, config);
-
-  return (
-    <SizedSvg width={data.totalWidth} height={data.totalHeight}>
-      <Revenue data={data} config={config} game={game} />
     </SizedSvg>
   );
 };

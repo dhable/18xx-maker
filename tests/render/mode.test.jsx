@@ -30,31 +30,17 @@ beforeEach(() => {
 
 describe("render mode page", () => {
   it("is ready when the given game is shown", async () => {
-    renderApp("/games/render:18Test/background");
+    renderApp("/games/render:18Test/map");
 
     await waitFor(() => expect(renderState()).toBe("ready"));
     expect(
-      await screen.findByTestId("game-render:18Test-background"),
+      await screen.findByTestId("game-render:18Test-map"),
     ).toBeInTheDocument();
-  });
-
-  it("is ready after the text of the background is measured", async () => {
-    renderApp("/games/render:18Test/background");
-    await waitFor(() => expect(renderState()).toBe("ready"));
-
-    // eslint-disable-next-line testing-library/no-node-access
-    const count = () => document.querySelectorAll("text").length;
-    const ready = count();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-
-    // The text is repeated over the page as often as its measure says
-    expect(ready).toBeGreaterThan(2);
-    expect(count()).toBe(ready);
   });
 
   // The exports only switch to print media once the page is ready, and capture
   // the element right away: the pan and zoom editor would be the window's size
-  it.each(["map", "market"])(
+  it.each(["map"])(
     "shows the %s at its physical size, not in the editor",
     async (page) => {
       renderApp(`/games/render:18Test/${page}`);

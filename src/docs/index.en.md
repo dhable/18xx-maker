@@ -106,7 +106,7 @@ To check a game file for mistakes before loading it, run `pnpm maker validate
 my-game.json` (see [Files](/docs/files)).
 
 Learning what is available in the JSON file is a tricky process. Please make use
-of the [elements](/elements) page to see most things that can be done on a tile
+of the elements page to see most things that can be done on a tile
 or map hex. The second best resource right now is asking in the
 [discord](https://discord.gg/gcYvAjYYfw).
 

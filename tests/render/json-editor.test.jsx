@@ -22,15 +22,6 @@ vi.mock("@/util/renderInput", async () => {
 });
 
 describe("render mode and the json editor", () => {
-  it("j does nothing", async () => {
-    const { user, router } = renderApp("/games/render:18Test/tokens");
-    await screen.findByTestId("game-render:18Test-tokens");
-    await user.keyboard("j");
-    expect(router.state.location.search).toBe("");
-    expect(screen.queryByTestId("edit-panel")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("json-editor")).not.toBeInTheDocument();
-  });
-
   it("does not catch a page that cannot draw", async () => {
     allowConsole(/./);
     renderApp("/games/render:18Test/map?edit=true");

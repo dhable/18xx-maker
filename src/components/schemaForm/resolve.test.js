@@ -1102,10 +1102,6 @@ describe("the kinds of a record, a list of texts and a list of choices", () => {
         schema,
       ),
     ).toBe("json");
-    const formats = resolveAllOf(schema.properties.exports, schema).properties;
-    expect(kindOf(resolveAllOf(formats.docs, schema), "docs", schema)).toBe(
-      "enumList",
-    );
   });
 
   it("follows a $ref before it reads the kind", () => {
@@ -1546,13 +1542,11 @@ describe("the output tab", () => {
     };
     OUTPUT_KEYS.forEach((key) => walk(schema.properties[key], [key]));
     expect(unexpected).toEqual([]);
-    const docs = schema.properties.exports.properties.docs;
-    expect(kindOf(docs, "docs", schema, ["exports"])).toBe("enumList");
   });
 
   it("hides only the deprecated exports.paginated", () => {
     expect(isHidden(["exports", "paginated"])).toBe(true);
-    expect(isHidden(["exports", "docs"])).toBe(false);
+    expect(isHidden(["exports", "variation"])).toBe(false);
     expect(isHidden(["paginated"])).toBe(false);
   });
 

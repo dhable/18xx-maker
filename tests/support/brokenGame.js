@@ -2,10 +2,16 @@
 // of a field, a value of the wrong type, a value that is not allowed, a
 // missing required field and a deprecated field.
 export const brokenGame = () => ({
-  info: { title: "Broken", subtitle: "s", designer: "d", publisher: "p" },
+  info: {
+    title: "Broken",
+    subtitle: "s",
+    designer: "d",
+    publisher: "p",
+    orientation: "diagonal",
+  },
   meta: { id: "Broken", type: "bundled", slug: "Broken" },
   stock: { marekt: 10 },
-  exports: { paginated: true, variation: "1", layouts: "some" },
+  exports: { paginated: true, variation: "1" },
   companies: [{ name: "No abbrev" }],
 });
 

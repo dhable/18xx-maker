@@ -176,27 +176,6 @@ describe("edit panel", () => {
     await user.keyboard("c");
     await screen.findByRole("heading", { name: "Configuration" });
   });
-
-  it("[ and ] change the tab, a number goes to a section and keeps the panel", async () => {
-    const { user, router } = open(route);
-    await screen.findByTestId("game-internal:abc-map");
-    await user.keyboard("e");
-    await panel();
-
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe(
-        "?edit=true&editSection=players",
-      ),
-    );
-    expect(router.state.location.pathname).toBe(route);
-    expect(screen.getByTestId("edit-panel")).toBeInTheDocument();
-
-    await user.keyboard("2");
-    await waitFor(() => expect(router.state.location.pathname).not.toBe(route));
-    expect(router.state.location.search).toBe("?edit=true&editSection=players");
-    expect(screen.getByTestId("edit-panel")).toBeInTheDocument();
-  });
 });
 
 describe("edit panel fields", () => {
@@ -461,64 +440,6 @@ describe("edit panel tabs", () => {
     expect(await field("Title")).toBeVisible();
   });
 
-  it("moves between tabs with the arrow keys, Home and End", async () => {
-    const { user, router } = open(`${route}?edit=true`);
-    const info = await screen.findByRole("tab", { name: "Game" });
-    const tabs = screen.getAllByRole("tab");
-    const last = tabs[tabs.length - 1];
-    expect(tabs[0]).toBe(info);
-    info.focus();
-
-    // Right goes through every tab in order
-    for (const tab of tabs.slice(1)) {
-      await user.keyboard("{ArrowRight}");
-      expect(tab).toHaveFocus();
-      expect(tab).toHaveAttribute("aria-selected", "true");
-    }
-    expect(router.state.location.search).toContain("editSection=");
-    await user.keyboard("{ArrowRight}");
-    expect(info).toHaveFocus();
-    await user.keyboard("{ArrowLeft}");
-    expect(last).toHaveFocus();
-    await user.keyboard("{Home}");
-    expect(info).toHaveFocus();
-    await user.keyboard("{End}");
-    expect(last).toHaveFocus();
-  });
-
-  it("[ and ] cycle the tabs and wrap, but not while typing", async () => {
-    const { user, router } = open(`${route}?edit=true`);
-    await screen.findByRole("tab", { name: "Game" });
-    const tabs = screen.getAllByRole("tab");
-    const selected = () =>
-      screen
-        .getAllByRole("tab")
-        .findIndex((tab) => tab.getAttribute("aria-selected") === "true");
-    expect(selected()).toBe(0);
-
-    for (let i = 1; i < tabs.length; i++) {
-      await user.keyboard("]");
-      await waitFor(() => expect(selected()).toBe(i));
-    }
-    await user.keyboard("]");
-    await waitFor(() => expect(selected()).toBe(0));
-    expect(router.state.location.search).toBe("?edit=true");
-    // A literal [ is typed as [[
-    await user.keyboard("[[");
-    await waitFor(() => expect(selected()).toBe(tabs.length - 1));
-    await user.keyboard("[[");
-    await waitFor(() => expect(selected()).toBe(tabs.length - 2));
-
-    await user.click(screen.getByRole("tab", { name: "Trains" }));
-    expect(router.state.location.search).toBe("?edit=true&editSection=trains");
-    await user.click(
-      (await screen.findAllByRole("textbox", { name: "Name" }))[0],
-    );
-    await user.keyboard("[[]");
-    expect(router.state.location.search).toBe("?edit=true&editSection=trains");
-    expect(router.state.location.pathname).toBe(route);
-  });
-
   it("groups the chips under the group names", async () => {
     open(`${route}?edit=true`);
     await screen.findByRole("tab", { name: "Game" });
@@ -590,44 +511,6 @@ describe("edit panel tabs", () => {
     await screen.findByTestId("json-editor");
     await user.click(await screen.findByRole("button", { name: "Forms" }));
     expect(router.state.location.search).not.toContain("lines");
-  });
-
-  it("[ and ] from the JSON editor go to the last form and cycle the forms only", async () => {
-    const { user, router } = open(trainsRoute);
-    await screen.findByRole("tab", { name: "Trains" });
-    await user.click(screen.getByRole("button", { name: "JSON" }));
-    await screen.findByTestId("json-editor");
-    // The focus is not in the editor, so the key is a shortcut
-    await user.click(document.body);
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe(
-        "?edit=true&editSection=trains",
-      ),
-    );
-    await user.keyboard("]");
-    // The Tiles tab belongs to the tiles page: the key goes there
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?edit=true&editSection=tiles"),
-    );
-    expect(router.state.location.pathname).toMatch(/\/tiles$/);
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe(
-        "?edit=true&editSection=images",
-      ),
-    );
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?edit=true&editSection=map"),
-    );
-    expect(router.state.location.pathname).toMatch(/\/map$/);
-    // Wrapping never lands on JSON
-    await user.click(screen.getByRole("tab", { name: "Config" }));
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?edit=true"),
-    );
   });
 
   it("Forms from a JSON deep link goes to the first form", async () => {

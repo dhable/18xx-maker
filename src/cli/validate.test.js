@@ -468,13 +468,7 @@ describe("validate", () => {
       );
 
     it("accepts every option", () => {
-      const { code } = run(
-        withExports({
-          docs: ["map", "tile-manifest"],
-          layouts: "current",
-          variation: 0,
-        }),
-      );
+      const { code } = run(withExports({ variation: 0 }));
       expect(code).toBe(0);
     });
 
@@ -490,8 +484,8 @@ describe("validate", () => {
       [{ formats: ["pdf"] }, "#/exports", /formats/i],
       [{ png: { dpi: 300 } }, "#/exports", /png/i],
       [{ b18: { version: "1.0" } }, "#/exports", /b18/i],
-      [{ docs: ["nothing"] }, "#/exports/docs/0", /one of/i],
-      [{ layouts: "some" }, "#/exports/layouts", /one of/i],
+      [{ docs: ["map"] }, "#/exports", /docs/i],
+      [{ layouts: "all" }, "#/exports", /layouts/i],
       [{ variation: -1 }, "#/exports/variation", /should be 0 at minimum/],
       [{ pdf: {} }, "#/exports", /pdf/i],
       [{ paginated: "yes" }, "#/exports/paginated", /boolean/i],

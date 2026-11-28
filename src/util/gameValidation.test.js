@@ -118,6 +118,12 @@ describe("gameValidation", () => {
     expect(issues).toEqual([
       {
         severity: "error",
+        code: "enum",
+        pointer: "info.orientation",
+        params: { value: '"diagonal"', values: "horizontal, vertical" },
+      },
+      {
+        severity: "error",
         code: "unknown-field-suggest",
         pointer: "stock.marekt",
         params: { field: "marekt", suggestion: "market" },
@@ -127,12 +133,6 @@ describe("gameValidation", () => {
         code: "type",
         pointer: "exports.variation",
         params: { expected: "integer", found: "string", value: '"1"' },
-      },
-      {
-        severity: "error",
-        code: "enum",
-        pointer: "exports.layouts",
-        params: { value: '"some"', values: "all, current" },
       },
       {
         severity: "error",

@@ -2,27 +2,18 @@
 // highest:
 //   1. the built in defaults (and the defaults of the caller, see below)
 //   2. the `exports` field of the game file
-//   3. what the user chose: flags of maker export, the user's config, the
-//      choices in the export options panel
+//   3. what the user chose: flags of maker export, the choices in the export
+//      options panel
 // The CLI and the app both resolve with this, so they agree. Every export is
-// a PDF.
+// a pdf of the map.
 // Plain JS: no Node APIs, no DOM.
-import { DOCS } from "./select.js";
 
-export const LAYOUTS = ["all", "current"];
-
-// What an export does when nothing says otherwise. Not set: docs (every
-// page), layouts (the export.allLayouts setting of the config) and variation
-// (every one).
+// What an export does when nothing says otherwise. Not set: variation (every
+// one).
 export const DEFAULTS = {};
 
-const isList = (value, valid) =>
-  Array.isArray(value) &&
-  value.length > 0 &&
-  value.every((item) => valid.includes(item));
-
 // The valid options of a layer, in the shape of the `exports` field:
-//   { docs, layouts, variation }
+//   { variation }
 // What is left out, undefined or not valid is not in the result. The schema
 // of the game rejects invalid options of a game file; a game that the app
 // loaded was not checked, so its mistakes are skipped here instead of failing
@@ -30,8 +21,6 @@ const isList = (value, valid) =>
 export const cleanOptions = (layer) => {
   const given = layer && typeof layer === "object" ? layer : {};
   const out = {};
-  if (isList(given.docs, DOCS)) out.docs = [...new Set(given.docs)];
-  if (LAYOUTS.includes(given.layouts)) out.layouts = given.layouts;
   // null is a choice of every variation, that wins over the variation of a
   // game (resolveExportOptions turns it back into no variation)
   if (given.variation === null) out.variation = null;
@@ -46,20 +35,11 @@ export const cleanOptions = (layer) => {
 //   user      what the user chose, same shape (a `variation` of null is
 //             every variation, also when the game has one)
 //   defaults  the defaults of the caller, on top of DEFAULTS
-// Returns every option that is set: { docs, layouts, variation }
+// Returns every option that is set: { variation }
 export const resolveExportOptions = ({ game, user, defaults } = {}) => {
   const options = [defaults, game, user]
     .map(cleanOptions)
     .reduce((low, high) => ({ ...low, ...high }), { ...DEFAULTS });
   if (options.variation === null) delete options.variation;
   return options;
-};
-
-// The layouts option a config of the user has: its export.allLayouts setting,
-// undefined when it has none. Pass only the user's own layers (user config,
-// stored config), not the defaults, so that only a choice of the user is on
-// top of the `exports` of a game.
-export const layoutsOfConfig = (config) => {
-  const chosen = config?.export?.allLayouts;
-  return typeof chosen === "boolean" ? (chosen ? "all" : "current") : undefined;
 };

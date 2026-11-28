@@ -46,7 +46,7 @@ vi.mock("@/data", async (importOriginal) => {
 
 beforeEach(async () => {
   await page.viewport(1280, 900);
-  exportsOfGame.value = { docs: ["map"], variation: 1 };
+  exportsOfGame.value = { variation: 1 };
   Object.assign(api, {
     addRecent: vi.fn(),
     checkForUpdates: vi.fn(),
@@ -146,12 +146,11 @@ describe("the map variation of the export options", () => {
 
 describe("reset to the options of the game", () => {
   it("brings every control back to the game file", async () => {
-    exportsOfGame.value = { docs: ["map"], layouts: "all", variation: 1 };
     const { user, panel } = await openOptions();
-    await user.click(within(panel).getByRole("checkbox", { name: "Cards" }));
     await user.click(
-      within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
+      within(panel).getByRole("combobox", { name: "Map variation" }),
     );
+    await user.click(await screen.findByRole("option", { name: "North" }));
 
     await user.click(
       within(panel).getByRole("button", {
@@ -159,12 +158,6 @@ describe("reset to the options of the game", () => {
       }),
     );
 
-    expect(
-      within(panel).getByRole("checkbox", { name: "Cards" }),
-    ).not.toBeChecked();
-    expect(
-      within(panel).getByRole("switch", { name: "Every layout of a sheet" }),
-    ).toBeChecked();
     expect(
       within(panel).getByRole("combobox", { name: "Map variation" }),
     ).toHaveTextContent("South");

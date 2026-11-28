@@ -14,12 +14,6 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -67,10 +61,6 @@ const Toolbar = () => {
   const [config, toggleConfig] = useTogglePanel("config");
   const { open: edit, toggle: toggleEdit } = useEditPanel();
   const [variation, setVariation] = useIntParam("variation", 0);
-  const [hidePrivates, togglePrivates] = useBooleanParam("hidePrivates");
-  const [hideShares, toggleShares] = useBooleanParam("hideShares");
-  const [hideTrains, toggleTrains] = useBooleanParam("hideTrains");
-  const [hideNumbers, toggleNumbers] = useBooleanParam("hideNumbers");
 
   const game = useGame();
   const { gameConfigIgnored } = useConfig();
@@ -265,32 +255,6 @@ const Toolbar = () => {
             )}
           </SelectContent>
         </Select>
-      )}
-      {item.section === "cards" && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-2 h-8 shrink-0">
-              {t("filter")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            {[
-              ["privates", hidePrivates, togglePrivates],
-              ["shares", hideShares, toggleShares],
-              ["trains", hideTrains, toggleTrains],
-              ["numbers", hideNumbers, toggleNumbers],
-            ].map(([name, hidden, toggle]) => (
-              <DropdownMenuCheckboxItem
-                key={name}
-                checked={!hidden}
-                onCheckedChange={toggle}
-                onSelect={(event) => event.preventDefault()}
-              >
-                {t(`game.cards.${name}`)}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       )}
       {item.pagination && (
         <div className="ml-2 flex shrink-0 flex-row gap-2 justify-start items-center whitespace-nowrap">

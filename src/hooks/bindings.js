@@ -298,12 +298,6 @@ export const useBindings = () => {
       }
 
       switch (event.key) {
-        case "a":
-          if (!viewingGame) navigate("/elements");
-          break;
-        case "c":
-          if (!viewingGame) navigate("/elements/logos");
-          break;
         case "d":
           if (game) downloadGame(game);
           break;
@@ -332,14 +326,8 @@ export const useBindings = () => {
               .catch((e) => dispatch(createAlert(e.name, e.message, "error")));
           }
           break;
-        case "p":
-          if (!viewingGame) navigate("/elements/positioning");
-          break;
         case "r":
           dispatch(refreshGame());
-          break;
-        case "t":
-          if (!viewingGame) navigate("/elements/tiles");
           break;
         case "u":
           if (capability.electron) {

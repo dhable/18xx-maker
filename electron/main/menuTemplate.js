@@ -212,20 +212,6 @@ export const buildTemplate = ({ isMac, appName, recents, t, send, open }) => {
         },
         { type: "separator" },
         ...gameNav.map((item) => sectionItem(item, { t, send })),
-        { type: "separator" },
-        {
-          label: t("nav.elements"),
-          submenu: [
-            ["atoms", "/elements"],
-            ["tiles", "/elements/tiles"],
-            ["logos", "/elements/logos"],
-            ["positioning", "/elements/positioning"],
-          ].map(([id, route]) => ({
-            label: t(`elements.${id}.title`),
-            id: `elements-${id}`,
-            click: () => redirect(route),
-          })),
-        },
       ],
     },
     {
@@ -239,11 +225,6 @@ export const buildTemplate = ({ isMac, appName, recents, t, send, open }) => {
           label: t("menu.docs"),
           accelerator: "CmdOrCtrl+D",
           click: () => redirect("/docs"),
-        },
-        {
-          label: t("nav.elements"),
-          accelerator: "CmdOrCtrl+E",
-          click: () => redirect("/elements"),
         },
         { type: "separator" },
         {

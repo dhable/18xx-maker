@@ -7,19 +7,19 @@ each page draws its part of the game the way it prints. The address of a game is
 
 ## The pages
 
-| Page          | Address         | Shows                                                                                | Needs in the game file  |
-| ------------- | --------------- | ------------------------------------------------------------------------------------ | ----------------------- |
-| Info          | (the game)      | Title, designer, publisher, links, player count, a map preview and statistics        | `info`                  |
-| Map           | `map`           | The map, one variation at a time                                                     | `map`                   |
-| Market        | `market`        | The [stock market](/docs/games/market), with the par chart, legend and round tracker | `stock.market`          |
-| Tokens        | `tokens`        | Sheets of company tokens and the tokens of the game                                  | `companies` or `tokens` |
-| Tiles         | `tiles`         | Sheets of every tile you print, with the quantity of each                            | `tiles`                 |
-| Cards         | `cards`         | Privates, shares, trains and number cards                                            |                         |
-| Charters      | `charters`      | A charter for every company                                                          | `companies`             |
-| Par           | `par`           | The par [chart](/docs/games/market#par-chart) on its own                             | `stock.par.values`      |
-| Revenue       | `revenue`       | The [revenue chart](/docs/games/market#revenue-chart)                                |                         |
-| Tile manifest | `tile-manifest` | A list of the tiles with their number and quantity                                   | `tiles`                 |
-| Background    | `background`    | A page of the game title repeated on the background color                            |                         |
+| Page          | Address         | Shows                                                                         | Needs in the game file  |
+| ------------- | --------------- | ----------------------------------------------------------------------------- | ----------------------- |
+| Info          | (the game)      | Title, designer, publisher, links, player count, a map preview and statistics | `info`                  |
+| Map           | `map`           | The map, one variation at a time                                              | `map`                   |
+| Market        | `market`        | The stock market, with the par chart, legend and round tracker                | `stock.market`          |
+| Tokens        | `tokens`        | Sheets of company tokens and the tokens of the game                           | `companies` or `tokens` |
+| Tiles         | `tiles`         | Sheets of every tile you print, with the quantity of each                     | `tiles`                 |
+| Cards         | `cards`         | Privates, shares, trains and number cards                                     |                         |
+| Charters      | `charters`      | A charter for every company                                                   | `companies`             |
+| Par           | `par`           | The par chart on its own                                                      | `stock.par.values`      |
+| Revenue       | `revenue`       | The revenue chart                                                             |                         |
+| Tile manifest | `tile-manifest` | A list of the tiles with their number and quantity                            | `tiles`                 |
+| Background    | `background`    | A page of the game title repeated on the background color                     |                         |
 
 A page the game has no data for is greyed out in the page menu, and opening its
 address sends you back to the Info page.
@@ -50,7 +50,7 @@ paper size, with cutlines, so it can be printed and pieced together.
 The stock market of the game, with the ledges, the legend, and the par chart,
 movement legend and round tracker when the game places them on it. Paginate
 splits it into pages of the paper size. Everything about the market is in
-[Stock Market and Par Chart](/docs/games/market).
+Stock Market and Par Chart.
 
 ### Tokens
 
@@ -82,8 +82,8 @@ setup are in the _Charters_ part of the config.
 
 ### Par and Revenue
 
-The [par chart](/docs/games/market#par-chart) and the
-[revenue chart](/docs/games/market#revenue-chart) are printed on their own, so
+The par chart and the
+revenue chart are printed on their own, so
 they can be cut out and put on the table. Each has a Paginate switch.
 
 ### Tile manifest

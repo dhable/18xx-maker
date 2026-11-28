@@ -8,7 +8,7 @@ import { printMarkup } from "@tests/support/snapshot.js";
 // 1858 large map
 const slugs = ["18Test", "1889", "1867", "1858"];
 
-// The print pages, not the info page or the paginated screen variants
+// The print page (the map), not the info page or the paginated screen variant
 const pages = parts.filter(
   ({ id }) => id !== "info" && !id.includes("?paginated"),
 );
@@ -48,29 +48,12 @@ describe.each(slugs)("%s snapshots", (slug) => {
     });
 });
 
-// The cards with the backs of the trains, which only the free layout and the
-// duplex config print: front pages followed by their mirrored back pages
-describe("18Test duplex cards", () => {
-  expected.push("18Test/cards-duplex.html");
-
-  it("output is unchanged", async () => {
-    const html = await printMarkup(
-      "18Test",
-      "cards?print=true&config.cards.layout=free&config.cards.duplex=long",
-      "-cards",
-    );
-    await expect(html).toMatchFileSnapshot(
-      "./__snapshots__/18Test/cards-duplex.html",
-    );
-  });
-});
-
 // The config of the game only applies when the user allows it: the fonts
-// of 18Test (the title role on the names, the card role on the privates)
+// of 18Test (the title role on the names)
 describe("18Test game config fonts", () => {
-  expected.push("18Test/map-fonts.html", "18Test/cards-fonts.html");
+  expected.push("18Test/map-fonts.html");
 
-  it.each(["map", "cards"])("%s output is unchanged", async (page) => {
+  it.each(["map"])("%s output is unchanged", async (page) => {
     const html = await printMarkup("18Test", page, `-${page}`, {
       config: { allowGameConfig: true },
     });

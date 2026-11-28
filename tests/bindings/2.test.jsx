@@ -45,8 +45,8 @@ describe("game keys", () => {
     const { user, router } = renderApp("/games/18Test");
     await screen.findByTestId("game-18Test");
 
-    await user.keyboard("4");
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
+    await user.keyboard("1");
+    expect(router.state.location.pathname).toBe("/games/18Test/map");
   });
 
   it("a, t and c leave the game page but not the edit page", async () => {
@@ -63,90 +63,16 @@ describe("game keys", () => {
 });
 
 describe("section keys", () => {
-  it.for([
-    ["7", "par"],
-    ["8", "revenue"],
-    ["9", "tile-manifest"],
-    ["0", "background"],
-  ])("%s goes to %s", async ([key, section]) => {
-    const { user, router } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
+  it.for(["2", "5", "9", "0"])(
+    "%s does nothing, the map is the only section",
+    async (key) => {
+      const { user, router } = renderApp("/games/18Test/map");
+      await screen.findByTestId("game-18Test-map");
 
-    await user.keyboard(key);
-    expect(router.state.location.pathname).toBe(`/games/18Test/${section}`);
-  });
-});
-
-describe("section keys with a panel open", () => {
-  it("keep the config panel open", async () => {
-    const { user, router } = renderApp(
-      "/games/18Test/map?config=true&section=tokens",
-    );
-    await screen.findByTestId("game-18Test-map");
-
-    await user.keyboard("2");
-    await waitFor(() =>
-      expect(router.state.location.pathname).not.toBe("/games/18Test/map"),
-    );
-    expect(router.state.location.search).toBe("?config=true&section=tokens");
-  });
-
-  it("keep the edit panel open", async () => {
-    const search = "?edit=true&editSection=json&lines=3-4";
-    const { user, router } = renderApp(`/games/18Test/map${search}`);
-    await screen.findByTestId("edit-panel");
-
-    await user.keyboard("4");
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/18Test/tiles"),
-    );
-    expect(router.state.location.search).toBe(search);
-    expect(screen.getByTestId("edit-panel")).toBeInTheDocument();
-  });
-
-  it("carry over options like paginated", async () => {
-    const { user, router } = renderApp("/games/18Test/map?paginated=true");
-    await screen.findByRole("combobox", { name: "Game Section" });
-
-    await user.keyboard("4");
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/18Test/tiles"),
-    );
-    expect(router.state.location.search).toBe("?paginated=true");
-  });
-});
-
-describe("section keys without data", () => {
-  const noPar = () => ({
-    loadedGame: { title: "t", id: "t", type: "app", slug: "t" },
-    game: {
-      ...games["18Test"],
-      stock: { ...games["18Test"].stock, par: undefined },
-      meta: { id: "t", type: "app", slug: "t" },
+      await user.keyboard(key);
+      expect(router.state.location.pathname).toBe("/games/18Test/map");
     },
-  });
-
-  it("do nothing on the edit page", async () => {
-    const { user, router } = renderApp("/games/t/map", noPar());
-    await screen.findByTestId("game-t-map");
-
-    await user.keyboard("7");
-    expect(router.state.location.pathname).toBe("/games/t/map");
-
-    await user.keyboard("8");
-    expect(router.state.location.pathname).toBe("/games/t/revenue");
-  });
-
-  it("do nothing outside the edit page", async () => {
-    const { user, router } = renderApp("/", noPar());
-    await screen.findByTestId("home");
-
-    await user.keyboard("7");
-    expect(router.state.location.pathname).toBe("/");
-
-    await user.keyboard("8");
-    expect(router.state.location.pathname).toBe("/games/t/revenue");
-  });
+  );
 });
 
 describe("e key", () => {
@@ -158,7 +84,7 @@ describe("e key", () => {
     expect(router.state.location.pathname).toBe("/games/18Test/map");
   });
 
-  it("skips a map the game does not have", async () => {
+  it("goes to the map, which sends a game without one to its info page", async () => {
     const { user, router } = renderApp("/", {
       loadedGame: { title: "t", id: "t", type: "app", slug: "t" },
       game: {
@@ -170,7 +96,9 @@ describe("e key", () => {
     await screen.findByTestId("home");
 
     await user.keyboard("e");
-    expect(router.state.location.pathname).toBe("/games/t/market");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/games/t/"),
+    );
   });
 });
 
@@ -248,8 +176,8 @@ describe("esc and m", () => {
   });
 
   it("esc goes home from other pages", async () => {
-    const { user, router } = renderApp("/elements/tiles");
-    await screen.findByTestId("tiles");
+    const { user, router } = renderApp("/settings");
+    await screen.findByTestId("settings");
 
     await user.keyboard("{Escape}");
     expect(router.state.location.pathname).toBe("/");
@@ -257,24 +185,6 @@ describe("esc and m", () => {
 });
 
 describe("cycle keys", () => {
-  it("[ and ] cycle the sections on the edit page", async () => {
-    const { user, router } = renderApp("/games/18Test/map?paginated=true");
-    await screen.findByRole("combobox", { name: "Game Section" });
-
-    await user.keyboard("]");
-    await waitFor(() =>
-      expect(router.state.location.pathname).not.toBe("/games/18Test/map"),
-    );
-    const next = router.state.location.pathname;
-    expect(router.state.location.search).toBe("?paginated=true");
-
-    await user.keyboard("[[");
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/games/18Test/map"),
-    );
-    expect(next).toMatch(/^\/games\/18Test\/\w/);
-  });
-
   it("[ and ] cycle the config sections while the panel is open", async () => {
     const { user, router } = renderApp("/games/18Test/map?config=true");
     await screen.findByTestId("game-18Test-map");

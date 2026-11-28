@@ -24,8 +24,8 @@ const RenderState = () => {
       return;
     }
 
-    // Background measures its text in an effect, a timer later it has rendered
-    // with it. Frames are not used, hidden windows do not get them.
+    // A page that measures its text in an effect has rendered with it a timer
+    // later. Frames are not used, hidden windows do not get them.
     let timer;
     let cancelled = false;
     document.fonts.ready.then(() => {

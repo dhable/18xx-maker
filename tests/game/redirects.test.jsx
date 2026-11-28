@@ -10,7 +10,11 @@ vi.mock("@/data/games", async (importOriginal) => {
 
 // A game without the data for a page redirects to the game's info page. Pages
 // that every bundled game has data for (e.g. tiles) have nothing to test.
-describe.each(Object.keys(groups))("%s page redirects", (group) => {
+const redirecting = Object.keys(groups).filter((group) =>
+  groups[group].some((entry) => entry.redirects && lackingGame(entry)),
+);
+
+describe.each(redirecting)("%s page redirects", (group) => {
   groups[group]
     .filter((entry) => entry.redirects && lackingGame(entry))
     .forEach((entry) => {

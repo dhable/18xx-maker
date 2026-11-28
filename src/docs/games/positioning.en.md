@@ -3,7 +3,7 @@
 Every element on a tile (cities, towns, values, labels, icons, terrain, ...) is
 placed with the same small set of fields. This page explains them in the order
 you need them. Every step is drawn live, with its JSON, on the
-[Positioning](/elements/positioning) examples page.
+Positioning examples page.
 
 1. [Coordinates](#coordinates): where 0 is and which way things go.
 2. [Placing](#placing): `angle`, `percent`, `x` and `y`.
@@ -30,7 +30,7 @@ These tile elements take the fields on this page: `track`, `cities`, `towns`,
 The origin is the center of the hex. Every position is measured from it, in
 units where the middle of an edge is 75 away from the center (a hex is 150 units
 from flat edge to flat edge). The first
-[example](/elements/positioning#place) marks angle 0, 90, 180 and 270.
+example marks angle 0, 90, 180 and 270.
 
 - `angle` is a direction in degrees, **clockwise on the screen**: 0 is straight
   down, 90 is left, 180 is up and 270 is right.
@@ -58,7 +58,7 @@ middles of the edges are at angle 30, 90, 150 and so on. Only `mid` (see
 }
 ```
 
-([examples](/elements/positioning#place))
+(examples)
 
 A `percent` above 1 goes past the edge of the hex. Most elements are cut off at
 the edge of the hex, so you only see the part inside. Elements that are drawn
@@ -83,7 +83,7 @@ and `routeBonuses`.
 }
 ```
 
-([examples](/elements/positioning#turn))
+(examples)
 
 Not everything turns the same way, because text should stay readable:
 
@@ -136,7 +136,7 @@ The point is for track that starts on side 1, move it to another side with
 }
 ```
 
-([examples](/elements/positioning#named))
+(examples)
 
 ## Hiding
 
@@ -151,7 +151,7 @@ label.
 }
 ```
 
-([examples](/elements/positioning#hide))
+(examples)
 
 ## Auto Positioning
 
@@ -175,7 +175,7 @@ is the second and goes to 270. Other values and labels are not moved. Several
 icons (or several terrain) are all moved to the same spot and overlap, so give
 all but one of them a position.
 
-([examples](/elements/positioning#auto))
+(examples)
 
 ### Turning It Off
 
@@ -191,7 +191,7 @@ the hex are still positioned.
 }
 ```
 
-([examples](/elements/positioning#off))
+(examples)
 
 ## Draw Order
 
@@ -208,7 +208,7 @@ position does not change. For example, to draw a city over a value:
 }
 ```
 
-([examples](/elements/positioning#order))
+(examples)
 
 - A negative number draws the element before all the others, `true` draws it
   last, and `0` draws it after the elements without an `order`.

@@ -34,11 +34,11 @@ describe("docs previous and next", () => {
 
     expect(within(nav).getByRole("link", { name: /Previous/ })).toHaveAttribute(
       "href",
-      "/docs/games/market",
+      "/docs/games/borders",
     );
     expect(within(nav).getByRole("link", { name: /Next/ })).toHaveAttribute(
       "href",
-      "/docs/games/hex-editor",
+      "/docs/games/game-info",
     );
   });
 
@@ -73,7 +73,7 @@ describe("docs previous and next", () => {
   });
 
   it("has no next link on the last page", async () => {
-    renderApp("/docs/pnp/die");
+    renderApp("/docs/games/exports");
     const nav = await pager();
 
     expect(
@@ -81,7 +81,7 @@ describe("docs previous and next", () => {
     ).not.toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: /Previous/ })).toHaveAttribute(
       "href",
-      "/docs/pnp/tokens",
+      "/docs/games/positioning",
     );
   });
 });

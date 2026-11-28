@@ -2,12 +2,7 @@ import { chromium } from "playwright";
 
 import { mergeDeepRight } from "ramda";
 
-import {
-  customConfig,
-  defaultConfig,
-  loadSchema,
-  startServer,
-} from "#cli/util";
+import { customConfig, defaultConfig, startServer } from "#cli/util";
 import { capture, withTimeout } from "#export/capture";
 import { docPath } from "#export/names";
 import { runExport } from "#export/run";
@@ -15,20 +10,6 @@ import { createFileSink } from "#export/sink";
 import { resolveConfig } from "#util/resolveConfig";
 
 export { createFileSink };
-
-// Everything the export list needs that the app gets from the bundler
-export const loadExportData = () => {
-  const schema = loadSchema("config.schema.json");
-  const layouts = (name) => schema.properties[name].properties.layout.enum;
-
-  return {
-    layouts: {
-      cards: layouts("cards"),
-      tiles: layouts("tiles"),
-      tokens: layouts("tokens"),
-    },
-  };
-};
 
 // The config of a game: the defaults, src/config.json, the config of the user
 // (--config) and the game's own

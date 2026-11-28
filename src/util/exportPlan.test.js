@@ -1,8 +1,7 @@
 import { games } from "@/data";
 import defaultConfig from "@/defaults.json";
-import { DOCS } from "@/export/select.js";
 import { validateRequest } from "@/export/service.js";
-import { exportDefaults, exportPages, planExport } from "@/util/exportPlan";
+import { exportDefaults, planExport } from "@/util/exportPlan";
 
 // 18Test as the app has it loaded
 const game = {
@@ -19,60 +18,38 @@ const layers = (storedConfig = {}) => ({
 const paths = (request) => request.jobs.map(({ path }) => path);
 
 describe("planExport", () => {
-  it("exports the layout of the config with current, also when the config exports every layout", () => {
-    const request = planExport(game, layers({ export: { allLayouts: true } }), {
-      docs: ["cards"],
-      layouts: "current",
-    });
+  it("has the paginated pdf of a page that does not fit on the paper", () => {
+    const options = {};
 
-    expect(paths(request)).toEqual(["pdf/18test-cards.pdf"]);
+    expect(paths(planExport(game, layers(), options))).toEqual([
+      "pdf/18test-map.pdf",
+      "pdf/18test-map-paginated.pdf",
+    ]);
+    expect(
+      paths(
+        planExport(
+          game,
+          layers({ paper: { width: 5000, height: 5000, margins: 25 } }),
+          options,
+        ),
+      ),
+    ).toEqual(["pdf/18test-map.pdf"]);
   });
 
-  it("exports every layout with all, also when the config does not", () => {
-    const request = planExport(
-      game,
-      layers({ export: { allLayouts: false } }),
-      {
-        docs: ["cards"],
-        layouts: "all",
-      },
-    );
-
-    expect(paths(request)).toEqual(
-      expect.arrayContaining([
-        "pdf/18test-cards-free.pdf",
-        "pdf/18test-cards-miniEuroDie.pdf",
-        "pdf/18test-cards-dtgDie.pdf",
-      ]),
-    );
-    expect(paths(request)).not.toContain("pdf/18test-cards.pdf");
-  });
-
-  it("follows the config without a layouts choice", () => {
-    const request = planExport(game, layers({ export: { allLayouts: true } }), {
-      docs: ["cards"],
-    });
-
-    expect(paths(request)).toContain("pdf/18test-cards-free.pdf");
-  });
-
-  it("follows the config of the game only when the user allows it", () => {
-    const options = { docs: ["cards"] };
-
-    expect(paths(planExport(game, layers(), options))).not.toContain(
-      "pdf/18test-cards-free.pdf",
+  it("plans with the config of the game only when the user allows it", () => {
+    const small = { ...game, config: { paper: { width: 300, height: 300 } } };
+    expect(paths(planExport(small, layers(), {}))).toEqual(
+      paths(planExport(game, layers(), {})),
     );
     expect(
-      paths(planExport(game, layers({ allowGameConfig: true }), options)),
-    ).toContain("pdf/18test-cards-free.pdf");
+      paths(planExport(small, layers({ allowGameConfig: true }), {})),
+    ).toContain("pdf/18test-map-paginated.pdf");
   });
-});
 
-// The renderer plans, the main process checks and runs: what is planned must be
-// a request the main process takes, and survive being sent over IPC
-describe("exportPages", () => {
-  it("only has pages that can be exported", () => {
-    expect(exportPages(game, layers()).sort()).toEqual([...DOCS].sort());
+  it("has nothing to export for a game without a map", () => {
+    expect(planExport({ ...game, map: undefined }, layers(), {}).jobs).toEqual(
+      [],
+    );
   });
 });
 
@@ -110,108 +87,6 @@ describe("the custom images of a request", () => {
   });
 });
 
-describe("planExport with the exports of a game", () => {
-  const exporting = (exports) => ({ ...game, exports });
-
-  it("takes the options of the game over the defaults of the app", () => {
-    const request = planExport(exporting({ docs: ["map"] }), layers(), {});
-
-    expect(paths(request)).toContain("pdf/18test-map.pdf");
-    expect(paths(request).some((path) => path.includes("card"))).toBe(false);
-  });
-
-  it("takes what the user chose over the game", () => {
-    const request = planExport(exporting({ docs: ["map"] }), layers(), {
-      docs: ["tokens"],
-    });
-
-    expect(paths(request)).toEqual(["pdf/18test-tokens.pdf"]);
-  });
-
-  it("has the paginated pdf of a page that does not fit on the paper", () => {
-    const options = { docs: ["map"] };
-
-    expect(paths(planExport(game, layers(), options))).toEqual([
-      "pdf/18test-map.pdf",
-      "pdf/18test-map-paginated.pdf",
-    ]);
-    expect(
-      paths(
-        planExport(
-          game,
-          layers({ paper: { width: 5000, height: 5000, margins: 25 } }),
-          options,
-        ),
-      ),
-    ).toEqual(["pdf/18test-map.pdf"]);
-  });
-
-  it("layers: the config of the user over the game, a choice over both", () => {
-    const options = { docs: ["cards"] };
-    const every = (request) =>
-      paths(request).includes("pdf/18test-cards-free.pdf");
-
-    expect(
-      every(planExport(exporting({ layouts: "all" }), layers(), options)),
-    ).toBe(true);
-    expect(
-      every(
-        planExport(
-          exporting({ layouts: "all" }),
-          layers({ export: { allLayouts: false } }),
-          options,
-        ),
-      ),
-    ).toBe(false);
-    expect(
-      every(
-        planExport(
-          exporting({ layouts: "current" }),
-          layers({ export: { allLayouts: false } }),
-          { ...options, layouts: "all" },
-        ),
-      ),
-    ).toBe(true);
-  });
-
-  it("exports only a variation of the game", () => {
-    const variations = {
-      ...game,
-      map: [game.map, game.map],
-      exports: { variation: 1, docs: ["map"] },
-    };
-
-    const request = planExport(variations, layers(), {});
-
-    expect(paths(request).length).toBeGreaterThan(0);
-    expect(
-      request.jobs.every(
-        ({ doc }) => doc.variation === undefined || doc.variation === 1,
-      ),
-    ).toBe(true);
-  });
-
-  it("starts the options panel with them", () => {
-    const defaults = exportDefaults(
-      exporting({ docs: ["map", "tiles"], layouts: "all" }),
-      layers(),
-    );
-
-    expect(defaults).toEqual({
-      docs: ["map", "tiles"],
-      layouts: "all",
-      variation: null,
-    });
-  });
-
-  it("starts the options panel with the defaults of the app without them", () => {
-    const defaults = exportDefaults(game, layers());
-
-    expect(defaults).toMatchObject({ layouts: "current", variation: null });
-    expect(defaults.docs).toEqual(exportPages(game, layers()));
-  });
-});
-
 describe("the variation of an export", () => {
   const varied = {
     ...game,
@@ -226,25 +101,22 @@ describe("the variation of an export", () => {
     );
 
   it("starts as the variation of the game file, every one without it", () => {
-    expect(exportDefaults(varied, layers()).variation).toBe(null);
+    expect(exportDefaults(varied).variation).toBe(null);
     expect(
-      exportDefaults({ ...varied, exports: { variation: 1 } }, layers())
-        .variation,
+      exportDefaults({ ...varied, exports: { variation: 1 } }).variation,
     ).toBe(1);
     // A variation the game does not have
     expect(
-      exportDefaults({ ...varied, exports: { variation: 5 } }, layers())
-        .variation,
+      exportDefaults({ ...varied, exports: { variation: 5 } }).variation,
     ).toBe(null);
     expect(
-      exportDefaults({ ...game, exports: { variation: 1 } }, layers())
-        .variation,
+      exportDefaults({ ...game, exports: { variation: 1 } }).variation,
     ).toBe(null);
   });
 
   it("is the one of the game file, or the one that is chosen, or every one with null", () => {
     const withFile = { ...varied, exports: { variation: 1 } };
-    const options = { docs: ["map"] };
+    const options = {};
 
     expect(maps(planExport(withFile, layers(), options))).toEqual([
       "pdf/18test-map-1.pdf",

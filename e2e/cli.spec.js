@@ -36,13 +36,12 @@ test.describe("maker export 18Test", () => {
   test.setTimeout(120_000);
 
   test("writes the pdfs in the pdf folder of the game", () => {
-    const result = maker(out, "18Test", "--docs", "background,map");
+    const result = maker(out, "18Test");
     expect(result.status, result.stderr).toBe(0);
 
     const dir = path.join(out, "18Test");
     expect(fs.readdirSync(dir)).toEqual(["pdf"]);
     expect(fs.readdirSync(path.join(dir, "pdf")).sort()).toEqual([
-      "18test-background.pdf",
       "18test-map-paginated.pdf",
       "18test-map.pdf",
     ]);
@@ -55,7 +54,7 @@ test.describe("maker export 18Test", () => {
   });
 
   test("loads the custom images of the assets folder, unless --no-assets", () => {
-    const args = ["18Test", "--docs", "tokens"];
+    const args = ["18Test"];
 
     const withAssets = maker(out, ...args);
     expect(withAssets.status, withAssets.stderr).toBe(0);
@@ -72,7 +71,7 @@ test.describe("maker export 18Test", () => {
     const games = path.resolve(import.meta.dirname, "../src/data/games");
     fs.copyFileSync(path.join(games, "18Test.json"), game);
     const bundled = path.join(games, "18Test.assets");
-    const run = (...extra) => maker(out, game, "--docs", "tokens", ...extra);
+    const run = (...extra) => maker(out, game, ...extra);
 
     // Nothing next to the file: the images the game uses are missing
     const none = run();
@@ -96,7 +95,7 @@ test.describe("maker export 18Test", () => {
   });
 
   test("refuses the flags of the formats that are gone", () => {
-    for (const flag of ["--format", "--dpi", "--background"]) {
+    for (const flag of ["--format", "--dpi", "--background", "--docs"]) {
       const result = maker(out, "18Test", flag, "x");
       expect(result.status).toBe(2);
       expect(result.stderr).toContain(`unknown option '${flag}'`);
@@ -104,7 +103,7 @@ test.describe("maker export 18Test", () => {
   });
 
   test("exports a game file", () => {
-    const result = maker(out, fixture, "--docs", "map");
+    const result = maker(out, fixture);
     expect(result.status, result.stderr).toBe(0);
 
     expect(fs.readdirSync(path.join(out, "e2e-game/pdf")).sort()).toEqual([
@@ -118,21 +117,26 @@ test.describe("maker export 18Test", () => {
     const game = JSON.parse(fs.readFileSync(fixture, "utf-8"));
     fs.writeFileSync(
       file,
-      JSON.stringify({ ...game, exports: { docs: ["map"] } }),
+      JSON.stringify({
+        ...game,
+        map: [game.map, game.map],
+        exports: { variation: 1 },
+      }),
     );
 
     let result = maker(out, file);
     expect(result.status, result.stderr).toBe(0);
-    expect(fs.readdirSync(path.join(out, "boxed/pdf"))).toEqual([
-      "e2e-fixture-game-map-paginated.pdf",
-      "e2e-fixture-game-map.pdf",
+    expect(fs.readdirSync(path.join(out, "boxed/pdf")).sort()).toEqual([
+      "e2e-fixture-game-map-1-paginated.pdf",
+      "e2e-fixture-game-map-1.pdf",
     ]);
 
     fs.rmSync(path.join(out, "boxed"), { recursive: true });
-    result = maker(out, file, "--docs", "background");
+    result = maker(out, file, "--variation", "0");
     expect(result.status, result.stderr).toBe(0);
-    expect(fs.readdirSync(path.join(out, "boxed/pdf"))).toEqual([
-      "e2e-fixture-game-background.pdf",
+    expect(fs.readdirSync(path.join(out, "boxed/pdf")).sort()).toEqual([
+      "e2e-fixture-game-map-0-paginated.pdf",
+      "e2e-fixture-game-map-0.pdf",
     ]);
   });
 });

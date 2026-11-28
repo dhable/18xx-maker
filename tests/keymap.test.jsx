@@ -7,14 +7,14 @@ import { renderApp } from "@tests/support/helpers.jsx";
 const entries = (router) => router.state.historyAction;
 
 describe("one keymap", () => {
-  it("a section key on the edit page navigates once", async () => {
-    const { user, router } = renderApp("/games/18Test/map");
-    await screen.findByTestId("game-18Test-map");
+  it("a section key navigates once", async () => {
+    const { user, router } = renderApp("/games/18Test");
+    await screen.findByTestId("game-18Test");
     const push = vi.spyOn(router, "navigate");
 
-    await user.keyboard("4");
+    await user.keyboard("1");
     expect(push).toHaveBeenCalledTimes(1);
-    expect(router.state.location.pathname).toBe("/games/18Test/tiles");
+    expect(router.state.location.pathname).toBe("/games/18Test/map");
     expect(entries(router)).toBe("PUSH");
   });
 

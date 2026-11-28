@@ -348,15 +348,6 @@ describe("selecting a group", () => {
     expect(store.getState().game).toBe(before);
   });
 
-  it("has the tab on every page, and drops a selection off the map", async () => {
-    const { router } = open(
-      "/games/internal:abc/tokens?edit=true&editSection=hex&hex=C11",
-    );
-    await screen.findByTestId("edit-panel");
-    expect(screen.getByRole("tab", { name: "Hex" })).toBeVisible();
-    await waitFor(() => expect(params(router).hex).toBeUndefined());
-  });
-
   it("is let go with Escape, the panel closes with the next one", async () => {
     const { user, router } = open(editRoute);
     await pick(router, "C11");
