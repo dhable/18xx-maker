@@ -18,7 +18,6 @@ import ValidateGame from "@/components/ValidateGame";
 import ExportHost from "@/components/export/ExportHost";
 import AppSidebar from "@/components/nav/AppSidebar";
 import Header from "@/components/nav/Header";
-import SetSvgColors from "@/components/svg/SetSvgColors";
 
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { useBindings, useConfig, useEditor } from "@/hooks";
@@ -239,46 +238,6 @@ body {
               </SidebarInset>
             </SidebarProvider>
           )}
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            style={{ height: 0, width: 0, position: "absolute" }}
-          >
-            <defs>
-              <marker
-                id="arrow"
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="5"
-                markerHeight="5"
-                markerUnits="strokeWidth"
-                orient="auto-start-reverse"
-              >
-                <path
-                  d="M 0 0 L 8 4 L 8 6 L 0 10 z"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              </marker>
-              <clipPath id="hexClipPath">
-                <polygon points="-86.0252,0 -43.0126,-74.5 43.0126,-74.5 86.0252,0 43.0126,74.5 -43.0126,74.5" />
-              </clipPath>
-              <clipPath id="hexBleedClipPath">
-                <polygon points="-98.1495,0 -49.07475,-85 49.07475,-85 98.1495,0 49.07475,85 -49.07475,85" />
-              </clipPath>
-              <clipPath id="hexBleedClipPathDie">
-                <polygon points="-98.1495,0 -54.84825,-75 54.84825,-75 98.1495,0 54.84825,75 -54.84825,75" />
-              </clipPath>
-              <clipPath id="hexBleedClipPathDieTop">
-                <polygon points="-98.1495,0 -49.07475,-85 49.07475,-85 98.1495,0 54.84825,75 -54.84825,75" />
-              </clipPath>
-              <clipPath id="hexBleedClipPathDieBottom">
-                <polygon points="-98.1495,0 -54.84825,-75 54.84825,-75 98.1495,0 49.07475,85 -49.07475,85" />
-              </clipPath>
-            </defs>
-          </svg>
-          <SetSvgColors />
           <ValidateGame />
           {render ? (
             <RenderState />

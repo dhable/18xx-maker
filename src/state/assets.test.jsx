@@ -9,11 +9,8 @@ import {
   rootReducer,
 } from "@/state";
 import { createStore } from "@/state/store";
-import { pngDataUri } from "@/util/assetNames";
 import * as assetStore from "@/util/storage/assets";
 import * as opfs from "@/util/storage/opfs";
-
-import { makePng } from "@tests/support/png.js";
 
 // Real by default; a test makes one write fail
 vi.mock("@/util/storage/assets", async (importOriginal) => {
@@ -70,9 +67,8 @@ describe("loading a game", () => {
     await store.dispatch(loadGame("18Test"));
     expect(store.getState().assets["18Test"]).toBe(bundledAssets["18Test"]);
     expect(Object.keys(bundledAssets["18Test"].icons)).toContain("star");
-    expect(bundledAssets["18Test"].trains.loco).toMatch(
-      /^data:image\/png;base64,/,
-    );
+    expect(Object.keys(bundledAssets["18Test"].logos)).toContain("crest");
+    expect(bundledAssets["18Test"]).not.toHaveProperty("trains");
   });
 
   it("has no images for a bundled game that has none", async () => {
@@ -86,13 +82,11 @@ describe("loading a game", () => {
       JSON.stringify({ info: { title: "Mine" }, map: { hexes: [] } }),
     );
     await assetStore.putAsset(slug, "icons", "star", SVG);
-    await assetStore.putAsset(slug, "trains", "loco", pngDataUri(makePng()));
     try {
       const store = newStore();
       await store.dispatch(loadGame(slug));
       const assets = store.getState().assets[slug];
       expect(assets.icons.star).toBe(SVG);
-      expect(assets.trains.loco).toMatch(/^data:image\/png/);
       expect(store.getState().game.meta.slug).toBe(slug);
     } finally {
       await opfs.deleteGame(slug.replace("internal:", ""));

@@ -2,7 +2,7 @@ import { createFolderAssets } from "../../electron/main/assets.js";
 
 describe("createFolderAssets", () => {
   const setup = (warnings = []) => {
-    const assets = { icons: { a: "<svg/>" }, logos: {}, trains: {} };
+    const assets = { icons: { a: "<svg/>" }, logos: {} };
     const load = vi.fn(() => ({ assets, warnings }));
     const log = vi.fn();
     const folder = createFolderAssets({
@@ -22,7 +22,7 @@ describe("createFolderAssets", () => {
   it("gives no images for a game that is not known, without reading", () => {
     const { folder, load } = setup();
     for (const id of ["nope", undefined, 5, "../abc", {}]) {
-      expect(folder.of(id)).toEqual({ icons: {}, logos: {}, trains: {} });
+      expect(folder.of(id)).toEqual({ icons: {}, logos: {} });
     }
     expect(load).not.toHaveBeenCalled();
   });
@@ -49,7 +49,6 @@ describe("createFolderAssets", () => {
     expect(folder.ofRequest({ id: "nope", game })).toEqual({
       icons: {},
       logos: {},
-      trains: {},
     });
   });
 

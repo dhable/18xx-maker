@@ -6,7 +6,7 @@ import { keys, map, sortBy } from "ramda";
 
 import Svg from "@/components/svg/Svg";
 
-import { companyThemes, games, mapThemes } from "@/data";
+import { games, mapThemes } from "@/data";
 import { initialState, rootReducer } from "@/state";
 
 import "@/styles/index.css";
@@ -22,18 +22,18 @@ const createItems = (themes) =>
     sortBy((key) => themes[key].name, keys(themes)),
   );
 
-// The default frame for atoms, a hex sized view of the svg they draw into
+// The default frame for a hex, a hex sized view of the svg it draws into
 const hexFrame = { width: 540, height: 540, viewBox: "-90 -90 180 180" };
 
-// What a story needs around it: the redux store with the themes picked in the
+// What a story needs around it: the redux store with the theme picked in the
 // toolbar (and optionally a bundled game, for components that read the
-// game), a router, and for atoms an svg to draw into. parameters:
+// game), a router, and for a hex an svg to draw into. parameters:
 //   svg: true for the default frame, or { width, height, viewBox }
 //   game: the id of a bundled game to load into the store (the router starts
 //         at /games/<id>, which is where the game hooks look for it)
 //   route: where the router starts instead, for components that read the
 //          page or the url (/games/18Test/map?edit=true)
-const Frame = ({ Story, mapTheme, companyTheme, svg, game, route }) => {
+const Frame = ({ Story, mapTheme, svg, game, route }) => {
   // The store only changes with the toolbar, never with the story args
   const store = useMemo(
     () =>
@@ -41,11 +41,11 @@ const Frame = ({ Story, mapTheme, companyTheme, svg, game, route }) => {
         reducer: rootReducer,
         preloadedState: {
           ...initialState,
-          config: { theme: mapTheme, companiesTheme: companyTheme },
+          config: { theme: mapTheme },
           ...(game ? { game: games[game] } : {}),
         },
       }),
-    [mapTheme, companyTheme, game],
+    [mapTheme, game],
   );
 
   let element = <Story />;
@@ -69,15 +69,6 @@ const Frame = ({ Story, mapTheme, companyTheme, svg, game, route }) => {
 
 const preview = {
   globalTypes: {
-    companyTheme: {
-      description: "Company Theme",
-      toolbar: {
-        title: "Company Theme",
-        icon: "certificate",
-        items: createItems(companyThemes),
-        dynamicTitle: true,
-      },
-    },
     mapTheme: {
       description: "Map Theme",
       toolbar: {
@@ -89,15 +80,13 @@ const preview = {
     },
   },
   initialGlobals: {
-    companyTheme: "rob",
-    mapTheme: "gmt",
+    mapTheme: "aos",
   },
   decorators: [
     (Story, { globals, parameters }) => (
       <Frame
         Story={Story}
         mapTheme={globals.mapTheme}
-        companyTheme={globals.companyTheme}
         svg={parameters.svg}
         game={parameters.game}
         route={parameters.route}

@@ -450,11 +450,10 @@ describe("custom images", () => {
 
     expect(Object.keys(given().icons)).toEqual(["star"]);
     expect(Object.keys(given().logos)).toEqual(["crest"]);
-    expect(Object.keys(given().trains)).toEqual(["loco"]);
-    expect(given().trains.loco).toMatch(/^data:image\/png;base64,/);
+    expect(given()).not.toHaveProperty("trains");
     expect(console.log).toHaveBeenCalledWith(
       expect.stringMatching(
-        /^Assets: 3 custom images for 18Test from .*18Test\.assets$/,
+        /^Assets: 2 custom images for 18Test from .*18Test\.assets$/,
       ),
     );
   });

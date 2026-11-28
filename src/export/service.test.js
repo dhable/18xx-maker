@@ -311,8 +311,8 @@ describe("run", () => {
 
 describe("custom images", () => {
   const SVG = "<svg/>";
-  const sent = { icons: { page: SVG }, logos: {}, trains: {} };
-  const folder = { icons: { folder: SVG }, logos: {}, trains: {} };
+  const sent = { icons: { page: SVG }, logos: {} };
+  const folder = { icons: { folder: SVG }, logos: {} };
 
   it("gives the capture windows the images of the request", async () => {
     const { service, ui, opened } = setup();

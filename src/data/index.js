@@ -7,13 +7,6 @@ export const getID = replace(/^\.\/[^/]+\/([^.]+)\.[a-z]+$/, "$1");
 // Games
 export { default as games } from "@/data/games/index.js";
 
-// Icons
-const iconFiles = import.meta.glob("./icons/*.svg", {
-  eager: true,
-  import: "default",
-});
-export const icons = mapKeys(getID, iconFiles);
-
 // Themes
 const themeFiles = import.meta.glob("./themes/**/*.json", {
   eager: true,
@@ -26,4 +19,3 @@ const filterThemes = (type, themes) =>
     pickBy(flip(binary(startsWith(type)))),
   )(themes);
 export const mapThemes = filterThemes("maps", themes);
-export const companyThemes = filterThemes("companies", themes);

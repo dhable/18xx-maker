@@ -1,14 +1,13 @@
 // The custom images of the games of the web app (util/assetNames), in the
 // IndexedDB store `game_assets`, one record per image:
 //   { slug, kind, name, value }   key [slug, kind, name]
-// value is the SVG text or the PNG data URI. The slug is the one of the game
+// value is the SVG text. The slug is the one of the game
 // (system:<id> or internal:<id>); bundled games have none.
 //
 // Every write checks the name, the size and the limits (files per game, bytes
 // per game) inside the transaction that writes, so concurrent writes cannot
 // pass them together. Errors have a `code`: "kind", "empty", "long", "invalid",
-// "reserved" (the name), "size", "png" (signature, header or size of the
-// picture), "exists" (a name that is taken, case aside, without replace),
+// "reserved" (the name), "size", "exists" (a name that is taken, case aside, without replace),
 // "missing" (rename or delete of nothing), "count", "total" (the limits) and
 // "quota" (the browser storage is full).
 //
@@ -17,14 +16,11 @@
 import {
   MAX_FILES,
   MAX_TOTAL_BYTES,
-  PNG_DATA_URI,
   assetBytes,
-  assetProblem,
   emptyAssets,
   isKind,
   maxBytes,
   nameProblem,
-  pngBytes,
   sameName,
 } from "@/util/assetNames";
 import { GAME_ASSET_STORE, openDB } from "@/util/storage/db";
@@ -85,14 +81,10 @@ const check = (kind, name, value) => {
   if (named) throw assetError(named);
   if (typeof value !== "string") throw assetError("invalid");
   if (assetBytes(kind, value) > maxBytes(kind)) throw assetError("size");
-  if (kind === "trains") {
-    if (!PNG_DATA_URI.test(value)) throw assetError("png");
-    const problem = assetProblem(kind, name, pngBytes(value));
-    if (problem) throw assetError("png", problem);
-  }
 };
 
-// The raw map of a game: { icons, logos, trains } of name to value
+// The raw map of a game: { icons, logos } of name to value. A record of a kind
+// an older release had (the PNG train images) is left out.
 export const listAssets = async (slug) => {
   const assets = emptyAssets();
   const found = await transact("readonly", (store) => records(store, slug));

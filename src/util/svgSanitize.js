@@ -3,8 +3,8 @@
 // The text is parsed with DOMParser (a browser, so not in Node) and the DOM is
 // walked into a plain tree { tag, attrs, children }. Only the elements and
 // attributes below survive, and nothing is ever serialized back to a string:
-// CustomSvg builds React elements from the tree, so there is no markup
-// round-trip that could mutate into something else (mXSS).
+// whatever draws a custom image builds React elements from the tree, so there
+// is no markup round-trip that could mutate into something else (mXSS).
 //
 // Dropped: script, foreignObject, animation (animate, set, animateMotion,
 // animateTransform), a, image, style elements, filters, anything outside the

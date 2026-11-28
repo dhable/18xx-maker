@@ -1,9 +1,4 @@
-import {
-  MAX_FILES,
-  MAX_PNG_BYTES,
-  MAX_TOTAL_BYTES,
-  pngDataUri,
-} from "@/util/assetNames";
+import { MAX_FILES, MAX_SVG_BYTES, MAX_TOTAL_BYTES } from "@/util/assetNames";
 import {
   deleteAsset,
   deleteAssets,
@@ -15,15 +10,13 @@ import {
   GAME_ASSET_STORE,
   GAME_DIRECTORY_STORE,
   GAME_FILE_STORE,
+  openDB,
   upgrade,
 } from "@/util/storage/db";
 import * as idb from "@/util/storage/idb";
 import * as opfs from "@/util/storage/opfs";
 
-import { makePng } from "@tests/support/png.js";
-
 const SVG = '<svg viewBox="0 0 10 10"><path d="M0 0h5v5z"/></svg>';
-const PNG = pngDataUri(makePng());
 const slugs = new Set();
 const newSlug = () => {
   const slug = `system:${crypto.randomUUID()}`;
@@ -116,11 +109,9 @@ describe("the images of a game in IndexedDB", () => {
     const slug = newSlug();
     await putAsset(slug, "icons", "star", SVG);
     await putAsset(slug, "logos", "crest", SVG);
-    await putAsset(slug, "trains", "loco", PNG);
     const assets = await listAssets(slug);
     expect(assets.icons).toEqual({ star: SVG });
     expect(assets.logos).toEqual({ crest: SVG });
-    expect(assets.trains).toEqual({ loco: PNG });
     expect(Object.getPrototypeOf(assets.icons)).toBeNull();
   });
 
@@ -160,19 +151,30 @@ describe("the images of a game in IndexedDB", () => {
     expect((await listAssets(slug)).icons).toEqual({});
   });
 
-  it("checks a PNG: the data uri, the signature and the header", async () => {
+  it("refuses and ignores the PNG train images of an older release", async () => {
     const slug = newSlug();
-    await fails(putAsset(slug, "trains", "a", "data:text/html,x"), "png");
     await fails(
-      putAsset(slug, "trains", "a", pngDataUri(makePng({ signature: false }))),
-      "png",
+      putAsset(slug, "trains", "a", "data:image/png;base64,AAAA"),
+      "kind",
     );
-    await fails(
-      putAsset(slug, "trains", "a", pngDataUri(makePng({ width: 4097 }))),
-      "png",
+    // A record an older release stored is left out of the list
+    const db = await openDB();
+    await done(
+      db
+        .transaction([GAME_ASSET_STORE], "readwrite")
+        .objectStore(GAME_ASSET_STORE)
+        .put({
+          slug,
+          kind: "trains",
+          name: "loco",
+          value: "data:image/png;base64,AAAA",
+        }),
     );
-    await putAsset(slug, "trains", "a", PNG);
-    expect(Object.keys((await listAssets(slug)).trains)).toEqual(["a"]);
+    db.close();
+    await putAsset(slug, "icons", "star", SVG);
+    const assets = await listAssets(slug);
+    expect(assets).not.toHaveProperty("trains");
+    expect(assets.icons).toEqual({ star: SVG });
   });
 
   it("stops at the number of files, inside the transaction", async () => {
@@ -190,24 +192,20 @@ describe("the images of a game in IndexedDB", () => {
 
   it("stops at the total size of the images", async () => {
     const slug = newSlug();
-    const padded = (size) => {
-      const png = makePng();
-      const out = new Uint8Array(size);
-      out.set(png);
-      return pngDataUri(out);
-    };
-    const count = Math.floor(MAX_TOTAL_BYTES / MAX_PNG_BYTES);
+    // An svg of exactly `size` bytes
+    const padded = (size) => `<svg>${"x".repeat(size - 11)}</svg>`;
+    const count = Math.floor(MAX_TOTAL_BYTES / MAX_SVG_BYTES);
     for (let i = 0; i < count - 1; i++) {
-      await putAsset(slug, "trains", `t${i}`, padded(MAX_PNG_BYTES));
+      await putAsset(slug, "icons", `t${i}`, padded(MAX_SVG_BYTES));
     }
     // Just under the total
-    await putAsset(slug, "trains", "last", padded(MAX_PNG_BYTES - 1000));
+    await putAsset(slug, "icons", "last", padded(MAX_SVG_BYTES - 1000));
     await fails(
-      putAsset(slug, "trains", "over", padded(MAX_PNG_BYTES)),
+      putAsset(slug, "icons", "over", padded(MAX_SVG_BYTES)),
       "total",
     );
-    await putAsset(slug, "trains", "small", PNG);
-    expect(Object.keys((await listAssets(slug)).trains)).toContain("small");
+    await putAsset(slug, "icons", "small", SVG);
+    expect(Object.keys((await listAssets(slug)).icons)).toContain("small");
   });
 
   it("lets only one of two writes of a name win", async () => {

@@ -88,14 +88,13 @@ describe("the preload api", () => {
 
   it("loads the images of a game and calls back when they change", async () => {
     const ipc = fakeIpc();
-    ipc.invoke.mockResolvedValue({ icons: {}, logos: {}, trains: {} });
+    ipc.invoke.mockResolvedValue({ icons: {}, logos: {} });
     const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
     const callback = vi.fn();
 
     expect(await api.loadAssets("abc")).toEqual({
       icons: {},
       logos: {},
-      trains: {},
     });
     expect(ipc.invoke).toHaveBeenCalledWith("loadAssets", "abc");
 

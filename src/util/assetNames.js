@@ -4,33 +4,31 @@
 //
 // A custom image is used in the game JSON as "custom/<name>": an icon (the
 // `icon` of a token, the `type` of an icon or terrain element), a logo (the
-// `logo` of a token) or a train image (`train.image`). The images are not part
-// of the game JSON. They come from
-//   - a folder next to the game file: <game>.assets/icons|logos|trains/<name>.svg|png
+// `logo` of a token). The images are not part of the game JSON. They come from
+//   - a folder next to the game file: <game>.assets/icons|logos/<name>.svg
 //     (see `assetsFolder`), in the CLI and the desktop app,
 //   - browser storage (the `game_assets` IndexedDB store), in the web app.
 //
 // The runtime asset map ("assets") that every surface produces and the
 // resolver (src/util/assets.js) reads is plain JSON, keyed by the NAME (the
 // part after "custom/", without extension):
-//   { icons: { name: svgText }, logos: { name: svgText }, trains: { name: "data:image/png;base64,..." } }
+//   { icons: { name: svgText }, logos: { name: svgText } }
+// An older release also had PNG train images ("trains"): they are no kind any
+// more, so a stored one is ignored.
 // Read it with Object.hasOwn, never with a bare `assets.icons[name]`.
 
 export const CUSTOM_PREFIX = "custom/";
 
 // The kinds of image, which are also the folder names
-export const KINDS = ["icons", "logos", "trains"];
+export const KINDS = ["icons", "logos"];
 
 // The file extension of each kind (stored lower case)
-export const KIND_EXTENSION = { icons: "svg", logos: "svg", trains: "png" };
+export const KIND_EXTENSION = { icons: "svg", logos: "svg" };
 
 export const MAX_NAME_LENGTH = 64;
 export const MAX_SVG_BYTES = 512 * 1024;
-export const MAX_PNG_BYTES = 2 * 1024 * 1024;
 export const MAX_FILES = 200;
 export const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
-// Width and height of a PNG, from its IHDR
-export const MAX_PNG_DIMENSION = 4096;
 // Files taken from one drop
 export const MAX_DROP_FILES = 20;
 
@@ -99,18 +97,14 @@ export const extensionOf = (fileName) => {
   return match ? match[1].toLowerCase() : "";
 };
 
-// The kinds a file extension can be: svg is an icon or a logo, png a train
+// The kinds a file extension can be: svg is an icon or a logo
 export const kindsOfExtension = (extension) =>
-  extension === "svg"
-    ? ["icons", "logos"]
-    : extension === "png"
-      ? ["trains"]
-      : [];
+  extension === "svg" ? ["icons", "logos"] : [];
 
 export const isKind = (kind) => KINDS.includes(kind);
 
-export const maxBytes = (kind) =>
-  KIND_EXTENSION[kind] === "png" ? MAX_PNG_BYTES : MAX_SVG_BYTES;
+// Every kind is an SVG
+export const maxBytes = () => MAX_SVG_BYTES;
 
 // "custom/<name>" for a name
 export const customId = (name) => `${CUSTOM_PREFIX}${name}`;
@@ -133,20 +127,12 @@ export const assetsFolder = (gamePath) =>
 export const emptyAssets = () => ({
   icons: Object.create(null),
   logos: Object.create(null),
-  trains: Object.create(null),
 });
 
-// How many files and bytes (SVG text counted in UTF-8, a PNG data URI counted
-// as the bytes it holds) an asset map has
-const dataUriBytes = (uri) => {
-  const base64 = String(uri).slice(String(uri).indexOf(",") + 1);
-  const padding = /=*$/.exec(base64)[0].length;
-  return Math.floor((base64.length * 3) / 4) - padding;
-};
+// How many files and bytes (SVG text counted in UTF-8) an asset map has
 const textBytes = (text) => new TextEncoder().encode(text).length;
 
-export const assetBytes = (kind, value) =>
-  kind === "trains" ? dataUriBytes(value) : textBytes(value);
+export const assetBytes = (kind, value) => textBytes(value);
 
 export const assetTotals = (assets) => {
   let count = 0;
@@ -161,87 +147,14 @@ export const assetTotals = (assets) => {
   return { count, bytes };
 };
 
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-
-// Checks the 8 byte signature and the IHDR chunk of a PNG (bytes is a
-// Uint8Array or a Node Buffer). Gives { ok: true, width, height } or
-// { ok: false, reason } with the reason "signature", "header" or "dimensions".
-export const checkPng = (bytes) => {
-  if (
-    !bytes ||
-    bytes.length < 33 ||
-    PNG_SIGNATURE.some((byte, i) => bytes[i] !== byte)
-  ) {
-    return { ok: false, reason: "signature" };
-  }
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  // The IHDR chunk follows the signature: length 13, then the type
-  if (
-    view.getUint32(8) !== 13 ||
-    view.getUint32(12) !== 0x49484452 // "IHDR"
-  ) {
-    return { ok: false, reason: "header" };
-  }
-  const width = view.getUint32(16);
-  const height = view.getUint32(20);
-  if (
-    width < 1 ||
-    height < 1 ||
-    width > MAX_PNG_DIMENSION ||
-    height > MAX_PNG_DIMENSION
-  ) {
-    return { ok: false, reason: "dimensions", width, height };
-  }
-  return { ok: true, width, height };
-};
-
 // Why a file cannot be an image of this kind, or null. `bytes` is a
 // Uint8Array / Buffer of the whole file; the name is the name without
-// extension. Checks the name, the size and for a PNG the signature and header.
-// (SVG content is only checked by the renderer's sanitizer.)
+// extension. Checks the name and the size. (SVG content is only checked by
+// the renderer's sanitizer.)
 export const assetProblem = (kind, name, bytes) => {
   if (!isKind(kind)) return "kind";
   const named = nameProblem(name);
   if (named) return named;
   if (bytes.length > maxBytes(kind)) return "size";
-  if (kind === "trains") {
-    const png = checkPng(bytes);
-    if (!png.ok) return png.reason;
-  }
   return null;
 };
-
-// "data:image/png;base64,..." from PNG bytes, without Buffer or btoa so it
-// runs in Node and the browser alike
-const BASE64 =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-export const pngDataUri = (bytes) => {
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 3) {
-    const a = bytes[i];
-    const b = bytes[i + 1];
-    const c = bytes[i + 2];
-    out += BASE64[a >> 2];
-    out += BASE64[((a & 3) << 4) | ((b ?? 0) >> 4)];
-    out += b === undefined ? "=" : BASE64[((b & 15) << 2) | ((c ?? 0) >> 6)];
-    out += c === undefined ? "=" : BASE64[c & 63];
-  }
-  return `data:image/png;base64,${out}`;
-};
-
-// The bytes of a data URI made by pngDataUri
-export const pngBytes = (uri) => {
-  const base64 = String(uri).slice(String(uri).indexOf(",") + 1);
-  const clean = base64.replace(/=+$/, "");
-  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
-  let o = 0;
-  for (let i = 0; i < clean.length; i += 4) {
-    const n = [0, 1, 2, 3].map((k) => BASE64.indexOf(clean[i + k] ?? "A"));
-    out[o++] = (n[0] << 2) | (n[1] >> 4);
-    if (o < out.length) out[o++] = ((n[1] & 15) << 4) | (n[2] >> 2);
-    if (o < out.length) out[o++] = ((n[2] & 3) << 6) | n[3];
-  }
-  return out;
-};
-
-export const PNG_DATA_URI = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;

@@ -131,7 +131,7 @@ const flagOptions = (opts) => {
 //   out         the folder the folder of the game goes in, with a pdf folder
 //               in it
 //   jobs        how many files are captured at the same time
-//   assets      a folder of custom images (icons, logos and trains) instead
+//   assets      a folder of custom images (icons and logos) instead
 //               of <game>.assets, false (--no-assets) to use none
 //   all         every bundled game
 //   debug       serve the site and wait

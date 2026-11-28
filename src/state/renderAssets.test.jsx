@@ -1,7 +1,3 @@
-import { pngDataUri } from "@/util/assetNames";
-
-import { makePng } from "@tests/support/png.js";
-
 const SVG = '<svg viewBox="0 0 10 10"><path d="M0 0h5v5z"/></svg>';
 const game = {
   info: { title: "T" },
@@ -28,12 +24,13 @@ describe("render mode assets", () => {
       assets: {
         icons: { star: SVG, bad: "<html/>" },
         logos: {},
-        trains: { loco: pngDataUri(makePng()) },
+        trains: { loco: "data:image/png;base64,AAAA" },
       },
     });
     const assets = store.getState().assets["render:x"];
     expect(Object.keys(assets.icons)).toEqual(["star"]);
-    expect(assets.trains.loco).toMatch(/^data:image\/png/);
+    // The PNG train images of an older release are no kind any more
+    expect(assets).not.toHaveProperty("trains");
   });
 
   it("loads the game without reading or writing IndexedDB or local storage", async () => {
@@ -43,7 +40,7 @@ describe("render mode assets", () => {
       id: "x",
       game,
       config: {},
-      assets: { icons: { star: SVG }, logos: {}, trains: {} },
+      assets: { icons: { star: SVG }, logos: {} },
     });
     await store.dispatch(loadGame("render:x"));
     store.dispatch(createSetAssets("render:x", { icons: {} }));

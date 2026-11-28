@@ -6,7 +6,6 @@ import {
   KIND_EXTENSION,
   MAX_FILES,
   MAX_TOTAL_BYTES,
-  PNG_DATA_URI,
   assetBytes,
   assetProblem,
   assetsFolder,
@@ -15,7 +14,6 @@ import {
   findDuplicate,
   maxBytes,
   nameProblem,
-  pngDataUri,
 } from "#util/assetNames";
 
 // The custom images of a game file, read from <game>.assets/ (see
@@ -23,8 +21,8 @@ import {
 // the page is given the result (render mode `input.assets`).
 //
 // Nothing in the folder is trusted: every level is looked at with lstat and a
-// link is skipped, only .svg (icons, logos) and .png (trains) are read, names
-// follow the id rule, sizes and the PNG header are checked, and the number
+// link is skipped, only .svg files (icons, logos) are read, names follow the
+// id rule, sizes are checked, and the number
 // and total size of the files is capped. A file that is not taken is a
 // warning, not an error.
 
@@ -52,12 +50,11 @@ export const svgText = (bytes) => {
 };
 
 // Everything about an image of `kind` that can be known from its bytes: the
-// name, size, PNG header and SVG root. Gives { problem } or { value } (the SVG
-// text or the PNG data URI of an asset map).
+// name, size and SVG root. Gives { problem } or { value } (the SVG text of an
+// asset map).
 export const readAsset = (kind, name, bytes) => {
   const problem = assetProblem(kind, name, bytes);
   if (problem) return { problem };
-  if (kind === "trains") return { value: pngDataUri(bytes) };
   const { text, problem: svgProblem } = svgText(bytes);
   return svgProblem ? { problem: svgProblem } : { value: text };
 };
@@ -217,9 +214,6 @@ export const assetsProblem = (assets) => {
       const named = nameProblem(name);
       if (named) return `${kind}/${name}: the name is not usable (${named})`;
       if (typeof value !== "string") return `${kind}/${name}: not text`;
-      if (kind === "trains") {
-        if (!PNG_DATA_URI.test(value)) return `${kind}/${name}: not a PNG`;
-      }
       const size = assetBytes(kind, value);
       if (size > maxBytes(kind)) {
         return `${kind}/${name}: too big`;

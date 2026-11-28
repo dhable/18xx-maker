@@ -66,8 +66,8 @@ describe("planned requests", () => {
 });
 
 describe("the custom images of a request", () => {
-  const assets = { icons: { star: "<svg/>" }, logos: {}, trains: {} };
-  const empty = { icons: {}, logos: {}, trains: {} };
+  const assets = { icons: { star: "<svg/>" }, logos: {} };
+  const empty = { icons: {}, logos: {} };
 
   it("go with the request of a bundled or browser game, and are valid", () => {
     const request = planExport(game, layers(), {}, assets);

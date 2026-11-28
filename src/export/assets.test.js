@@ -9,14 +9,7 @@ import {
   readAsset,
   svgText,
 } from "#export/assets";
-import {
-  MAX_FILES,
-  MAX_PNG_BYTES,
-  MAX_SVG_BYTES,
-  MAX_TOTAL_BYTES,
-} from "#util/assetNames";
-
-import { makePng } from "@tests/support/png.js";
+import { MAX_FILES, MAX_SVG_BYTES, MAX_TOTAL_BYTES } from "#util/assetNames";
 
 const SVG = '<svg viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg>';
 
@@ -46,21 +39,25 @@ describe("loadAssetFolder", () => {
     expect(result.assets.icons).toEqual({});
   });
 
-  it("reads icons, logos and trains by name without the extension", () => {
-    const png = makePng();
+  it("reads icons and logos by name without the extension", () => {
     put("icons", "star.svg", SVG);
     put("logos", "Crest.svg", SVG);
-    put("trains", "loco.png", png);
 
     const { assets, count, warnings } = load();
 
     expect(warnings).toEqual([]);
-    expect(count).toBe(3);
+    expect(count).toBe(2);
     expect(assets.icons.star).toBe(SVG);
     expect(assets.logos.Crest).toBe(SVG);
-    expect(assets.trains.loco).toBe(
-      `data:image/png;base64,${Buffer.from(png).toString("base64")}`,
-    );
+  });
+
+  it("does not read the trains folder of an older release", () => {
+    put("trains", "loco.png", "png");
+    put("icons", "star.svg", SVG);
+    const { assets, count, warnings } = load();
+    expect(count).toBe(1);
+    expect(warnings).toEqual([]);
+    expect(assets).not.toHaveProperty("trains");
   });
 
   it("takes upper case extensions, a BOM and an XML declaration", () => {
@@ -92,27 +89,12 @@ describe("loadAssetFolder", () => {
     expect(warned(load(), "the name is not usable")).toBe(true);
   });
 
-  it("only takes svg for icons and logos and png for trains", () => {
-    put("icons", "a.png", makePng());
-    put("trains", "b.svg", SVG);
+  it("only takes svg for icons and logos", () => {
+    put("icons", "a.png", "png");
     put("logos", "c.txt", "x");
     const result = load();
     expect(result.count).toBe(0);
-    expect(result.warnings).toHaveLength(3);
-  });
-
-  it("skips a png without the signature, a bad header and a big image", () => {
-    put("trains", "nosig.png", makePng({ signature: false }));
-    put("trains", "wide.png", makePng({ width: 5000 }));
-    put("trains", "ok.png", makePng());
-    const result = load();
-    expect(Object.keys(result.assets.trains)).toEqual(["ok"]);
-    expect(warned(result, "nosig.png: not a valid image (signature)")).toBe(
-      true,
-    );
-    expect(warned(result, "wide.png: not a valid image (dimensions)")).toBe(
-      true,
-    );
+    expect(result.warnings).toHaveLength(2);
   });
 
   it("skips svg that is not a document, not UTF-8 or has script", () => {
@@ -130,7 +112,7 @@ describe("loadAssetFolder", () => {
 
   it("skips a file over the limit of its kind", () => {
     put("icons", "big.svg", `<svg>${" ".repeat(MAX_SVG_BYTES)}</svg>`);
-    put("trains", "big.png", Buffer.alloc(MAX_PNG_BYTES + 1));
+    put("logos", "big.svg", `<svg>${" ".repeat(MAX_SVG_BYTES)}</svg>`);
     const result = load();
     expect(result.count).toBe(0);
     expect(result.warnings).toHaveLength(2);
@@ -261,15 +243,14 @@ describe("readAsset and svgText", () => {
       problem: "invalid",
     });
     expect(readAsset("trains", "a", Buffer.from("png"))).toEqual({
-      problem: "signature",
+      problem: "kind",
     });
     expect(svgText(Buffer.from("<html/>"))).toEqual({ problem: "root" });
   });
 });
 
 describe("assetsProblem", () => {
-  const png = `data:image/png;base64,${Buffer.from(makePng()).toString("base64")}`;
-  const good = { icons: { a: SVG }, logos: {}, trains: { t: png } };
+  const good = { icons: { a: SVG }, logos: { b: SVG } };
 
   it("accepts a map", () => {
     expect(assetsProblem(good)).toBeNull();
@@ -283,7 +264,7 @@ describe("assetsProblem", () => {
     ["a kind that is no object", { icons: [] }],
     ["a bad name", { icons: { "../a": SVG } }],
     ["a value that is no text", { icons: { a: 1 } }],
-    ["a train that is no png data", { trains: { a: "http://x/a.png" } }],
+    ["the trains of an older release", { trains: {} }],
     ["a big svg", { icons: { a: "x".repeat(MAX_SVG_BYTES + 1) } }],
   ])("refuses %s", (_what, assets) => {
     expect(assetsProblem(assets)).toEqual(expect.any(String));
