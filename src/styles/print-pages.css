@@ -2,18 +2,6 @@
   .map {
     padding: 0;
   }
-
-  .stock {
-    margin: 0;
-  }
-
-  .tokens {
-    margin: 0;
-  }
-
-  .TileManifest {
-    margin: 0 auto;
-  }
 }
 
 .paginated__page {
@@ -29,14 +17,6 @@
   position: absolute;
   top: 0;
   left: 0;
-}
-
-.tiles {
-  margin: 0.25in;
-}
-
-.tiles label {
-  display: block;
 }
 
 /*

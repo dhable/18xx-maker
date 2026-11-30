@@ -50,7 +50,7 @@ export const startServer = (
   }
 
   // single: unknown routes get index.html so the app can route them;
-  // ignores: false so routes ending in a dotted segment (tiles/57.1) do too
+  // ignores: false so routes ending in a dotted segment (games/x.1) do too
   const serve = sirv(site, { single: true, ignores: false });
   // Only this machine can reach the site
   return http.createServer(serve).listen(port, "127.0.0.1");

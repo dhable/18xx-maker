@@ -15,7 +15,6 @@ const normal = (k) => {
 
 // The page direction each half points at
 const PAGE = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
-export const HALVES = Object.keys(PAGE);
 
 // The unit vector of a half in the frame of the hex, which the page turns by
 // `rotation` degrees (the inverse turn takes a page direction into it).

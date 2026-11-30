@@ -129,9 +129,6 @@ pnpm fix
 # Run schema validation on all data json files (18Broken is skipped, it has
 # schema errors on purpose):
 pnpm validate
-
-# Optimize SVGs
-pnpm svgo
 ```
 
 In CI the Linux tests run in three shards whose reports are merged (the coverage

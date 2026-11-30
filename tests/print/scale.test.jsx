@@ -3,7 +3,6 @@ import { screen } from "@testing-library/react";
 import "@/styles/shell.css";
 import "@/styles/page-elements.css";
 import "@/styles/cutlines.css";
-import "@/styles/footer.css";
 import "@/styles/print-pages.css";
 
 import { games } from "@/data";

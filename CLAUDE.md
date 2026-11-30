@@ -172,8 +172,8 @@ Design checklist for the hexes and the map:
   order is load bearing (`ui.css` first, it declares the layer order; later
   unlayered rules win at equal specificity), so never reorder it. It
   imports `ui.css`, `fonts.css`, `markdown.css`, then the print pages in
-  order: `shell.css` (html, body, root), `page-elements.css` (tokens, map),
-  `cutlines.css`, `footer.css` and `print-pages.css` (print media, paginated
+  order: `shell.css` (html, body, root), `page-elements.css` (the map),
+  `cutlines.css` and `print-pages.css` (print media, paginated
   pages, the preflight undo, print scale). Tests that need the print layout import the slices (`?raw` to inject them).
 - Held back on purpose: `vite` 7 (electron-vite 5 caps at 7),
   `svgo` 3 (4 rewrites every data SVG), `playwright` pinned (the pinned

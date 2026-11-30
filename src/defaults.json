@@ -1,10 +1,5 @@
 {
   "coords": "outside",
-  "font": {
-    "family": "display",
-    "size": "0.15in",
-    "weight": "bold"
-  },
   "cutlines": 25,
   "cutlinesOffset": 0,
   "bleed": 12.5,
@@ -18,6 +13,6 @@
   },
   "theme": "aos",
   "tiles": {
-    "mapWidth": 133.85826771653543
+    "mapWidth": 133.85826771653544
   }
 }

@@ -1,21 +1,17 @@
 import {
   adjust,
   assoc,
-  complement,
   compose,
   curry,
   equals,
-  filter,
   fromPairs,
   ifElse,
   is,
-  isNil,
   length,
   map,
   mergeAll,
   pick,
   split,
-  tap,
   toPairs,
   zipObj,
 } from "ramda";
@@ -33,20 +29,9 @@ export const parseSlug = compose(
   split(":"),
 );
 
-export const log = tap(console.log.bind(console));
-
-export const compact = filter(complement(isNil));
-
 export const mapKeys = curry((fn, obj) =>
   fromPairs(map(adjust(0, fn), toPairs(obj))),
 );
-
-export const linear = curry((percent, p1, p2) => [
-  p1[0] * percent + p2[0] * (1.0 - percent),
-  p1[1] * percent + p2[1] * (1.0 - percent),
-]);
-
-export const midpoint = linear(0.5);
 
 export const inchesToCss = (inches) => `${inches}in`;
 export const unitsToInches = (units) => units / 100.0;

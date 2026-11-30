@@ -32,7 +32,7 @@ const getThemeOptions = (theme) =>
     keys(theme),
   );
 
-// The section names are in links (?config=true&section=tokens): renaming one
+// The section names are in links (?config=true&section=maps): renaming one
 // breaks them.
 export const sections = [
   {
