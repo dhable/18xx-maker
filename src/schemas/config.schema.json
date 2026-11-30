@@ -215,6 +215,7 @@
           "type": "boolean"
         },
         "mapWidth": {
+          "description": "schema.config.tiles.mapWidth",
           "type": "number",
           "exclusiveMinimum": 0
         }

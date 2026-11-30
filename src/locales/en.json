@@ -319,7 +319,7 @@
       },
       "mapWidth": {
         "label": "Hex Width",
-        "description": "The width of a hex of the map, flat side to flat side."
+        "description": "The width of a hex of the map, flat side to flat side. The default is 34 mm (1.339 in), the hexes of the deluxe board and its tiles."
       },
       "margin": {
         "label": "Margin Size",

@@ -66,5 +66,6 @@
   "schema.config.straightCityNames": "No longer used: the names of cities always follow the circle.",
   "schema.config.tiles.id": "No longer used: the map has no tile ids.",
   "schema.config.tiles.colorblind": "No longer used: the map has no tile ids.",
+  "schema.config.tiles.mapWidth": "The width of a hex of the map from flat side to flat side, in hundredths of an inch (100 is 1 inch, 3.937 is 1 mm). The default, 133.858, is 34 mm: the hexes of the deluxe board and its tiles.",
   "schema.config.unused.deprecated": "No longer used, it is ignored."
 }

@@ -31,7 +31,7 @@ export default {
   },
   args: {
     coords: "edge",
-    hexWidth: 150,
+    hexWidth: 133.858,
   },
   argTypes: {
     coords: {

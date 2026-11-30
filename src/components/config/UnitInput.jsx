@@ -15,8 +15,12 @@ import {
 
 const allUnits = {
   inches: 100.0,
-  mm: 3.937007874,
+  mm: 100 / 25.4,
 };
+
+// A value in units, rounded so 34 mm shows as 34, not 33.99999999999999
+const toUnits = (value, units) =>
+  Number((value / allUnits[units]).toPrecision(12));
 
 // Component to help input units
 // `clearable` lets an empty field unset the value (onChange(undefined)), the
@@ -33,7 +37,7 @@ const UnitInput = ({
   let [error, setError] = useState(false);
   let [units, setUnits] = useState("inches");
   const display = (value, units) =>
-    value === undefined ? "" : value / allUnits[units];
+    value === undefined ? "" : toUnits(value, units);
   let [internalValue, setInternalValue] = useState(display(value, units));
 
   const isError = error || errorValidation;
@@ -67,6 +71,12 @@ const UnitInput = ({
     if (text.trim() === "" || Number.isNaN(Number(text))) {
       // Nothing usable was typed, go back to the current value
       setInternalValue(display(value, units));
+      setError(false);
+      return;
+    }
+
+    // The rounded value shown was not changed: keep the exact value
+    if (Number(text) === display(value, units)) {
       setError(false);
       return;
     }
@@ -105,7 +115,7 @@ const UnitInput = ({
           placeholder={
             placeholder === undefined
               ? undefined
-              : `${Number((placeholder / allUnits[units]).toFixed(3))}`
+              : `${toUnits(placeholder, units)}`
           }
           onChange={handler}
           onBlur={commit}

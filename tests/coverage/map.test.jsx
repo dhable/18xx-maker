@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import Map from "@/components/map/Map";
 
 import { games, mapThemes } from "@/data";
+import defaults from "@/defaults.json";
 import { useConfig, useGame } from "@/hooks";
 
 import { all, drawSvg, one } from "@tests/support/render.jsx";
@@ -110,9 +111,11 @@ describe("map frame", () => {
       title(
         await drawSvg(<MapView />, { game: withMap({ hexes }, info) }),
       ).getAttribute("font-size");
-    expect(await size({})).toBe("24");
-    expect(await size({ titleFontSize: 30 })).toBe("30");
-    expect(await size({ titleSize: 30 })).toBe("30");
+    // Sizes are for a hex width of 150, the title scales with the hex
+    const scaled = (n) => String(n * (defaults.tiles.mapWidth / 150));
+    expect(await size({})).toBe(scaled(24));
+    expect(await size({ titleFontSize: 30 })).toBe(scaled(30));
+    expect(await size({ titleSize: 30 })).toBe(scaled(30));
   });
 });
 

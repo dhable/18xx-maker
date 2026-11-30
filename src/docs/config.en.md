@@ -34,18 +34,31 @@ game's own `config` (when allowed).
 The drop down at the top of the panel picks a section. Each setting has a label
 and a description in the panel, so this is only an overview.
 
-| Section | What it changes                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------- |
-| Colors  | the color theme                                                                                   |
-| Layout  | paper size and margins, and the print scale to correct a printer that prints too big or too small |
-| Maps    | where the coordinates go, the width of a hex (flat side to flat side) and how map pages are cut   |
-| Fonts   | the family, size, weight and style of the body and title fonts                                    |
-| Data    | reset, copy, download and import your config, and allow a game's own config                       |
+| Section | What it changes                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------- |
+| Colors  | the color theme                                                                                                   |
+| Layout  | paper size and margins, and the print scale to correct a printer that prints too big or too small                 |
+| Maps    | where the coordinates go, the width of a hex (flat side to flat side, 34 mm by default) and how map pages are cut |
+| Fonts   | the family, size, weight and style of the body and title fonts                                                    |
+| Data    | reset, copy, download and import your config, and allow a game's own config                                       |
 
 The settings of the 18xx tiles and companies are gone: the companies theme,
 company logos, straight city names, companies on tiles, tile ids, colorblind
 ids and the currency options. A stored config or a `config.json` that still
 has them keeps working, they are ignored.
+
+## Hex width
+
+_Hex Width_ in the Maps section (`tiles.mapWidth` in a `config.json`) is the
+printed width of a hex from flat side to flat side. The default is 34 mm, the
+hexes of the deluxe board and its New City tiles, so a printed map takes the
+tiles. In a `config.json` the number is in hundredths of an inch: 100 is
+1 inch, 3.937 is 1 mm, and the default is 133.858 (34 mm). The panel takes it
+in inches or millimeters. Everything on the map (lines, text, the frame) grows
+and shrinks with it.
+
+A stored config only has the settings you changed, so if you never set the hex
+width you get the new default. One you set yourself is kept.
 
 ## Fonts
 

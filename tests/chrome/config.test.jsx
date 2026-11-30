@@ -202,6 +202,34 @@ describe("config drawer", () => {
     expect(store.getState().errors).toEqual({});
   });
 
+  it("shows the 34 mm default hex width and keeps it on a blur", async () => {
+    const { user, store } = renderApp(
+      "/games/18Test/map?config=true&section=maps",
+    );
+    await screen.findByRole("button", { name: "Close Config" });
+
+    const input = screen.getByRole("textbox", { name: "Hex Width" });
+    expect(input).toHaveValue("1.33858267717");
+    // The units of the first unit field of the section, the hex width
+    const units = screen
+      .getAllByRole("combobox")
+      .find((box) => box.textContent === "inches");
+    await user.click(units);
+    await user.click(await screen.findByRole("option", { name: "mm" }));
+    await waitFor(() => expect(input).toHaveValue("34"));
+
+    // The rounded value shown is not stored over the exact default
+    await user.click(input);
+    await user.tab();
+    expect(store.getState().config).toEqual({});
+
+    await user.clear(input);
+    await user.type(input, "38.1{Enter}");
+    await waitFor(() =>
+      expect(store.getState().config.tiles.mapWidth).toBeCloseTo(150, 6),
+    );
+  });
+
   it("sets the paper width and height from a paper size button", async () => {
     const { user, store } = renderApp(
       "/games/18Test/map?config=true&section=layout",

@@ -1,3 +1,4 @@
+import appDefaults from "@/defaults.json";
 import { resolveConfig, searchToConfig } from "#util/resolveConfig";
 
 describe("searchToConfig", () => {
@@ -210,5 +211,30 @@ describe("the print scale", () => {
     const { config } = resolveConfig({ defaults, stored });
     expect(config.printScale).toBe(100);
     expect(config.cards.dice).toEqual({ dtgDie: { width: 1 } });
+  });
+});
+
+describe("the hex width", () => {
+  // 34 mm in hundredths of an inch
+  const MM34 = (34 / 25.4) * 100;
+
+  it("is 34 mm flat to flat by default", () => {
+    expect(appDefaults.tiles.mapWidth).toBeCloseTo(MM34, 10);
+  });
+
+  it("follows the default for a stored config that never set it", () => {
+    // A config stored by an older release: only what the user changed, so
+    // the old default of 150 is never in it
+    const stored = { theme: "aos", paper: { width: 595, height: 842 } };
+    const { config } = resolveConfig({ defaults: appDefaults, stored });
+    expect(config.tiles.mapWidth).toBeCloseTo(MM34, 10);
+  });
+
+  it("keeps a width the user set", () => {
+    const { config } = resolveConfig({
+      defaults: appDefaults,
+      stored: { tiles: { mapWidth: 150 } },
+    });
+    expect(config.tiles.mapWidth).toBe(150);
   });
 });
