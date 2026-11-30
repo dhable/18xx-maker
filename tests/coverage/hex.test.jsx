@@ -122,49 +122,71 @@ describe("hex colors", () => {
 });
 
 describe("hex cities", () => {
-  it("fills a light city with its goods and a white border", async () => {
+  it("draws a light city like a light New City tile", async () => {
     const svg = await drawHex({
       name: "Pittsburgh",
       city: { color: "purple", label: "4" },
     });
-    const [, , goods, border] = polygons(svg);
+    // The band is the whole hex, the goods inside it with the rule around
+    const band = polygons(svg)[2];
+    expect(band).toHaveAttribute("fill", aos.parchment);
+    const goods = one(svg, "path");
     expect(goods).toHaveAttribute("fill", aos.purple);
-    expect(border).toHaveAttribute("stroke", aos.white);
+    expect(goods).toHaveAttribute("stroke", aos.bronze);
     expect(one(svg, "circle")).toHaveAttribute("fill", aos.cream);
-    // Cream boxes with the label in ink, top (turned) and bottom
-    const boxes = all(svg, "rect");
-    expect(boxes).toHaveLength(2);
-    boxes.forEach((box) => expect(box).toHaveAttribute("fill", aos.cream));
+    // Labels in bronze in the tabs, names in parchment, top and bottom
     expect(texts(svg)).toEqual(["4", "Pittsburgh", "4", "Pittsburgh"]);
+    expect(attr(svg, "text", "fill")).toEqual([
+      aos.bronze,
+      aos.parchment,
+      aos.bronze,
+      aos.parchment,
+    ]);
     expect(all(svg, "g[transform='rotate(180)']")).toHaveLength(1);
     // The names follow the circle
     expect(all(svg, "textPath")).toHaveLength(2);
   });
 
-  it("draws a dark city with a dark border and dark boxes", async () => {
+  it("writes the label upright on the top edge and turned on the bottom", async () => {
+    const svg = await drawHex({ city: { color: "red", label: "B" } });
+    const [top, bottom] = all(svg, "text");
+    // The top label is above the center, not turned
+    expect(Number(top.getAttribute("y"))).toBeLessThan(0);
+    expect(top.closest("g[transform='rotate(180)']")).toBeNull();
+    // The bottom one is the same label turned around the center
+    expect(bottom.closest("g[transform='rotate(180)']")).not.toBeNull();
+    expect(bottom).toHaveAttribute("y", top.getAttribute("y"));
+  });
+
+  it("draws a dark city with a bronze band and a parchment rule", async () => {
     const svg = await drawHex({
-      city: { color: "red", label: "A", scheme: "dark" },
+      city: { color: "black", label: "A", scheme: "dark" },
     });
-    expect(polygons(svg)[3]).toHaveAttribute("stroke", aos.ink);
-    all(svg, "rect").forEach((box) =>
-      expect(box).toHaveAttribute("fill", aos.ink),
-    );
+    expect(polygons(svg)[2]).toHaveAttribute("fill", aos.bronze);
+    expect(one(svg, "path")).toHaveAttribute("stroke", aos.parchment);
     all(svg, "text").forEach((text) =>
-      expect(text).toHaveAttribute("fill", aos.white),
+      expect(text).toHaveAttribute("fill", aos.parchment),
     );
     // No name, no path for it
     expect(all(svg, "textPath")).toHaveLength(0);
   });
 
+  it("writes the name in parchment on every goods color", async () => {
+    for (const color of ["red", "yellow", "blue", "purple", "black"]) {
+      const svg = await drawHex({ name: "Ely", city: { color } });
+      expect(attr(svg, "text", "fill")).toEqual([aos.parchment, aos.parchment]);
+    }
+  });
+
   it("takes a CSS goods color and draws no label box without a label", async () => {
     const svg = await drawHex({ city: { color: "#123456" } });
-    expect(polygons(svg)[2]).toHaveAttribute("fill", "#123456");
-    expect(all(svg, "rect")).toHaveLength(0);
+    expect(one(svg, "path")).toHaveAttribute("fill", "#123456");
+    expect(all(svg, "text")).toHaveLength(0);
   });
 
   it("draws a goods color that is no color in ink", async () => {
     const svg = await drawHex({ city: { color: "plaid" } });
-    expect(polygons(svg)[2]).toHaveAttribute("fill", aos.ink);
+    expect(one(svg, "path")).toHaveAttribute("fill", aos.ink);
   });
 
   it("covers the terrain glyph", async () => {
@@ -172,7 +194,8 @@ describe("hex cities", () => {
       terrain: "mountain",
       city: { color: "blue", label: "1" },
     });
-    expect(all(svg, "path")).toHaveLength(0);
+    // Only the outline of the goods, no glyph
+    expect(all(svg, "path")).toHaveLength(1);
   });
 
   it("makes a long name smaller", async () => {

@@ -7,23 +7,25 @@ that names a theme that is gone uses it too.
 
 ## Color names
 
-| Name       | Used for                                                   |
-| ---------- | ---------------------------------------------------------- |
-| `plain`    | plain land and river hexes                                 |
-| `outline`  | the outline of plain land                                  |
-| `mountain` | mountain hexes                                             |
-| `water`    | water hexes                                                |
-| `river`    | river lines and the wave of a river hex                    |
-| `paper`    | the paper of the frame, and the background by default      |
-| `cream`    | the circle of a city, the dot of a town, light label boxes |
-| `red`      | goods color                                                |
-| `blue`     | goods color                                                |
-| `yellow`   | goods color                                                |
-| `purple`   | goods color                                                |
-| `black`    | goods color                                                |
-| `hexside`  | hexside lines                                              |
-| `ink`      | text, the rule of the frame, dark borders and label boxes  |
-| `white`    | the border of a light city, text on dark colors            |
+| Name        | Used for                                                                 |
+| ----------- | ------------------------------------------------------------------------ |
+| `plain`     | plain land and river hexes                                               |
+| `outline`   | the outline of plain land                                                |
+| `mountain`  | mountain hexes                                                           |
+| `water`     | water hexes                                                              |
+| `river`     | river lines and the wave of a river hex                                  |
+| `paper`     | the paper of the frame, and the background by default                    |
+| `cream`     | the circle of a city, the dot of a town, cost boxes                      |
+| `parchment` | the band of a light city, the rule and labels of a dark city, city names |
+| `bronze`    | the band of a dark city, the rule and labels of a light city             |
+| `red`       | goods color                                                              |
+| `blue`      | goods color                                                              |
+| `yellow`    | goods color                                                              |
+| `purple`    | goods color                                                              |
+| `black`     | goods color                                                              |
+| `hexside`   | hexside lines                                                            |
+| `ink`       | text, the rule of the frame, a goods color that is no color              |
+| `white`     | text on dark colors                                                      |
 
 Other hexes get an outline in a darker shade of their own fill, and the glyph
 of a mountain is a lighter shade of the mountain color.

@@ -156,7 +156,7 @@
           }
         },
         "city": {
-          "description": "A city: the hex is filled with the color of its goods, with a cream circle in the middle and the label on the top and bottom edges. The name of the hex is written around the circle.",
+          "description": "A city, drawn like a New City tile: a band along the edge with a thin rule, the color of its goods inside it, a cream circle in the middle and the label in a tab of the band on the top and bottom edges. The name of the hex is written around the circle.",
           "type": "object",
           "properties": {
             "color": {
@@ -169,7 +169,7 @@
               "pattern": "^([1-6]|[A-H])$"
             },
             "scheme": {
-              "description": "light (the default) draws a white border and cream label boxes, dark a dark border and dark label boxes.",
+              "description": "light (the default) draws a parchment band with a bronze rule and labels, dark a bronze band with a parchment rule and labels.",
               "type": "string",
               "enum": ["light", "dark"]
             }

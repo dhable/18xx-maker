@@ -102,19 +102,25 @@ A line to `center` is straight, for the source of a river.
 
 ### Cities
 
-A city fills the whole hex with the color of its goods, with a border inside
-its edge and a large cream circle in the middle.
+A city is drawn like a New City tile of the deluxe edition: a band along the
+edge of the hex, a thin rule inside it, the color of its goods filling the
+rest, and a large cream circle in the middle. The band reaches into the goods
+as a rounded tab on the top and bottom edges, which holds the label.
 
 - `color` is the goods color: `red`, `blue`, `yellow`, `purple` or `black`
   (colors of the theme), or a CSS color.
 - `label` is `1` to `6` for the cities of the goods display, or `A` to `H` for
-  a new city. It is written in a small box on the bottom edge, and again on the
-  top edge turned around, so it reads from both sides of the table.
-- `scheme` is `light` (the default: a white border and cream label boxes) or
-  `dark` (a dark border and dark label boxes).
+  a new city. It is written in both tabs with the top of the letter towards
+  the edge: upright on the top edge, and upside down on the bottom edge, so it
+  reads from both sides of the table.
+- `scheme` is `light` (the default: a `parchment` band with a `bronze` rule
+  and labels) or `dark` (a `bronze` band with a `parchment` rule and labels).
+  The New City tiles A to D are light and E to H dark, but the map does not
+  enforce it: any label can have either scheme.
 
-The `name` of the hex is written around the circle, on the left reading up and
-on the right reading down. A long name gets smaller so it fits.
+The `name` of the hex is written in `parchment` around the circle, on every
+goods color, on the left reading up and on the right reading down. A long name
+gets smaller so it fits.
 
 ```json
 {
