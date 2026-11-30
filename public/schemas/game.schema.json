@@ -264,7 +264,7 @@
           ]
         },
         "nameFontSize": {
-          "description": "Font size of the names of cities, for a hex width of 150 (towns use a bit less). The default is 9.",
+          "description": "The name size of the game, for a hex width of 150. The default is 9. Cities draw their names 1.79 times as big (at 9 the cap height of the names of the New City tiles, 7.5% of the hex width), towns 0.85 times, lakes and regions at this size.",
           "type": "number"
         },
         "titleFontWeight": {

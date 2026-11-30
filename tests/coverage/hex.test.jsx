@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { CAP_HEIGHT } from "@/components/hex/ArcText";
+import { CITY, NAME_SCALE } from "@/components/hex/City";
 import Hex, { hexColors, terrainOf } from "@/components/hex/Hex";
 
 import { mapThemes } from "@/data";
+import { WIDTH } from "@/util/hex";
 
 import { all, attr, drawSvg, one } from "@tests/support/render.jsx";
 
@@ -206,8 +209,15 @@ describe("hex cities", () => {
           "text",
         ).getAttribute("font-size"),
       );
-    expect(await size("Ely")).toBe(9);
-    expect(await size("Llanfairpwllgwyngyll")).toBeLessThan(9);
+    // The default name has the cap height of the tiles, 7.5% of the width
+    const ely = await size("Ely");
+    expect(ely).toBeCloseTo((0.075 * WIDTH) / CAP_HEIGHT, 3);
+    expect(ely).toBeCloseTo(9 * NAME_SCALE, 3);
+    // The longest name fits the arc between the tabs at a smaller size
+    const long = await size("Llanfairpwllgwyngyll");
+    expect(long).toBeLessThan(ely);
+    const arc = ((CITY.circle + CITY.nameGap) * Math.PI * 120) / 180;
+    expect(20 * 0.55 * long).toBeLessThanOrEqual(arc);
   });
 
   it("uses the name fonts of the game", async () => {

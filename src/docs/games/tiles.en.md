@@ -119,8 +119,10 @@ as a rounded tab on the top and bottom edges, which holds the label.
   enforce it: any label can have either scheme.
 
 The `name` of the hex is written in `parchment` around the circle, on every
-goods color, on the left reading up and on the right reading down. A long name
-gets smaller so it fits.
+goods color, on the left reading up and on the right reading down. Its cap
+height is 7.5% of the width of the hex at the default `info.nameFontSize`,
+like "NEW CITY" on the tiles; a long name gets smaller so it fits between the
+tabs.
 
 ```json
 {

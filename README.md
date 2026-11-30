@@ -153,7 +153,7 @@ The schema does not allow unknown fields.
 | `subtitle`, `designer`, `publisher`   |                     | Text on the Info page and the game list                                                                                                                                                   |
 | `titleFontSize`                       | 24                  | Size of the map title, for a hex width of 150 units (it scales with the hex)                                                                                                              |
 | `titleFontFamily`, `titleFontWeight`  | the title font role | Font of the map title                                                                                                                                                                     |
-| `nameFontSize`                        | 9                   | Size of city names, for a hex width of 150 units; towns use 0.85 of it                                                                                                                    |
+| `nameFontSize`                        | 9                   | The name size, for a hex width of 150 units: city names are 1.79 times it (cap height 7.5% of the hex, like the tiles), town names 0.85 times, area names this size                       |
 | `nameFontFamily`, `nameFontWeight`    | the title font role | Font of city, town and area names                                                                                                                                                         |
 | `mapCoordinates`                      | `numbersVertical`   | Where the coordinate labels go: `numbersVertical` or `lettersHorizontal` (the same, the default), or `numbersHorizontal`, `lettersVertical` or `reversed` (the same, the other way round) |
 | `extraTotalWidth`, `extraTotalHeight` |                     | Extra room on the page around the map, in hundredths of an inch at a hex width of 150                                                                                                     |
@@ -207,7 +207,7 @@ A city is drawn like a deluxe New City tile: a band along the edge with a thin
 rule inside it, the goods color filling the rest, a cream circle in the
 middle, and the label in a rounded tab of the band on the top and bottom
 edges. The name is written twice around the circle in parchment, on the left
-reading up and on the right reading down; a long name gets smaller to fit.
+reading up and on the right reading down, with the cap height of the tile lettering (7.5% of the hex width); a long name gets smaller to fit between the tabs.
 
 | Field    | Values                                                     | Default  | What it does                                                                                                        |
 | -------- | ---------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |

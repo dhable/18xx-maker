@@ -24,7 +24,14 @@ export const CITY = {
   // The radius of the circle in the middle (36% of the width across)
   circle: 0.18 * WIDTH,
   nameGap: 0.025 * WIDTH,
+  // The cap height of the name, like "NEW CITY" on the tiles: 7.5% of the
+  // width at the default name size (info.nameFontSize, 9)
+  nameCap: 0.075 * WIDTH,
 };
+
+// How much bigger a city name is than the name size of the game (9 by
+// default), so the default gives the cap height of the tiles
+export const NAME_SCALE = CITY.nameCap / CAP_HEIGHT / 9;
 
 const pt = (x, y) =>
   `${Math.round(x * 1000) / 1000 + 0} ${Math.round(y * 1000) / 1000 + 0}`;
@@ -102,7 +109,7 @@ const Half = ({ label, name, colors, fonts }) => (
       radius={CITY.circle + CITY.nameGap}
       from={120}
       to={240}
-      font={fonts.name}
+      font={{ ...fonts.name, fontSize: NAME_SCALE * fonts.name.fontSize }}
       fill={colors.name}
     />
   </g>

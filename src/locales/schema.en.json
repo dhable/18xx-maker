@@ -2,7 +2,7 @@
   "schema.game.info.publisher": "The publisher of the game, shown as text on the game info page and in the game list",
   "schema.game.info.nameFontFamily": "Font family of the names of cities and towns.",
   "schema.game.info.nameFontWeight": "Font weight of the names of cities and towns.",
-  "schema.game.info.nameFontSize": "Font size of the names of cities, for a hex width of 150 (towns use a bit less). The default is 9.",
+  "schema.game.info.nameFontSize": "The name size of the game, for a hex width of 150. The default is 9. Cities draw their names 1.79 times as big (at 9 the cap height of the names of the New City tiles, 7.5% of the hex width), towns 0.85 times, lakes and regions at this size.",
   "schema.game.info.titleFontWeight": "Font weight of the title of the map.",
   "schema.game.info.titleFontSize": "Font size of the title along the left edge of the frame, for a hex width of 150. The default is 24.",
   "schema.game.info.titleSize": "Deprecated, use titleFontSize.",

@@ -20,14 +20,14 @@ still override.
 
 How the map looks:
 
-| Field                                 | What it does                                                                                   |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `titleFontSize`                       | The size of the title along the left edge of the frame, for a hex width of 150 (24 by default) |
-| `titleFontFamily`, `titleFontWeight`  | The font of the title                                                                          |
-| `nameFontFamily`, `nameFontWeight`    | The font of the names of cities and towns                                                      |
-| `nameFontSize`                        | The size of the names of cities for a hex width of 150 (9 by default), towns use a bit less    |
-| `mapCoordinates`                      | Which of the letters and numbers of the coordinates go across the top                          |
-| `extraTotalWidth`, `extraTotalHeight` | Extra room on the page around the map                                                          |
+| Field                                 | What it does                                                                                                                              |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `titleFontSize`                       | The size of the title along the left edge of the frame, for a hex width of 150 (24 by default)                                            |
+| `titleFontFamily`, `titleFontWeight`  | The font of the title                                                                                                                     |
+| `nameFontFamily`, `nameFontWeight`    | The font of the names of cities and towns                                                                                                 |
+| `nameFontSize`                        | The name size for a hex width of 150 (9 by default): city names are 1.79 times it (the lettering of the New City tiles), towns 0.85 times |
+| `mapCoordinates`                      | Which of the letters and numbers of the coordinates go across the top                                                                     |
+| `extraTotalWidth`, `extraTotalHeight` | Extra room on the page around the map                                                                                                     |
 
 ## Links
 
