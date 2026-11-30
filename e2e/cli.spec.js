@@ -54,45 +54,16 @@ test.describe("maker export 18Test", () => {
     ]);
   });
 
-  test("loads the custom images of the assets folder, unless --no-assets", () => {
-    const args = ["18Test"];
+  test("reads no custom images, and refuses the flags that were for them", () => {
+    const result = maker(out, "18Test");
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).not.toMatch(/Assets:/);
 
-    const withAssets = maker(out, ...args);
-    expect(withAssets.status, withAssets.stderr).toBe(0);
-    expect(withAssets.stdout).toMatch(/Assets: 2 custom images for 18Test/);
-
-    fs.rmSync(path.join(out, "18Test"), { recursive: true });
-    const without = maker(out, ...args, "--no-assets");
-    expect(without.status, without.stderr).toBe(0);
-    expect(without.stdout).not.toMatch(/Assets:/);
-  });
-
-  test("takes the assets folder of a game file and of --assets", () => {
-    const game = path.join(out, "mine.json");
-    const games = path.resolve(import.meta.dirname, "../src/data/games");
-    fs.copyFileSync(path.join(games, "18Test.json"), game);
-    const bundled = path.join(games, "18Test.assets");
-    const run = (...extra) => maker(out, game, ...extra);
-
-    // Nothing next to the file: the images the game uses are missing
-    const none = run();
-    expect(none.status, none.stderr).toBe(0);
-    expect(none.stdout).not.toMatch(/Assets:/);
-
-    const named = run("--assets", bundled);
-    expect(named.status, named.stderr).toBe(0);
-    expect(named.stdout).toMatch(/Assets: 2 custom images for mine from/);
-
-    fs.cpSync(bundled, path.join(out, "mine.assets"), { recursive: true });
-    fs.writeFileSync(path.join(out, "mine.assets/icons/bad name.svg"), "x");
-    const beside = run();
-    expect(beside.status, beside.stderr).toBe(0);
-    expect(beside.stdout).toMatch(/Assets: 2 custom images for mine/);
-    expect(beside.stderr).toMatch(/bad name\.svg: the name is not usable/);
-
-    const missing = run("--assets", path.join(out, "nope"));
-    expect(missing.status).not.toBe(0);
-    expect(missing.stderr).toMatch(/nope not found/);
+    for (const flags of [["--assets", "x"], ["--no-assets"]]) {
+      const refused = maker(out, "18Test", ...flags);
+      expect(refused.status).toBe(2);
+      expect(refused.stderr).toContain(`unknown option '${flags[0]}'`);
+    }
   });
 
   test("refuses the flags of the formats that are gone", () => {

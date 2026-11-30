@@ -42,9 +42,6 @@ export const createApi = ({ ipcRenderer, webUtils, argv }) => {
           code && { code },
         );
       }),
-    // The custom images of a game file, read from its <game>.assets folder
-    // (an asset map, see util/assetNames)
-    loadAssets: (id) => ipcRenderer.invoke("loadAssets", id),
     loadSummaries: () => ipcRenderer.invoke("loadSummaries"),
     openGame: () =>
       ipcRenderer
@@ -84,11 +81,6 @@ export const createApi = ({ ipcRenderer, webUtils, argv }) => {
     // The menu items that stand for a key of the app (see runKey)
     onMenu: (callback) =>
       ipcRenderer.on("menu", (_event, key) => callback(key)),
-
-    // The images of the open game file changed outside the app: the id of
-    // the electron game and its asset map (to be sanitized like any other)
-    onAssets: (callback) =>
-      ipcRenderer.on("assets", (_event, id, assets) => callback(id, assets)),
 
     onGame: (callback) =>
       ipcRenderer.on("game", (_event, game) => callback(game)),

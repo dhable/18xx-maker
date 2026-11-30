@@ -17,7 +17,6 @@ import {
   slugOfPath,
 } from "./config.js";
 import { registerExport } from "./export.js";
-import { folderAssets } from "./folderAssets.js";
 import { TYPE, loadGame, openGame, saveGamePath } from "./game.js";
 import { assertGamePath, guardHandle, guardOn, guardSync } from "./guard.js";
 import { createLoadGame } from "./loadGame.js";
@@ -154,10 +153,6 @@ ipcMain.handle(
     slugOfPath,
   }),
 );
-
-// The custom images of a game file (its <game>.assets folder), which the
-// page sanitizes. The app never writes there.
-handle("loadAssets", folderAssets.handler);
 
 on(
   "addRecent",

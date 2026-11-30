@@ -27,17 +27,14 @@ import {
   createClearLoadingGame,
   createDownloadPercent,
   createProgressAlert,
-  createSetAssets,
   createSetLoadingGame,
   createUpdate,
   loadGame,
   receiveGame,
 } from "@/state";
-import { sanitizeAssets } from "@/util/assets";
 import capability from "@/util/capability";
 import { sniffConfigFile } from "@/util/config";
 import { captureFiles, isGameDrop } from "@/util/drop";
-import { ELECTRON } from "@/util/loading";
 import { useBooleanParam } from "@/util/query";
 import { addRecent } from "@/util/recent";
 import { getRenderInput } from "@/util/renderInput";
@@ -184,9 +181,6 @@ body {
       const onGame = (game) => dispatch(receiveGame(game));
 
       window.api.onAlert(compose(dispatch, createAlert));
-      window.api.onAssets((id, assets) =>
-        dispatch(createSetAssets(`${ELECTRON}:${id}`, sanitizeAssets(assets))),
-      );
       window.api.onGame(onGame);
       window.api.onProgress(compose(dispatch, createProgressAlert));
       window.api.onRedirect(navigate);

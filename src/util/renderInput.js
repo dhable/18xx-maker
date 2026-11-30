@@ -4,9 +4,8 @@ import { renderGame } from "../export/render.js";
 // instead of loading them, and has no chrome. The caller sets
 // window.__RENDER_INPUT__ (Playwright's addInitScript) or window.api.renderInput
 // (the Electron preload) to
-//   { id, game, config, assets }
-// where assets (optional) are the custom images of the game (util/assetNames),
-// and config only has the layers below the URL parameters and the game's own
+//   { id, game, config }
+// where config only has the layers below the URL parameters and the game's own
 // config: the defaults, config.json and the user's config.
 //
 // The mode is decided once, when this is first called (the store does, at
@@ -24,7 +23,6 @@ export const getRenderInput = () => {
         id,
         game: renderGame(given.game, id),
         config: given.config,
-        assets: given.assets,
       };
     }
   }

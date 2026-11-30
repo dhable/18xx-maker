@@ -1,10 +1,7 @@
 import { games } from "@/data";
-import { bundledAssets } from "@/data/gameAssets";
 import {
   REMOVED,
-  assetIssues,
   closest,
-  customReferences,
   deprecatedIssues,
   deprecatedPaths,
   leaves,
@@ -508,105 +505,15 @@ describe("gameValidation", () => {
     });
   });
 
-  describe("custom images", () => {
-    const game = {
-      // The removed parts of a game are not drawn, their images do not count
+  it("finds no problem in 18Test", async () => {
+    expect(await validateGame(games["18Test"])).toEqual([]);
+  });
+
+  it("ignores the custom images a game names, which nothing draws", async () => {
+    const issues = await validateGame({
+      ...games["18Test"],
       tokens: [{ icon: "custom/star" }],
-      companies: [{ name: "A", logo: "custom/gone" }],
-      trains: [{ name: "2", image: "custom/loco" }],
-      map: {
-        hexes: {
-          plain: {
-            icons: [{ type: "custom/star" }, { type: "boat" }],
-            terrain: [{ type: "custom/mud" }],
-            tokens: [{ logo: "custom/crest" }, { icon: "custom/gone" }],
-            hexes: ["A1"],
-          },
-          city: { color: "plain", icons: { 1: "custom/star" }, hexes: ["A2"] },
-          single: { terrain: { type: "custom/pit" }, hexes: ["A3"] },
-        },
-      },
-      // Not an image reference
-      info: { description: "custom/star", image: "custom/nothing" },
-    };
-
-    it("finds the references with their kind and pointer", () => {
-      expect(
-        customReferences(game).map(({ kind, id, pointer }) => [
-          kind,
-          id,
-          pointer,
-        ]),
-      ).toEqual([
-        ["icons", "custom/star", "#/map/hexes/plain/icons/0/type"],
-        ["icons", "custom/mud", "#/map/hexes/plain/terrain/0/type"],
-        ["logos", "custom/crest", "#/map/hexes/plain/tokens/0/logo"],
-        ["icons", "custom/gone", "#/map/hexes/plain/tokens/1/icon"],
-        ["icons", "custom/star", "#/map/hexes/city/icons/1"],
-        ["icons", "custom/pit", "#/map/hexes/single/terrain/type"],
-      ]);
     });
-
-    it("warns about the ones the game does not have", () => {
-      const assets = {
-        icons: { star: "x", mud: "x" },
-        logos: { crest: "x" },
-      };
-      expect(
-        assetIssues(game, assets).map(({ code, severity, pointer, params }) => [
-          code,
-          severity,
-          pointer,
-          params.id,
-        ]),
-      ).toEqual([
-        [
-          "missing-asset",
-          "warning",
-          "map.hexes.plain.tokens[1].icon",
-          "custom/gone",
-        ],
-        [
-          "missing-asset",
-          "warning",
-          "map.hexes.single.terrain.type",
-          "custom/pit",
-        ],
-      ]);
-    });
-
-    it("finds an image by its own name only", () => {
-      const assets = { icons: Object.create(null), logos: {} };
-      const data = {
-        map: {
-          hexes: {
-            a: {
-              tokens: [
-                { icon: "custom/__proto__" },
-                { icon: "custom/toString" },
-              ],
-            },
-          },
-        },
-      };
-      expect(assetIssues(data, assets)).toHaveLength(2);
-    });
-
-    it("does not look at the images of the removed 18xx fields of a hex", () => {
-      const data = {
-        map: {
-          hexes: [{ hexes: ["A1"], icons: [{ type: "custom/star" }] }],
-        },
-      };
-      expect(customReferences(data)).toEqual([]);
-    });
-
-    it("finds no problem in 18Test, with its images or without", async () => {
-      expect(
-        await validateGame(games["18Test"], bundledAssets["18Test"]),
-      ).toEqual([]);
-      expect(await validateGame(games["18Test"], {})).toEqual([]);
-      expect(await validateGame(games["18Test"])).toEqual([]);
-    });
+    expect(issues.map(({ code }) => code)).not.toContain("missing-asset");
   });
 });

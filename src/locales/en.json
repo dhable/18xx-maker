@@ -44,7 +44,6 @@
     "enum": "{{value}} is not allowed here. Use one of: {{values}}.",
     "required": "Missing the required field \"{{field}}\".",
     "generic": "{{message}}",
-    "missing-asset": "The game has no {{kind}} image {{id}}. Add it in the Images tab, or put the file in the .assets folder of the game.",
     "failed": "The game file could not be checked.",
     "deprecated-generic": "This field is deprecated.",
     "deprecations": {
@@ -172,10 +171,6 @@
       "gameInfo": {
         "title": "Game Info and Rules",
         "description": "Describe the game info and rules pages"
-      },
-      "images": {
-        "title": "Custom Images",
-        "description": "Add your own icons and logos"
       },
       "themes": {
         "title": "Color Themes",
@@ -401,7 +396,7 @@
     "configInvalidJsonMessage": "The text is not valid JSON",
     "configImported": "Config Imported",
     "configImportedMessage": "Your settings were replaced with the imported config",
-    "dropGameOnly": "Drop a game file (.json) or a config.json here. Images go in the .assets folder next to the game file."
+    "dropGameOnly": "Drop a game file (.json) or a config.json here."
   },
   "ui": {
     "close": "Close",

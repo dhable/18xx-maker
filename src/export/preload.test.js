@@ -79,28 +79,6 @@ describe("the preload api", () => {
     expect(api.newGame).toBeUndefined();
     expect(api.saveGameAs).toBeUndefined();
     expect(api.onMenu).toBeUndefined();
-    // Nothing that reads or writes the images of a game
-    expect(api.addAsset).toBeUndefined();
-    expect(api.loadAssets).toBeUndefined();
-    expect(api.onAssets).toBeUndefined();
     expect(ipc.sendSync).toHaveBeenCalledWith("getRenderInput", "abc");
-  });
-
-  it("loads the images of a game and calls back when they change", async () => {
-    const ipc = fakeIpc();
-    ipc.invoke.mockResolvedValue({ icons: {}, logos: {} });
-    const api = createApi({ ipcRenderer: ipc, webUtils: {}, argv: [] });
-    const callback = vi.fn();
-
-    expect(await api.loadAssets("abc")).toEqual({
-      icons: {},
-      logos: {},
-    });
-    expect(ipc.invoke).toHaveBeenCalledWith("loadAssets", "abc");
-
-    api.onAssets(callback);
-    expect(ipc.on).toHaveBeenCalledWith("assets", expect.any(Function));
-    ipc.on.mock.calls[0][1]({}, "abc", { icons: { a: "<svg/>" } });
-    expect(callback).toHaveBeenCalledWith("abc", { icons: { a: "<svg/>" } });
   });
 });

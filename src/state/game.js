@@ -4,7 +4,6 @@ import { equals, omit } from "ramda";
 
 import { games } from "@/data";
 import { createAlert } from "@/state/alerts";
-import { hydrateAssets } from "@/state/assets";
 import { loadSummaries } from "@/state/summaries";
 import { parseSlug } from "@/util";
 import capability from "@/util/capability";
@@ -116,22 +115,11 @@ export const loadGame =
       return reject(new Error(`Unknown game type ${type}`));
     })
       .then(async (game) => {
-        // The images of the game come with it (render mode has them already)
-        const hydrate = async () => {
-          if (render && slug === render.game.meta.slug) return;
-          await hydrateAssets(dispatch, getState, game.meta);
-        };
-
         if (quiet) {
-          if (!getState().game) {
-            await hydrate();
-            // A game may have been opened while the images were read
-            if (!getState().game) dispatch(createSetGame(game));
-          }
+          if (!getState().game) dispatch(createSetGame(game));
           return game;
         }
 
-        await hydrate();
         const typeLabel = type[0].toUpperCase() + type.slice(1);
         dispatch(createSetGame(game));
         dispatch(

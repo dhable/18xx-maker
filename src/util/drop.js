@@ -1,5 +1,3 @@
-import { extensionOf } from "@/util/assetNames";
-
 // The files of a drop, read before the handler returns (the items of a drop
 // are gone after it): { file, directory } for each, the file undefined when
 // the item has none
@@ -29,6 +27,13 @@ export const captureFiles = (dataTransfer) => {
     file,
     directory: false,
   }));
+};
+
+// The lower-cased extension of a file name without the dot ("A.JSON" is
+// "json"), or "" for none
+const extensionOf = (fileName) => {
+  const match = /\.([^./\\]+)$/.exec(String(fileName ?? ""));
+  return match ? match[1].toLowerCase() : "";
 };
 
 // A drop of one json file (or of something the browser hides the file of) is

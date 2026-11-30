@@ -53,8 +53,7 @@ export const validateLoadedGame = (game) => async (dispatch, getState) => {
   let issues;
   try {
     const { validateGame } = await import("@/util/gameValidation");
-    // The custom images are checked once the game's images were loaded
-    issues = await validateGame(game, getState().assets?.[slug]);
+    issues = await validateGame(game);
   } catch {
     issues = [{ severity: "warning", code: "failed", pointer: "", params: {} }];
   }

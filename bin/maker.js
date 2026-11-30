@@ -14,7 +14,7 @@ program.exitOverride();
 // Add in commands
 const compileCommand = program
   .command("compile")
-  .description("compile 18xx Maker assets");
+  .description("compile the schemas");
 compileCommand
   .command("publish", { isDefault: true })
   .description("write the schemas with their text to public/schemas")
@@ -37,11 +37,6 @@ program
     "only this map variation, or all for every one (0 is the first)",
   )
   .option("--config <file>", "a config file to export with")
-  .option(
-    "--assets <folder>",
-    "a folder with icons, logos and trains folders of custom images (default: <game>.assets next to the game file)",
-  )
-  .option("--no-assets", "do not use custom images")
   .option("-o, --out <folder>", "the folder for the game folders", "render")
   .option("-j, --jobs <n>", "how many files to capture at the same time", "1")
   .option("-a, --all", "export all bundled games")

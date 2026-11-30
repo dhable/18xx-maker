@@ -302,8 +302,9 @@ Notes:
   `KNOWN_ISSUES`; fix them and delete the
   entry (the spec fails if an entry no longer applies).
 - `e2e/cli.spec.js` runs `maker export` on 18Test against the built site (it
-  serves it on a free port of its own) and checks the pdf files, the custom
-  images, the flags of removed formats and the `exports` of a game file.
+  serves it on a free port of its own) and checks the pdf files, that it reads
+  no custom images, the flags of removed formats and the `exports` of a game
+  file.
   `pnpm test:e2e` skips it (`cli*.spec.js` is ignored in
   `playwright.config.js`); it runs only under `pnpm test:export`.
 - The vitest projects only include `src/`, `tests/` and the unit tests of

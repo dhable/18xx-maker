@@ -1,7 +1,6 @@
 import { assoc, indexBy, map, omit, prop } from "ramda";
 
 import { getGameSummary, loadFile } from "@/util/loading";
-import { deleteAssets } from "@/util/storage/assets";
 import {
   GAME_DIRECTORY_STORE,
   GAME_FILE_STORE,
@@ -161,9 +160,7 @@ export const saveGameHandle = (handle) => {
 };
 
 export const deleteGame = (id) =>
-  op(GAME_FILE_STORE, (store) => store.delete(id), true).then(() =>
-    deleteAssets(slug(id)),
-  );
+  op(GAME_FILE_STORE, (store) => store.delete(id), true).then(() => {});
 
 const gameHandle = (id) => loadGameSummary(id).then(prop("handle"));
 

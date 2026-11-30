@@ -5,16 +5,7 @@ import { exportJobs, formatFolder } from "@/export/names.js";
 import { resolveExportOptions } from "@/export/options.js";
 import { renderSlug } from "@/export/render.js";
 import { selectDocs } from "@/export/select.js";
-import { assetTotals } from "@/util/assetNames";
 import { resolveConfig } from "@/util/resolveConfig";
-
-// The custom images that go with a request: those of a game that is not a file
-// of the app (a bundled or browser game). The main process reads the folder of
-// a file game itself and ignores what the page sends, so nothing is sent.
-const requestAssets = (game, assets) =>
-  assets && game.meta?.type !== "electron" && assetTotals(assets).count > 0
-    ? { assets }
-    : {};
 
 // The layers of the config the export starts from, as useConfig has them:
 // { defaultConfig, userConfig, storedConfig }. The capture windows get
@@ -43,7 +34,7 @@ export const exportDefaults = (game) => {
 // createExportService. The options are { variation }: only this map
 // variation, every one when it is null. What is left out is the `exports` of
 // the game (resolveExportOptions). Every file is a pdf of the map.
-export const planExport = (game, layers, userOptions, assets) => {
+export const planExport = (game, layers, userOptions) => {
   const { variation } = resolveExportOptions({
     game: game.exports,
     user: userOptions,
@@ -63,6 +54,5 @@ export const planExport = (game, layers, userOptions, assets) => {
     game,
     config: mergeDeepRight(layers.userConfig, layers.storedConfig),
     jobs,
-    ...requestAssets(game, assets),
   };
 };

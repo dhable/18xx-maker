@@ -67,6 +67,13 @@ const createIndexedDB = () => {
     createObjectStore: (name, { keyPath }) => {
       db.stores[name] = { keyPath, records: new Map() };
     },
+    deleteObjectStore: (name) => {
+      delete db.stores[name];
+    },
+    get objectStoreNames() {
+      const names = Object.keys(db.stores);
+      return { contains: (name) => names.includes(name) };
+    },
     transaction: () => ({
       objectStore: (name) =>
         objectStore(db.stores[name].records, db.stores[name].keyPath),

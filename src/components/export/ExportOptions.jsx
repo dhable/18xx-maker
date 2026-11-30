@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sheet";
 
 import { createAlert } from "@/state";
-import { selectAssets, selectOpenExportFolder } from "@/state/selectors";
+import { selectOpenExportFolder } from "@/state/selectors";
 import { exportDefaults, planExport } from "@/util/exportPlan";
 
 const Field = ({ id, label, children }) => (
@@ -41,7 +41,6 @@ const ExportOptions = ({ game, layers, open, onOpenChange }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const reveal = useSelector(selectOpenExportFolder);
-  const assets = useSelector(selectAssets);
 
   // The options start as the game's `exports` and the defaults say
   const [initial] = useState(() => exportDefaults(game));
@@ -83,7 +82,7 @@ const ExportOptions = ({ game, layers, open, onOpenChange }) => {
     setRunning(true);
     try {
       const result = await window.api.export({
-        ...planExport(game, layers, options(), assets),
+        ...planExport(game, layers, options()),
         out,
         reveal,
       });

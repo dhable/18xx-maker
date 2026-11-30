@@ -65,28 +65,6 @@ describe("planned requests", () => {
   });
 });
 
-describe("the custom images of a request", () => {
-  const assets = { icons: { star: "<svg/>" }, logos: {} };
-  const empty = { icons: {}, logos: {} };
-
-  it("go with the request of a bundled or browser game, and are valid", () => {
-    const request = planExport(game, layers(), {}, assets);
-    expect(request.assets).toBe(assets);
-    expect(() => validateRequest(request)).not.toThrow();
-    expect(structuredClone(request)).toEqual(request);
-  });
-
-  it("are left out when there are none", () => {
-    expect(planExport(game, layers(), {}).assets).toBeUndefined();
-    expect(planExport(game, layers(), {}, empty)).not.toHaveProperty("assets");
-  });
-
-  it("are not sent for a game file, the main process reads its folder", () => {
-    const file = { ...game, meta: { ...game.meta, type: "electron" } };
-    expect(planExport(file, layers(), {}, assets)).not.toHaveProperty("assets");
-  });
-});
-
 describe("the variation of an export", () => {
   const varied = {
     ...game,

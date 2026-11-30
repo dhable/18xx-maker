@@ -55,29 +55,18 @@ pnpm maker help export
 pnpm maker export <game|path.json>
 ```
 
-| Option               | Use                                                                                                            |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--variation <n>`    | only this map variation, `all` for every one                                                                   |
-| `--config <file>`    | a config file on top of `src/config.json` (the settings to change)                                             |
-| `--assets <folder>`  | the folder with the custom images (`icons` and `logos` folders), default `<game>.assets` next to the game file |
-| `--no-assets`        | do not use custom images                                                                                       |
-| `-o, --out <folder>` | the folder that holds the game folders, default `render`                                                       |
-| `-j, --jobs <n>`     | files captured at the same time, default 1                                                                     |
-| `-a, --all`          | every bundled game                                                                                             |
-| `-d, --debug`        | serve the site on port 9000 and wait, to look at pages                                                         |
+| Option               | Use                                                                |
+| -------------------- | ------------------------------------------------------------------ |
+| `--variation <n>`    | only this map variation, `all` for every one                       |
+| `--config <file>`    | a config file on top of `src/config.json` (the settings to change) |
+| `-o, --out <folder>` | the folder that holds the game folders, default `render`           |
+| `-j, --jobs <n>`     | files captured at the same time, default 1                         |
+| `-a, --all`          | every bundled game                                                 |
+| `-d, --debug`        | serve the site on port 9000 and wait, to look at pages             |
 
 The map is one pdf per map variation, and a paginated one (`-paginated`) when it
 does not fit on one page of the paper. For 18Test that is
 `render/18Test/pdf/18test-map.pdf`.
-
-Custom images (SVG icons and logos) used in a game as `custom/<name>` are read
-from the folder `<game>.assets` next to the game file (`18Test.json` has
-`18Test.assets/icons/star.svg` and `logos/crest.svg`; the bundled games use
-`src/data/games/<id>.assets`). The export prints how many images it loaded and
-a warning for every file it skipped (a link, a name outside
-`[A-Za-z0-9][A-Za-z0-9._-]*` up to 64 characters, a file that is no SVG, one
-over 512 KB, more than 200 files or 10 MB in all). `--assets` must name a folder that exists and is for one game,
-not for `--all`.
 
 The `printScale` of a config (the printer correction of the app) is ignored by
 exports: they always use the real size. The `config` of a game file only

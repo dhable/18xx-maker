@@ -2,11 +2,11 @@ import { assoc, compose } from "ramda";
 
 export const GAME_DIRECTORY_STORE = "game_directory_handles";
 export const GAME_FILE_STORE = "game_file_handles";
-// The custom images of a game (util/assetNames), one record per image keyed
-// by [slug, kind, name]
+// The custom images of a game, one record per image, which version 3 added
+// and version 4 removed: nothing draws them any more
 export const GAME_ASSET_STORE = "game_assets";
 export const NAME = "18xx-maker";
-export const VERSION = 3;
+export const VERSION = 4;
 
 export const migrateSummary = (summary) => {
   if (!summary.version) {
@@ -44,11 +44,10 @@ export const upgrade = (db, transaction, oldVersion) => {
     };
   }
 
-  if (oldVersion < 3) {
-    // Only adds the store, nothing stored changes
-    db.createObjectStore(GAME_ASSET_STORE, {
-      keyPath: ["slug", "kind", "name"],
-    });
+  // Version 3 added the store of the custom images. A database of version 3
+  // drops it with the images in it, an older one never gets it.
+  if (oldVersion < 4 && db.objectStoreNames.contains(GAME_ASSET_STORE)) {
+    db.deleteObjectStore(GAME_ASSET_STORE);
   }
 };
 

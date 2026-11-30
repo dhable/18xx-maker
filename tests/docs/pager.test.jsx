@@ -81,7 +81,7 @@ describe("docs previous and next", () => {
     ).not.toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: /Previous/ })).toHaveAttribute(
       "href",
-      "/docs/games/images",
+      "/docs/games/game-info",
     );
   });
 });

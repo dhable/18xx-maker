@@ -22,7 +22,7 @@ Every option is optional, leave out what you do not want to set.
 | `variation` | `--variation` | the number of a map variation, 0 is the first (`--variation all` for every one) | every variation |
 
 The options that are about where and how the command runs are not part of the
-game: `--out`, `--jobs`, `--all`, `--config`, `--assets` and `--debug` are
+game: `--out`, `--jobs`, `--all`, `--config` and `--debug` are
 flags only.
 
 ## Which value wins

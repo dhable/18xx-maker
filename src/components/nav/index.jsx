@@ -6,7 +6,6 @@ import {
   FolderOpen,
   Hexagon,
   House,
-  ImagePlus,
   Info,
   MonitorDown,
   Palette,
@@ -119,11 +118,6 @@ export const mainMenu = [
         icon: BookOpenText,
         label: "docs.games.gameInfo.title",
         to: "/docs/games/game-info",
-      },
-      {
-        icon: ImagePlus,
-        label: "docs.games.images.title",
-        to: "/docs/games/images",
       },
       {
         icon: Settings2,

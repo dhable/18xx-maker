@@ -81,7 +81,7 @@ pnpm maker validate my-game.json
 - [Hexes](/docs/games/tiles) and
   [Game Info and Rules](/docs/games/game-info)
 - [Map Frame and Hexsides](/docs/games/borders)
-- [Images](/docs/games/images) and [Themes](/docs/games/themes)
+- [Themes](/docs/games/themes)
 - [Export Options](/docs/games/exports), to set how your game exports
 - [JSON Schemas](/docs/games/schemas), which many editors can use to complete
   and check game files
