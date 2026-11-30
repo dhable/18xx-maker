@@ -1,84 +1,27 @@
-# 18xx Maker Development
+# Development
 
-> [!WARNING]
-> The easiest way to start using 18xx-maker is by using the
-> [app](https://github.com/18xx-maker/18xx-maker/releases) or the
-> [website](https://18xx-maker.com). These instructions are **ONLY** if you want
-> to develop on 18xx Maker itself. You can find [more
-> documentation](https://18xx-maker.com/docs) on general usage in the help
-> section of the website.
-
-> [!IMPORTANT]
-> These docs assume an understanding of development practices and using a
-> terminal and command line programs. If you are interested in development but
-> don't meet this requirement please ask for help in [the 18xx Maker
-> Discord](https://discord.gg/gcYvAjYYfw).
+This is how to work on the Age of Steam map maker itself. How to use it
+(setup, running the app, the map format, exporting) is in the
+[README](README.md); this file does not repeat the map format.
 
 ## Installation
 
-You can develop on 18xx Maker on your local computer or by using Docker. We only
-recommend using Docker if you already have a good understanding of software
-development using it. Documentation about using the Docker images is available
-in
-[docker/README.md](https://github.com/18xx-maker/18xx-maker/blob/main/docker/README.md)
-
-### Prerequisites
-
-In order to develop on 18xx Maker you need [git](https://git-scm.com/),
-[NodeJS](https://nodejs.org), and [pnpM](https://pnpm.io/). Git is the tool we
-use to store and version the source code. NodeJS is a javascript runtime that
-lets you run javascript on your computer. pnpM is a package manager for NodeJS
-that lets you install all of the dependencies for this project. You can follow
-the directions from these projects for [installing
-git](https://git-scm.com/downloads), [installing
-NodeJS](https://nodejs.org/en/download/), and [installing
-pnpM](https://pnpm.io/installation).
-
-> [!TIP]
-> I personally use [macOS](https://www.apple.com/macos/) as my main development
-> environment. I use [nodenv](https://github.com/nodenv/nodenv) to manage my
-> node versions locally and I install [git](https://git-scm.com/downloads/mac)
-> and [pnpm](https://pnpm.io/installation#using-homebrew) from
-> [homebrew](https://brew.sh/).
-
-> [!WARNING]
-> You should be able to use Node's built in package manager
-> [npm](https://www.npmjs.com) or [yarn](https://classic.yarnpkg.com) but their
-> usage is not supported.
-
-### Running the development site
-
-The first step is checking out the code:
-
-```shell
-# Move to a relevant folder and download the source code
-git clone git@github.com:18xx-maker/18xx-maker.git
-```
-
-> [!TIP]
-> If you want to make contributions to 18xx Maker you should probably create
-> your own Github
-> [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks)
-> and hack on that, sending us a pull request with your changes when you are
-> ready.
-
-Now from the newly created `18xx-maker` folder you can install the dependencies
-and start a development build of the site:
+You need [git](https://git-scm.com/), [Node](https://nodejs.org) 24 or newer
+and [pnpm](https://pnpm.io/). npm and yarn are not supported. Docker images
+for development are described in [docker/README.md](docker/README.md).
 
 ```shell
 # Install the dependencies
 pnpm install
 
-# Install the browser used by the tests (once)
+# Install the browser used by the tests and the CLI (once)
 pnpm exec playwright install chromium --only-shell
 
 # Run the development site (http://localhost:3000, it does not open a browser)
 pnpm start
 ```
 
-> [!IMPORTANT]
-> Anytime you update the site's code (from git or from downloading a new zip)
-> you should run `pnpm install` again to update your dependencies.
+Run `pnpm install` again after pulling changes.
 
 ## Scripts
 
@@ -237,7 +180,7 @@ make clean/render
 ```
 
 The other make goals are all for [Docker
-development](https://github.com/18xx-maker/18xx-maker/blob/main/docker/README.md)
+development](docker/README.md)
 
 ### Dropping files onto the app
 

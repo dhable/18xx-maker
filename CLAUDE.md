@@ -2,8 +2,10 @@
 
 Prototyper for Age of Steam maps (a fork of 18xx Maker). The real product is
 SVG that people print at exact physical sizes: the map of a game, in the
-style of the Eagle-Gryphon deluxe edition, exported as PDF. Setup, scripts
-and test details are in `DEVELOPMENT.md`.
+style of the Eagle-Gryphon deluxe edition, exported as PDF (34 mm hexes by
+default). Usage and the map format are in `README.md`; setup, scripts and
+test details are in `DEVELOPMENT.md`. Keep the three consistent: a change to
+the format, a command or a default updates the README too.
 
 ## Testing
 

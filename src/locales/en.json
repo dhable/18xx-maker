@@ -405,7 +405,7 @@
     "key": "Key",
     "use": "Use",
     "notes": "Notes",
-    "exportMenu": "With the export menu open: p exports PDFs, n exports PNGs, s exports SVGs, b exports a Board18 file and o opens the export options.",
+    "exportMenu": "With the export menu open: p exports the PDFs and o opens the export options.",
     "keys": {
       "escape": {
         "use": "Go back: close the config panel, then leave the map for the game page, then go home",
