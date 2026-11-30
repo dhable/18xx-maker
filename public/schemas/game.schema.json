@@ -222,12 +222,6 @@
         "designer": {
           "type": "string"
         },
-        "background": {
-          "type": "string"
-        },
-        "notes": {
-          "type": "string"
-        },
         "publisher": {
           "type": "string",
           "description": "The publisher of the game, shown as text on the game info page and in the game list",
@@ -301,7 +295,7 @@
     },
     "colors": {
       "type": "object",
-      "description": "Colors of the game by name. A color is a CSS color or another color name, or an object of those by phase.",
+      "description": "Colors of the game by name, added to the colors of the theme or replacing one of them. A color is a CSS color.",
       "additionalProperties": {
         "$ref": "#/definitions/colorValue"
       }
@@ -373,7 +367,7 @@
         "paginated": {
           "type": "boolean",
           "deprecated": true,
-          "description": "Deprecated and ignored. The paginated pdfs of the map, market, par and revenue are always exported when the page does not fit on one page of the paper.",
+          "description": "Deprecated and ignored. The paginated pdf of the map is always exported when the map does not fit on one page of the paper.",
           "deprecationMessage": "Deprecated and ignored: the paginated pdfs are always exported when the page does not fit on one page."
         },
         "variation": {

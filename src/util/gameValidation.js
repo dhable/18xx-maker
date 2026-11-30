@@ -215,6 +215,8 @@ export const HEX_PARTS = [
 // The fields of the 18xx title (the map has the title only) and tiles of the
 // game info
 const INFO_PARTS = [
+  "background",
+  "notes",
   "capitalization",
   "mustSellInBlocks",
   "marketTokens",

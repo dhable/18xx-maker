@@ -222,12 +222,6 @@
         "designer": {
           "type": "string"
         },
-        "background": {
-          "type": "string"
-        },
-        "notes": {
-          "type": "string"
-        },
         "publisher": {
           "type": "string",
           "description": "schema.game.info.publisher",

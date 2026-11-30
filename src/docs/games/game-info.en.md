@@ -82,7 +82,7 @@ page as deprecated. Delete it from the file when you like.
   `water`, the list form of `terrain`, and `copy`, `half`, `opacity`,
   `rotation`, `rotations`, `stripeRotation`, `displayID`, `noID`, `print`,
   `quantity`, `tile`, `group` and `clipPath`. See [Hexes](/docs/games/tiles).
-- These fields of `info`: `capitalization`, `mustSellInBlocks`,
+- These fields of `info`: `background`, `notes`, `capitalization`, `mustSellInBlocks`,
   `marketTokens`, `extraStationTokens`, the company font fields
   (`companyFontFamily`, `companyFontSize`, `companyFontStyle`,
   `companyFontWeight`), `currency`, `orientation` (hexes are always flat-top),

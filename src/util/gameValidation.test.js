@@ -517,3 +517,11 @@ describe("gameValidation", () => {
     expect(issues.map(({ code }) => code)).not.toContain("missing-asset");
   });
 });
+
+describe("the removed fields of info", () => {
+  it("has the background and notes, which nothing draws", () => {
+    expect(
+      removedPointers({ info: { title: "x", background: "red", notes: "n" } }),
+    ).toEqual(["#/info/background", "#/info/notes"]);
+  });
+});
